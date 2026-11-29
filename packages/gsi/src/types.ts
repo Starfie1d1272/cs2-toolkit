@@ -187,7 +187,7 @@ export interface GsiDiagnostic {
 export interface GsiParseMeta {
   coverage: GsiCoverage;
   diagnostics: readonly GsiDiagnostic[];
-  truncated: boolean;
+  suppressedCount: number;
 }
 
 export type GsiParseResult = GsiParseMeta & ({ ok: true; payload: GsiPayload } | { ok: false });

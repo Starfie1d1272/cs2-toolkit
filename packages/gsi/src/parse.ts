@@ -27,6 +27,7 @@ import type {
 } from './types.js';
 
 export const MAX_GSI_DIAGNOSTICS = 64;
+const MAX_DIAGNOSTIC_PATH_LENGTH = 64;
 
 const DECIMAL_RE = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
 const ROUND_WIN_RE = /^(ct|t)_win_(elimination|bomb|defuse|time)$/i;
@@ -75,14 +76,14 @@ function emptyCoverage(): GsiCoverage {
 
 class DiagnosticSink {
   readonly entries: GsiDiagnostic[] = [];
-  truncated = false;
+  suppressedCount = 0;
 
   add(code: GsiDiagnosticCode, path: string): void {
     if (this.entries.length >= MAX_GSI_DIAGNOSTICS) {
-      this.truncated = true;
+      this.suppressedCount += 1;
       return;
     }
-    this.entries.push({ code, path });
+    this.entries.push({ code, path: path.slice(0, MAX_DIAGNOSTIC_PATH_LENGTH) });
   }
 }
 
@@ -763,7 +764,7 @@ export function parseGsiPayload(raw: unknown): GsiParseResult {
       ok: false,
       coverage,
       diagnostics: sink.entries,
-      truncated: sink.truncated,
+      suppressedCount: sink.suppressedCount,
     };
   }
 
@@ -834,7 +835,7 @@ export function parseGsiPayload(raw: unknown): GsiParseResult {
     payload,
     coverage,
     diagnostics: sink.entries,
-    truncated: sink.truncated,
+    suppressedCount: sink.suppressedCount,
   };
 }
 

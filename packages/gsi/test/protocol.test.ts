@@ -62,7 +62,7 @@ describe('parseGsiPayload & Golden Fixtures', () => {
     const res = parseGsiPayload(fixture('spectator-full.json'));
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.truncated).toBe(false);
+    expect(res.suppressedCount).toBe(0);
     expect(res.diagnostics).toEqual([]);
     expect(res.coverage).toEqual({
       provider: 'present',
@@ -154,16 +154,27 @@ describe('parseGsiPayload & Golden Fixtures', () => {
     ]);
   });
 
-  it('caps diagnostics at 64, sets truncated: true, and still marks later damaged blocks degraded', () => {
+  it('caps diagnostics at 64, accumulates exact suppressedCount, and still marks later damaged blocks degraded', () => {
     const res = parseGsiPayload(fixture('over-64-diagnostics.json'));
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.diagnostics.length).toBe(MAX_GSI_DIAGNOSTICS);
-    expect(res.truncated).toBe(true);
+    expect(res.suppressedCount).toBe(8);
     expect(res.coverage.provider).toBe('present');
     expect(res.coverage.allplayers).toBe('degraded');
     expect(res.coverage.grenades).toBe('degraded');
     expect(res.coverage.previously).toBe('degraded');
+  });
+
+  it('truncates abnormally long diagnostic paths to 64 characters', () => {
+    const longKey = 'k'.repeat(120);
+    const res = parseGsiPayload({
+      allplayers: { [longKey]: { name: 123 } },
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.diagnostics).toHaveLength(1);
+    expect(res.diagnostics[0]!.path.length).toBe(64);
   });
 
   it('parses normal player-view fixture cleanly', () => {
@@ -288,7 +299,7 @@ describe('parseGsiPayload & Golden Fixtures', () => {
       expect(res.ok).toBe(false);
       expect('payload' in res).toBe(false);
       expect(res.diagnostics).toEqual([{ code: 'invalid_root', path: '' }]);
-      expect(res.truncated).toBe(false);
+      expect(res.suppressedCount).toBe(0);
     }
   });
 });
