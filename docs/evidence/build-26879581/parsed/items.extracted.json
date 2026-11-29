@@ -1,0 +1,6912 @@
+{
+  "buildId": "26879581",
+  "sourceTier": "valve-extracted",
+  "sources": {
+    "itemsGame": {
+      "vpkPath": "game/csgo/pak01_dir.vpk",
+      "path": "scripts/items/items_game.txt",
+      "sha256": "d729abae9dc6c52c71753a2556603018cd88f8b2431734c72bfac0a1462e2557"
+    },
+    "weaponsVdata": {
+      "vpkPath": "game/csgo/pak01_dir.vpk",
+      "path": "scripts/weapons.vdata_c",
+      "sha256": "4542882b7e92295e183a9dbb1b4781222d349855173321886faa19b82d7f4b6e"
+    }
+  },
+  "vdataFieldLocations": {
+    "block": "FLCI",
+    "file": "content/csgo/scripts/weapons.vdata",
+    "nodeCount": 9916,
+    "method": "Align delta-decoded FLCI locations to DATA nodes in depth-first order. A field whose value and exact location match a base is inherited from its source entry."
+  },
+  "baseClasses": {
+    "weapon_cs_base": {
+      "isBaseClass": true,
+      "vdataEntry": "weapon_base",
+      "itemDefinitionId": null
+    },
+    "equipment": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "equipment",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      }
+    },
+    "grenade": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "grenade",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "grenade",
+          "sourceLine": 127,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "machinegun": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "machinegun",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_MACHINEGUN",
+          "definedBy": "machinegun",
+          "sourceLine": 205,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "melee": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "melee",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "melee_unusual": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "melee_unusual",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "primary": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "primary",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": null,
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "rifle": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "rifle",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "rifle",
+          "sourceLine": 156,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "secondary": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "secondary",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 109,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "shotgun": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "shotgun",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SHOTGUN",
+          "definedBy": "shotgun",
+          "sourceLine": 143,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "smg": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "smg",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "smg",
+          "sourceLine": 179,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "sniper_rifle": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "sniper_rifle",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SNIPER_RIFLE",
+          "definedBy": "sniper_rifle",
+          "sourceLine": 191,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      }
+    },
+    "weapon_base": {
+      "isBaseClass": true,
+      "itemDefinitionId": null,
+      "vdataEntry": "weapon_base",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": [],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": null,
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      }
+    }
+  },
+  "items": {
+    "item_assaultsuit": {
+      "id": "item_assaultsuit",
+      "itemDefinitionId": 51,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "item_assaultsuit",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1000,
+          "definedBy": "item_assaultsuit",
+          "sourceLine": 2631,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "equipment",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": []
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": "icons/assaultsuit.svg"
+    },
+    "item_cutters": {
+      "id": "item_cutters",
+      "itemDefinitionId": 56,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "item_cutters",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 400,
+          "definedBy": "item_cutters",
+          "sourceLine": 2661,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "equipment",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": []
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": null
+    },
+    "item_defuser": {
+      "id": "item_defuser",
+      "itemDefinitionId": 55,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "item_defuser",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 400,
+          "definedBy": "item_defuser",
+          "sourceLine": 2653,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "equipment",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": []
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": "icons/defuser.svg"
+    },
+    "item_heavyassaultsuit": {
+      "id": "item_heavyassaultsuit",
+      "itemDefinitionId": 52,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "item_heavyassaultsuit",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 6000,
+          "definedBy": "item_heavyassaultsuit",
+          "sourceLine": 2638,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "equipment",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": []
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": null
+    },
+    "item_kevlar": {
+      "id": "item_kevlar",
+      "itemDefinitionId": 50,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "item_kevlar",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 650,
+          "definedBy": "item_kevlar",
+          "sourceLine": 2622,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "equipment",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": []
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": "icons/kevlar.svg"
+    },
+    "item_nvg": {
+      "id": "item_nvg",
+      "itemDefinitionId": 54,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "item_nvg",
+      "vdataClass": "weapon_cs_base",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_EQUIPMENT",
+          "definedBy": "equipment",
+          "sourceLine": 169,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "equipment",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [],
+          "item_sub_position": [],
+          "item_gear_slot": []
+        },
+        "resolvedFields": {
+          "used_by_classes": null,
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": null
+    },
+    "weapon_ak47": {
+      "id": "weapon_ak47",
+      "itemDefinitionId": 7,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_ak47",
+      "vdataClass": "weapon_ak47",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 2700,
+          "definedBy": "weapon_ak47",
+          "sourceLine": 800,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_ak47",
+          "sourceLine": 792,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_ak47_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_ak47_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/ak47.svg"
+    },
+    "weapon_aug": {
+      "id": "weapon_aug",
+      "itemDefinitionId": 8,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_aug",
+      "vdataClass": "weapon_aug",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 3300,
+          "definedBy": "weapon_aug",
+          "sourceLine": 680,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_aug",
+          "sourceLine": 670,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_aug_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_aug_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/aug.svg"
+    },
+    "weapon_awp": {
+      "id": "weapon_awp",
+      "itemDefinitionId": 9,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_awp",
+      "vdataClass": "weapon_awp",
+      "vdataBaseChain": ["sniper_rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 4750,
+          "definedBy": "weapon_awp",
+          "sourceLine": 558,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 100,
+          "definedBy": "weapon_awp",
+          "sourceLine": 559,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SNIPER_RIFLE",
+          "definedBy": "weapon_awp",
+          "sourceLine": 548,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_awp_prefab",
+          "prefabs": [
+            {
+              "id": "sniper_rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_awp_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_awp_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/awp.svg"
+    },
+    "weapon_bayonet": {
+      "id": "weapon_bayonet",
+      "itemDefinitionId": 500,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_bayonet",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/bayonet.svg"
+    },
+    "weapon_bizon": {
+      "id": "weapon_bizon",
+      "itemDefinitionId": 26,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_bizon",
+      "vdataClass": "weapon_bizon",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1300,
+          "definedBy": "weapon_bizon",
+          "sourceLine": 967,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_bizon",
+          "sourceLine": 968,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_bizon",
+          "sourceLine": 959,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_bizon_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_bizon_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_bizon_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/bizon.svg"
+    },
+    "weapon_c4": {
+      "id": "weapon_c4",
+      "itemDefinitionId": 49,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_c4",
+      "vdataClass": "weapon_c4",
+      "vdataBaseChain": ["weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "weapon_c4",
+          "sourceLine": 2183,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_C4",
+          "definedBy": "weapon_c4",
+          "sourceLine": 2173,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_C4",
+          "definedBy": "weapon_c4",
+          "sourceLine": 2170,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "c4",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            },
+            {
+              "id": "weapon_supports_stickers",
+              "prefabs": []
+            },
+            {
+              "id": "weapon_supports_keychains",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "item_gear_slot": "item"
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "c4",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": null,
+              "value": "item"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "item"
+        }
+      },
+      "icon": "icons/c4.svg"
+    },
+    "weapon_cz75a": {
+      "id": "weapon_cz75a",
+      "itemDefinitionId": 63,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_cz75a",
+      "vdataClass": "weapon_cz75a",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 500,
+          "definedBy": "weapon_cz75a",
+          "sourceLine": 2364,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_cz75a",
+          "sourceLine": 2356,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_cz75a_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1",
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/cz75a.svg"
+    },
+    "weapon_deagle": {
+      "id": "weapon_deagle",
+      "itemDefinitionId": 1,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_deagle",
+      "vdataClass": "weapon_deagle",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 700,
+          "definedBy": "weapon_deagle",
+          "sourceLine": 2475,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_deagle",
+          "sourceLine": 2467,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_deagle_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_deagle_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_deagle_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/deagle.svg"
+    },
+    "weapon_decoy": {
+      "id": "weapon_decoy",
+      "itemDefinitionId": 47,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_decoy",
+      "vdataClass": "weapon_decoy",
+      "vdataBaseChain": ["grenade", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 50,
+          "definedBy": "weapon_decoy",
+          "sourceLine": 2112,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "weapon_decoy",
+          "sourceLine": 2105,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_decoy_prefab",
+          "prefabs": [
+            {
+              "id": "grenade",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_decoy_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_decoy_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "grenade",
+              "value": "grenade"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "grenade"
+        }
+      },
+      "icon": "icons/decoy.svg"
+    },
+    "weapon_elite": {
+      "id": "weapon_elite",
+      "itemDefinitionId": 2,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_elite",
+      "vdataClass": "weapon_elite",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 300,
+          "definedBy": "weapon_elite",
+          "sourceLine": 1933,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_elite",
+          "sourceLine": 1925,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_elite_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_elite_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_elite_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/elite.svg"
+    },
+    "weapon_famas": {
+      "id": "weapon_famas",
+      "itemDefinitionId": 10,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_famas",
+      "vdataClass": "weapon_famas",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1950,
+          "definedBy": "weapon_famas",
+          "sourceLine": 391,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_famas",
+          "sourceLine": 383,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_famas_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_famas_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/famas.svg"
+    },
+    "weapon_fiveseven": {
+      "id": "weapon_fiveseven",
+      "itemDefinitionId": 3,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_fiveseven",
+      "vdataClass": "weapon_fiveseven",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 500,
+          "definedBy": "weapon_fiveseven",
+          "sourceLine": 1845,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_fiveseven",
+          "sourceLine": 1837,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_fiveseven_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_fiveseven_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/fiveseven.svg"
+    },
+    "weapon_flashbang": {
+      "id": "weapon_flashbang",
+      "itemDefinitionId": 43,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_flashbang",
+      "vdataClass": "weapon_flashbang",
+      "vdataBaseChain": ["grenade", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 200,
+          "definedBy": "weapon_flashbang",
+          "sourceLine": 1815,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "weapon_flashbang",
+          "sourceLine": 1808,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_flashbang_prefab",
+          "prefabs": [
+            {
+              "id": "grenade",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_flashbang_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_flashbang_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "grenade",
+              "value": "grenade"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "grenade"
+        }
+      },
+      "icon": "icons/flashbang.svg"
+    },
+    "weapon_g3sg1": {
+      "id": "weapon_g3sg1",
+      "itemDefinitionId": 11,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_g3sg1",
+      "vdataClass": "weapon_g3sg1",
+      "vdataBaseChain": ["sniper_rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 5000,
+          "definedBy": "weapon_g3sg1",
+          "sourceLine": 226,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SNIPER_RIFLE",
+          "definedBy": "weapon_g3sg1",
+          "sourceLine": 216,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_g3sg1_prefab",
+          "prefabs": [
+            {
+              "id": "sniper_rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_g3sg1_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/g3sg1.svg"
+    },
+    "weapon_galilar": {
+      "id": "weapon_galilar",
+      "itemDefinitionId": 13,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_galilar",
+      "vdataClass": "weapon_galilar",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1800,
+          "definedBy": "weapon_galilar",
+          "sourceLine": 284,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_galilar",
+          "sourceLine": 276,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_galilar_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_galilar_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/galilar.svg"
+    },
+    "weapon_glock": {
+      "id": "weapon_glock",
+      "itemDefinitionId": 4,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_glock",
+      "vdataClass": "weapon_glock",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 200,
+          "definedBy": "weapon_glock",
+          "sourceLine": 910,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_glock",
+          "sourceLine": 902,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_glock_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_glock_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/glock.svg"
+    },
+    "weapon_healthshot": {
+      "id": "weapon_healthshot",
+      "itemDefinitionId": 57,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_healthshot",
+      "vdataClass": "weapon_healthshot",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "weapon_healthshot",
+          "sourceLine": 2219,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_STACKABLEITEM",
+          "definedBy": "weapon_healthshot",
+          "sourceLine": 2207,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_BOOSTS",
+          "definedBy": "weapon_healthshot",
+          "sourceLine": 2203,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_healthshot_prefab",
+          "prefabs": [
+            {
+              "id": "equipment",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_gear_slot": "boost"
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": null,
+              "value": "boost"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "boost"
+        }
+      },
+      "icon": "icons/healthshot.svg"
+    },
+    "weapon_hegrenade": {
+      "id": "weapon_hegrenade",
+      "itemDefinitionId": 44,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_hegrenade",
+      "vdataClass": "weapon_hegrenade",
+      "vdataBaseChain": ["grenade", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 300,
+          "definedBy": "weapon_hegrenade",
+          "sourceLine": 1900,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "weapon_hegrenade",
+          "sourceLine": 1895,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_hegrenade_prefab",
+          "prefabs": [
+            {
+              "id": "explosive_grenade",
+              "prefabs": [
+                {
+                  "id": "grenade",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_hegrenade_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_hegrenade_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "grenade",
+              "value": "grenade"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1",
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "grenade"
+        }
+      },
+      "icon": "icons/hegrenade.svg"
+    },
+    "weapon_hkp2000": {
+      "id": "weapon_hkp2000",
+      "itemDefinitionId": 32,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_hkp2000",
+      "vdataClass": "weapon_hkp2000",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 200,
+          "definedBy": "weapon_hkp2000",
+          "sourceLine": 1314,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_hkp2000",
+          "sourceLine": 1306,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_hkp2000_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_hkp2000_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/hkp2000.svg"
+    },
+    "weapon_incgrenade": {
+      "id": "weapon_incgrenade",
+      "itemDefinitionId": 48,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_incgrenade",
+      "vdataClass": "weapon_incgrenade",
+      "vdataBaseChain": ["grenade", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 500,
+          "definedBy": "weapon_incgrenade",
+          "sourceLine": 2146,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "weapon_incgrenade",
+          "sourceLine": 2140,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_incgrenade_prefab",
+          "prefabs": [
+            {
+              "id": "weapon_fire_grenade_prefab",
+              "prefabs": [
+                {
+                  "id": "grenade",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_incgrenade_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "grenade",
+              "value": "grenade"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "grenade"
+        }
+      },
+      "icon": "icons/incgrenade.svg"
+    },
+    "weapon_knife": {
+      "id": "weapon_knife",
+      "itemDefinitionId": 42,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife.svg"
+    },
+    "weapon_knife_butterfly": {
+      "id": "weapon_knife_butterfly",
+      "itemDefinitionId": 515,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_butterfly",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_butterfly.svg"
+    },
+    "weapon_knife_canis": {
+      "id": "weapon_knife_canis",
+      "itemDefinitionId": 518,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_canis",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_canis.svg"
+    },
+    "weapon_knife_cord": {
+      "id": "weapon_knife_cord",
+      "itemDefinitionId": 517,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_cord",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_cord.svg"
+    },
+    "weapon_knife_css": {
+      "id": "weapon_knife_css",
+      "itemDefinitionId": 503,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_css",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_css.svg"
+    },
+    "weapon_knife_falchion": {
+      "id": "weapon_knife_falchion",
+      "itemDefinitionId": 512,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_falchion",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_falchion.svg"
+    },
+    "weapon_knife_flip": {
+      "id": "weapon_knife_flip",
+      "itemDefinitionId": 505,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_flip",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_flip.svg"
+    },
+    "weapon_knife_gut": {
+      "id": "weapon_knife_gut",
+      "itemDefinitionId": 506,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_gut",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_gut.svg"
+    },
+    "weapon_knife_gypsy_jackknife": {
+      "id": "weapon_knife_gypsy_jackknife",
+      "itemDefinitionId": 520,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_gypsy_jackknife",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_gypsy_jackknife.svg"
+    },
+    "weapon_knife_karambit": {
+      "id": "weapon_knife_karambit",
+      "itemDefinitionId": 507,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_karambit",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_karambit.svg"
+    },
+    "weapon_knife_kukri": {
+      "id": "weapon_knife_kukri",
+      "itemDefinitionId": 526,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_kukri",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_kukri.svg"
+    },
+    "weapon_knife_m9_bayonet": {
+      "id": "weapon_knife_m9_bayonet",
+      "itemDefinitionId": 508,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_m9_bayonet",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_m9_bayonet.svg"
+    },
+    "weapon_knife_outdoor": {
+      "id": "weapon_knife_outdoor",
+      "itemDefinitionId": 521,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_outdoor",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_outdoor.svg"
+    },
+    "weapon_knife_push": {
+      "id": "weapon_knife_push",
+      "itemDefinitionId": 516,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_push",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_push.svg"
+    },
+    "weapon_knife_skeleton": {
+      "id": "weapon_knife_skeleton",
+      "itemDefinitionId": 525,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_skeleton",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_skeleton.svg"
+    },
+    "weapon_knife_stiletto": {
+      "id": "weapon_knife_stiletto",
+      "itemDefinitionId": 522,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_stiletto",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_stiletto.svg"
+    },
+    "weapon_knife_survival_bowie": {
+      "id": "weapon_knife_survival_bowie",
+      "itemDefinitionId": 514,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_survival_bowie",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_survival_bowie.svg"
+    },
+    "weapon_knife_t": {
+      "id": "weapon_knife_t",
+      "itemDefinitionId": 59,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_t",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_t.svg"
+    },
+    "weapon_knife_tactical": {
+      "id": "weapon_knife_tactical",
+      "itemDefinitionId": 509,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_tactical",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_tactical.svg"
+    },
+    "weapon_knife_twinblade": {
+      "id": "weapon_knife_twinblade",
+      "itemDefinitionId": null,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_twinblade",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": null,
+      "itemsGameFields": {
+        "ownFields": null,
+        "fieldSources": null,
+        "resolvedFields": {
+          "used_by_classes": null,
+          "item_sub_position": null,
+          "item_gear_slot": null
+        }
+      },
+      "icon": "icons/knife_twinblade.svg"
+    },
+    "weapon_knife_ursus": {
+      "id": "weapon_knife_ursus",
+      "itemDefinitionId": 519,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_ursus",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_ursus.svg"
+    },
+    "weapon_knife_widowmaker": {
+      "id": "weapon_knife_widowmaker",
+      "itemDefinitionId": 523,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": "weapon_knife_widowmaker",
+      "vdataClass": "weapon_knife",
+      "vdataBaseChain": ["melee_unusual", "melee", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 0,
+          "definedBy": "melee",
+          "sourceLine": 1779,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 1500,
+          "definedBy": "melee",
+          "sourceLine": 1780,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1771,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "melee",
+          "sourceLine": 1767,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee_unusual",
+          "prefabs": [
+            {
+              "id": "melee",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "melee",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knife_widowmaker.svg"
+    },
+    "weapon_knifegg": {
+      "id": "weapon_knifegg",
+      "itemDefinitionId": 41,
+      "isBaseClass": false,
+      "isKnife": true,
+      "vdataEntry": null,
+      "vdataClass": null,
+      "vdataBaseChain": null,
+      "vdataFields": {
+        "m_nPrice": null,
+        "m_nKillAward": null,
+        "m_WeaponType": null,
+        "m_nGearSlot": null,
+        "m_GearSlot": null
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "melee",
+          "prefabs": [
+            {
+              "id": "weapon_base",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "item_gear_slot": "melee"
+        },
+        "fieldSources": {
+          "used_by_classes": [],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": null,
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": null,
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/knifegg.svg"
+    },
+    "weapon_m249": {
+      "id": "weapon_m249",
+      "itemDefinitionId": 14,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_m249",
+      "vdataClass": "weapon_m249",
+      "vdataBaseChain": ["machinegun", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 5200,
+          "definedBy": "weapon_m249",
+          "sourceLine": 337,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_MACHINEGUN",
+          "definedBy": "weapon_m249",
+          "sourceLine": 329,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_m249_prefab",
+          "prefabs": [
+            {
+              "id": "machinegun",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_m249_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_m249_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/m249.svg"
+    },
+    "weapon_m4a1": {
+      "id": "weapon_m4a1",
+      "itemDefinitionId": 16,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_m4a1",
+      "vdataClass": "weapon_m4a1",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 2900,
+          "definedBy": "weapon_m4a1",
+          "sourceLine": 448,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_m4a1",
+          "sourceLine": 439,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_m4a1_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_m4a1_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/m4a1.svg"
+    },
+    "weapon_m4a1_silencer": {
+      "id": "weapon_m4a1_silencer",
+      "itemDefinitionId": 60,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_m4a1_silencer",
+      "vdataClass": "weapon_m4a1",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 2900,
+          "definedBy": "weapon_m4a1_silencer",
+          "sourceLine": 2249,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_m4a1_silencer",
+          "sourceLine": 2240,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_m4a1_silencer_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_m4a1_silencer_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/m4a1_silencer.svg"
+    },
+    "weapon_mac10": {
+      "id": "weapon_mac10",
+      "itemDefinitionId": 17,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_mac10",
+      "vdataClass": "weapon_mac10",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1050,
+          "definedBy": "weapon_mac10",
+          "sourceLine": 502,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_mac10",
+          "sourceLine": 503,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_mac10",
+          "sourceLine": 494,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_mac10_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_mac10_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/mac10.svg"
+    },
+    "weapon_mag7": {
+      "id": "weapon_mag7",
+      "itemDefinitionId": 27,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_mag7",
+      "vdataClass": "weapon_mag7",
+      "vdataBaseChain": ["shotgun", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1300,
+          "definedBy": "weapon_mag7",
+          "sourceLine": 1027,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 900,
+          "definedBy": "weapon_mag7",
+          "sourceLine": 1028,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SHOTGUN",
+          "definedBy": "weapon_mag7",
+          "sourceLine": 1019,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_mag7_prefab",
+          "prefabs": [
+            {
+              "id": "shotgun",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_mag7_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/mag7.svg"
+    },
+    "weapon_molotov": {
+      "id": "weapon_molotov",
+      "itemDefinitionId": 46,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_molotov",
+      "vdataClass": "weapon_molotov",
+      "vdataBaseChain": ["grenade", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 400,
+          "definedBy": "weapon_molotov",
+          "sourceLine": 2025,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "weapon_molotov",
+          "sourceLine": 2018,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_molotov_prefab",
+          "prefabs": [
+            {
+              "id": "weapon_fire_grenade_prefab",
+              "prefabs": [
+                {
+                  "id": "grenade",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_molotov_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "grenade",
+              "value": "grenade"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "grenade"
+        }
+      },
+      "icon": "icons/molotov.svg"
+    },
+    "weapon_mp5sd": {
+      "id": "weapon_mp5sd",
+      "itemDefinitionId": 23,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_mp5sd",
+      "vdataClass": "weapon_mp7",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1400,
+          "definedBy": "weapon_mp5sd",
+          "sourceLine": 745,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_mp5sd",
+          "sourceLine": 746,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_mp5sd",
+          "sourceLine": 735,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_mp5sd_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_mp5sd_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_mp5sd_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/mp5sd.svg"
+    },
+    "weapon_mp7": {
+      "id": "weapon_mp7",
+      "itemDefinitionId": 33,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_mp7",
+      "vdataClass": "weapon_mp7",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1400,
+          "definedBy": "weapon_mp7",
+          "sourceLine": 1367,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_mp7",
+          "sourceLine": 1368,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_mp7",
+          "sourceLine": 1358,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_mp7_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_mp7_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_mp7_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/mp7.svg"
+    },
+    "weapon_mp9": {
+      "id": "weapon_mp9",
+      "itemDefinitionId": 34,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_mp9",
+      "vdataClass": "weapon_mp9",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1250,
+          "definedBy": "weapon_mp9",
+          "sourceLine": 1421,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_mp9",
+          "sourceLine": 1422,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_mp9",
+          "sourceLine": 1413,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_mp9_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_mp9_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/mp9.svg"
+    },
+    "weapon_negev": {
+      "id": "weapon_negev",
+      "itemDefinitionId": 28,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_negev",
+      "vdataClass": "weapon_negev",
+      "vdataBaseChain": ["machinegun", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1700,
+          "definedBy": "weapon_negev",
+          "sourceLine": 1084,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_MACHINEGUN",
+          "definedBy": "weapon_negev",
+          "sourceLine": 1075,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_negev_prefab",
+          "prefabs": [
+            {
+              "id": "machinegun",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_negev_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_negev_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/negev.svg"
+    },
+    "weapon_nova": {
+      "id": "weapon_nova",
+      "itemDefinitionId": 35,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_nova",
+      "vdataClass": "weapon_nova",
+      "vdataBaseChain": ["shotgun", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1050,
+          "definedBy": "weapon_nova",
+          "sourceLine": 1476,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 900,
+          "definedBy": "weapon_nova",
+          "sourceLine": 1477,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SHOTGUN",
+          "definedBy": "weapon_nova",
+          "sourceLine": 1468,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_nova_prefab",
+          "prefabs": [
+            {
+              "id": "shotgun",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_nova_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_nova_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/nova.svg"
+    },
+    "weapon_p250": {
+      "id": "weapon_p250",
+      "itemDefinitionId": 36,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_p250",
+      "vdataClass": "weapon_p250",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 300,
+          "definedBy": "weapon_p250",
+          "sourceLine": 1533,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_p250",
+          "sourceLine": 1525,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_p250_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          }
+        },
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": null,
+              "value": {
+                "counter-terrorists": "1"
+              }
+            },
+            {
+              "prefab": null,
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1",
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/p250.svg"
+    },
+    "weapon_p90": {
+      "id": "weapon_p90",
+      "itemDefinitionId": 19,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_p90",
+      "vdataClass": "weapon_p90",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 2350,
+          "definedBy": "weapon_p90",
+          "sourceLine": 621,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_p90",
+          "sourceLine": 613,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_p90_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_p90_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_p90_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/p90.svg"
+    },
+    "weapon_revolver": {
+      "id": "weapon_revolver",
+      "itemDefinitionId": 64,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_revolver",
+      "vdataClass": "weapon_deagle",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 600,
+          "definedBy": "weapon_revolver",
+          "sourceLine": 2419,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_revolver",
+          "sourceLine": 2411,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_revolver_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_revolver_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_revolver_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/revolver.svg"
+    },
+    "weapon_sawedoff": {
+      "id": "weapon_sawedoff",
+      "itemDefinitionId": 29,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_sawedoff",
+      "vdataClass": "weapon_sawedoff",
+      "vdataBaseChain": ["shotgun", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1100,
+          "definedBy": "weapon_sawedoff",
+          "sourceLine": 1144,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 900,
+          "definedBy": "weapon_sawedoff",
+          "sourceLine": 1145,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SHOTGUN",
+          "definedBy": "weapon_sawedoff",
+          "sourceLine": 1136,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_sawedoff_prefab",
+          "prefabs": [
+            {
+              "id": "shotgun",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_sawedoff_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/sawedoff.svg"
+    },
+    "weapon_scar20": {
+      "id": "weapon_scar20",
+      "itemDefinitionId": 38,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_scar20",
+      "vdataClass": "weapon_scar20",
+      "vdataBaseChain": ["sniper_rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 5000,
+          "definedBy": "weapon_scar20",
+          "sourceLine": 1586,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SNIPER_RIFLE",
+          "definedBy": "weapon_scar20",
+          "sourceLine": 1576,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_scar20_prefab",
+          "prefabs": [
+            {
+              "id": "sniper_rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_scar20_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/scar20.svg"
+    },
+    "weapon_sg556": {
+      "id": "weapon_sg556",
+      "itemDefinitionId": 39,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_sg556",
+      "vdataClass": "weapon_sg556",
+      "vdataBaseChain": ["rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 3000,
+          "definedBy": "weapon_sg556",
+          "sourceLine": 1651,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_RIFLE",
+          "definedBy": "weapon_sg556",
+          "sourceLine": 1641,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_sg556_prefab",
+          "prefabs": [
+            {
+              "id": "rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_sg556_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/sg556.svg"
+    },
+    "weapon_smokegrenade": {
+      "id": "weapon_smokegrenade",
+      "itemDefinitionId": 45,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_smokegrenade",
+      "vdataClass": "weapon_smokegrenade",
+      "vdataBaseChain": ["grenade", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 300,
+          "definedBy": "weapon_smokegrenade",
+          "sourceLine": 1989,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_GRENADE",
+          "definedBy": "weapon_smokegrenade",
+          "sourceLine": 1982,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_GRENADES",
+          "definedBy": "grenade",
+          "sourceLine": 126,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_smokegrenade_prefab",
+          "prefabs": [
+            {
+              "id": "grenade",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_smokegrenade_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_smokegrenade_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "grenade",
+              "value": "grenade"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "grenade"
+        }
+      },
+      "icon": "icons/smokegrenade.svg"
+    },
+    "weapon_ssg08": {
+      "id": "weapon_ssg08",
+      "itemDefinitionId": 40,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_ssg08",
+      "vdataClass": "weapon_ssg08",
+      "vdataBaseChain": ["sniper_rifle", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1700,
+          "definedBy": "weapon_ssg08",
+          "sourceLine": 1714,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SNIPER_RIFLE",
+          "definedBy": "weapon_ssg08",
+          "sourceLine": 1704,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_ssg08_prefab",
+          "prefabs": [
+            {
+              "id": "sniper_rifle",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_ssg08_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_ssg08_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1",
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/ssg08.svg"
+    },
+    "weapon_taser": {
+      "id": "weapon_taser",
+      "itemDefinitionId": 31,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_taser",
+      "vdataClass": "weapon_taser",
+      "vdataBaseChain": ["equipment", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 200,
+          "definedBy": "weapon_taser",
+          "sourceLine": 1259,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 100,
+          "definedBy": "weapon_taser",
+          "sourceLine": 1260,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_TASER",
+          "definedBy": "weapon_taser",
+          "sourceLine": 1251,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_KNIFE",
+          "definedBy": "weapon_taser",
+          "sourceLine": 1248,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_taser_prefab",
+          "prefabs": [
+            {
+              "id": "equipment",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                }
+              ]
+            },
+            {
+              "id": "weapon_supports_stickers",
+              "prefabs": []
+            },
+            {
+              "id": "weapon_supports_keychains",
+              "prefabs": []
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_taser_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_taser_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "weapon_taser_prefab",
+              "value": "melee"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "melee"
+        }
+      },
+      "icon": "icons/taser.svg"
+    },
+    "weapon_tec9": {
+      "id": "weapon_tec9",
+      "itemDefinitionId": 30,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_tec9",
+      "vdataClass": "weapon_tec9",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 500,
+          "definedBy": "weapon_tec9",
+          "sourceLine": 1200,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_tec9",
+          "sourceLine": 1192,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_tec9_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_tec9_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/tec9.svg"
+    },
+    "weapon_ump45": {
+      "id": "weapon_ump45",
+      "itemDefinitionId": 24,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_ump45",
+      "vdataClass": "weapon_ump45",
+      "vdataBaseChain": ["smg", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 1200,
+          "definedBy": "weapon_ump45",
+          "sourceLine": 2055,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_ump45",
+          "sourceLine": 2056,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SUBMACHINEGUN",
+          "definedBy": "weapon_ump45",
+          "sourceLine": 2047,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_ump45_prefab",
+          "prefabs": [
+            {
+              "id": "smg",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_ump45_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_ump45_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/ump45.svg"
+    },
+    "weapon_usp_silencer": {
+      "id": "weapon_usp_silencer",
+      "itemDefinitionId": 61,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_usp_silencer",
+      "vdataClass": "weapon_hkp2000",
+      "vdataBaseChain": ["secondary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 200,
+          "definedBy": "weapon_usp_silencer",
+          "sourceLine": 2309,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 300,
+          "definedBy": "weapon_base",
+          "sourceLine": 13,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_PISTOL",
+          "definedBy": "weapon_usp_silencer",
+          "sourceLine": 2300,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_PISTOL",
+          "definedBy": "secondary",
+          "sourceLine": 107,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_usp_silencer_prefab",
+          "prefabs": [
+            {
+              "id": "secondary",
+              "prefabs": [
+                {
+                  "id": "weapon_base",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_stickers",
+                  "prefabs": []
+                },
+                {
+                  "id": "weapon_supports_keychains",
+                  "prefabs": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_usp_silencer_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "secondary",
+              "value": "secondary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "secondary"
+        }
+      },
+      "icon": "icons/usp_silencer.svg"
+    },
+    "weapon_xm1014": {
+      "id": "weapon_xm1014",
+      "itemDefinitionId": 25,
+      "isBaseClass": false,
+      "isKnife": false,
+      "vdataEntry": "weapon_xm1014",
+      "vdataClass": "weapon_xm1014",
+      "vdataBaseChain": ["shotgun", "primary", "weapon_base"],
+      "vdataFields": {
+        "m_nPrice": {
+          "value": 2000,
+          "definedBy": "weapon_xm1014",
+          "sourceLine": 853,
+          "sourceColumn": 14
+        },
+        "m_nKillAward": {
+          "value": 600,
+          "definedBy": "weapon_xm1014",
+          "sourceLine": 854,
+          "sourceColumn": 18
+        },
+        "m_WeaponType": {
+          "value": "WEAPONTYPE_SHOTGUN",
+          "definedBy": "weapon_xm1014",
+          "sourceLine": 845,
+          "sourceColumn": 18
+        },
+        "m_nGearSlot": null,
+        "m_GearSlot": {
+          "value": "GEAR_SLOT_RIFLE",
+          "definedBy": "primary",
+          "sourceLine": 90,
+          "sourceColumn": 16
+        }
+      },
+      "itemsGamePrefabChain": [
+        {
+          "id": "weapon_xm1014_prefab",
+          "prefabs": [
+            {
+              "id": "shotgun",
+              "prefabs": [
+                {
+                  "id": "primary",
+                  "prefabs": [
+                    {
+                      "id": "weapon_base",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_stickers",
+                      "prefabs": []
+                    },
+                    {
+                      "id": "weapon_supports_keychains",
+                      "prefabs": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "itemsGameFields": {
+        "ownFields": {},
+        "fieldSources": {
+          "used_by_classes": [
+            {
+              "prefab": "weapon_xm1014_prefab",
+              "value": {
+                "terrorists": "1"
+              }
+            },
+            {
+              "prefab": "weapon_xm1014_prefab",
+              "value": {
+                "counter-terrorists": "1"
+              }
+            }
+          ],
+          "item_sub_position": [],
+          "item_gear_slot": [
+            {
+              "prefab": "primary",
+              "value": "primary"
+            }
+          ]
+        },
+        "resolvedFields": {
+          "used_by_classes": {
+            "terrorists": "1",
+            "counter-terrorists": "1"
+          },
+          "item_sub_position": null,
+          "item_gear_slot": "primary"
+        }
+      },
+      "icon": "icons/xm1014.svg"
+    }
+  }
+}

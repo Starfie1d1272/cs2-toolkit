@@ -1,0 +1,161 @@
+{
+  "buildId": "26879581",
+  "sourceTier": "valve-extracted",
+  "scope": "Local stock Competitive cfg and related defaults. Premier matchmaking server overrides were not observed.",
+  "sources": [
+    {
+      "path": "game/csgo/cfg/gamemode_competitive.cfg",
+      "sha256": "925ab200b3b3ea50e7d607d1e5d86e057816faa9c25ed39dd1ca6a61b2fd888d"
+    },
+    {
+      "path": "game/csgo/cfg/gamemode_competitive_tmm.cfg",
+      "sha256": "e4f77dfcc7c327996acbd101231a31e41b6b61ab6c1a65f1d1cdf6cd9e6d6a3c"
+    },
+    {
+      "path": "game/csgo/cfg/gamemode_competitive_offline.cfg",
+      "sha256": "d2fc0b60049b88905aa1202a8cf6193f7c0fa4d22325fccd94d35d6bd3f7df1a"
+    },
+    {
+      "path": "game/csgo/cfg/server_default.cfg",
+      "sha256": "898dbbc80681353766ced5ba0aaa4613bb2702d40aed70e4cee25daf26fdb609"
+    },
+    {
+      "path": "game/csgo/gameinfo.gi",
+      "sha256": "22811f39d7c6bb1fdd76745e5b226d30ee6902c017eb2772a560bce9984f0830"
+    }
+  ],
+  "referencedServerOverride": {
+    "path": "game/csgo/cfg/gamemode_competitive_server.cfg",
+    "sha256": null
+  },
+  "convars": {
+    "mp_startmoney": 800,
+    "mp_maxmoney": 16000,
+    "mp_afterroundmoney": 0,
+    "cash_team_elimination_bomb_map": 3250,
+    "cash_team_win_by_time_running_out_bomb": 3250,
+    "cash_team_win_by_defusing_bomb": 3500,
+    "cash_team_terrorist_win_bomb": 3500,
+    "cash_team_loser_bonus": 1400,
+    "cash_team_loser_bonus_consecutive_rounds": 500,
+    "mp_starting_losses": 1,
+    "cash_team_planted_bomb_but_defused": 600,
+    "cash_player_bomb_planted": 300,
+    "cash_player_bomb_defused": 300,
+    "cash_player_killed_teammate": -300,
+    "cash_team_bonus_shorthanded": 1000,
+    "ammo_grenade_limit_flashbang": 2,
+    "ammo_grenade_limit_total": 4,
+    "ammo_grenade_limit_default": null,
+    "cash_team_per_dead_enemy": null
+  },
+  "cfgFieldSources": {
+    "mp_startmoney": {
+      "value": 800,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 65
+    },
+    "mp_maxmoney": {
+      "value": 16000,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 57
+    },
+    "mp_afterroundmoney": {
+      "value": 0,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 40
+    },
+    "cash_team_elimination_bomb_map": {
+      "value": 3250,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 18
+    },
+    "cash_team_win_by_time_running_out_bomb": {
+      "value": 3250,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 33
+    },
+    "cash_team_win_by_defusing_bomb": {
+      "value": 3500,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 30
+    },
+    "cash_team_terrorist_win_bomb": {
+      "value": 3500,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 29
+    },
+    "cash_team_loser_bonus": {
+      "value": 1400,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 23
+    },
+    "cash_team_loser_bonus_consecutive_rounds": {
+      "value": 500,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 26
+    },
+    "mp_starting_losses": {
+      "value": 1,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 25
+    },
+    "cash_team_planted_bomb_but_defused": {
+      "value": 600,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 27
+    },
+    "cash_player_bomb_planted": {
+      "value": 300,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 10
+    },
+    "cash_player_bomb_defused": {
+      "value": 300,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 9
+    },
+    "cash_player_killed_teammate": {
+      "value": -300,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 16
+    },
+    "cash_team_bonus_shorthanded": {
+      "value": 1000,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 24
+    },
+    "ammo_grenade_limit_flashbang": {
+      "value": 2,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 88
+    },
+    "ammo_grenade_limit_total": {
+      "value": 4,
+      "sourcePath": "game/csgo/cfg/gamemode_competitive.cfg",
+      "line": 89
+    },
+    "ammo_grenade_limit_default": null,
+    "cash_team_per_dead_enemy": null
+  },
+  "engineDefaultCorroboration": {
+    "url": "https://github.com/SteamDatabase/GameTracking-CS2/blob/10495120218488f938b2ad7b574b314f87b6e10c/DumpSource2/convars.txt",
+    "values": {
+      "ammo_grenade_limit_default": 1,
+      "cash_team_per_dead_enemy": 50
+    }
+  },
+  "ctKillTeamAward": {
+    "convar": "cash_team_per_dead_enemy",
+    "competitiveCfgValue": null,
+    "valvePatchNotes": "https://steamcommunity.com/games/CSGO/announcements/detail/529852487375519750",
+    "outOfScopeRushCfg": {
+      "source": {
+        "path": "game/csgo/cfg/gamemode_rush.cfg",
+        "sha256": "607cab940dc4dfec51307c4e2db01867b72a5174d1553cf0531a3bae72c957a6"
+      },
+      "line": 26,
+      "value": 50
+    }
+  }
+}
