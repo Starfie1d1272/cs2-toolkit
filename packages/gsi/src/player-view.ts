@@ -14,6 +14,13 @@ function projectPlayerView(player: GsiPlayerView): GsiPlayerView {
   return out;
 }
 
+/**
+ * Project a validated `GsiPayload` (from `parseGsiPayload`) into a normal-player view.
+ *
+ * Reuses already-validated nested sub-objects (`provider`, `map`, `round`, and
+ * `player.state` / `player.weapons` / `player.match_stats`) without deep-cloning.
+ * Consumers must treat the returned object as read-only and must not mutate it in place.
+ */
 export function toPlayerView(payload: GsiPayload): GsiPlayerPayload {
   const out: GsiPlayerPayload = {};
   if (payload.provider !== undefined) out.provider = payload.provider;

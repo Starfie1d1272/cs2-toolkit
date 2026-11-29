@@ -106,7 +106,10 @@ export function renderGsiCfg(options: RenderGsiCfgOptions): string {
     `  "heartbeat" "${heartbeat}"`,
   ];
 
-  if (options.token !== undefined && options.token.length > 0) {
+  if (options.token !== undefined) {
+    if (options.token.length === 0) {
+      throw new RangeError('GSI CFG token must be a non-empty string when provided');
+    }
     const token = assertSafeVdfString(options.token, 'token');
     lines.push('  "auth"', '  {', `    "token" "${token}"`, '  }');
   }

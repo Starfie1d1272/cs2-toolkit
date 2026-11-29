@@ -185,7 +185,7 @@ function readEnum<T extends string>(
   path: string,
   tracker: BlockTracker,
   normalize: (raw: string) => T | undefined,
-): T | undefined {
+): T | 'unknown' | undefined {
   if (!Object.hasOwn(record, key) || record[key] === undefined) return undefined;
   const val = record[key];
   if (typeof val !== 'string') {
@@ -195,7 +195,7 @@ function readEnum<T extends string>(
   const normalized = normalize(val);
   if (normalized === undefined) {
     tracker.emit('unknown_enum', `${path}.${key}`);
-    return undefined;
+    return 'unknown';
   }
   return normalized;
 }
@@ -206,7 +206,7 @@ function readNullableEnum<T extends string>(
   path: string,
   tracker: BlockTracker,
   normalize: (raw: string) => T | undefined,
-): T | null | undefined {
+): T | 'unknown' | null | undefined {
   if (!Object.hasOwn(record, key) || record[key] === undefined) return undefined;
   const val = record[key];
   if (val === null) return null;
@@ -217,7 +217,7 @@ function readNullableEnum<T extends string>(
   const normalized = normalize(val);
   if (normalized === undefined) {
     tracker.emit('unknown_enum', `${path}.${key}`);
-    return undefined;
+    return 'unknown';
   }
   return normalized;
 }
@@ -395,7 +395,8 @@ function parseRoundWins(
   }
   const out = Object.create(null) as Record<string, string>;
   for (const [key, val] of Object.entries(raw)) {
-    if (!/^\d+$/.test(key) || Number(key) <= 0 || typeof val !== 'string') {
+    const roundNumber = /^\d+$/.test(key) ? Number(key) : Number.NaN;
+    if (!Number.isSafeInteger(roundNumber) || roundNumber <= 0 || typeof val !== 'string') {
       tracker.emit('invalid_field', `${path}.${key}`);
       continue;
     }

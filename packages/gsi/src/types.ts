@@ -1,13 +1,14 @@
-export type GsiTeamSide = 'CT' | 'T';
+export type GsiTeamSide = 'CT' | 'T' | 'unknown';
 
-export type GsiMapPhase = 'warmup' | 'live' | 'intermission' | 'gameover';
+export type GsiMapPhase = 'warmup' | 'live' | 'intermission' | 'gameover' | 'unknown';
 
-export type GsiRoundPhase = 'freezetime' | 'live' | 'over';
+export type GsiRoundPhase = 'freezetime' | 'live' | 'over' | 'unknown';
 
-export type GsiRoundBombState = 'planted' | 'exploding' | 'exploded' | 'defused' | 'dropped';
+export type GsiRoundBombState =
+  'planted' | 'exploding' | 'exploded' | 'defused' | 'dropped' | 'unknown';
 
 export type GsiBombState =
-  'carried' | 'dropped' | 'planting' | 'planted' | 'defusing' | 'exploded' | 'defused';
+  'carried' | 'dropped' | 'planting' | 'planted' | 'defusing' | 'exploded' | 'defused' | 'unknown';
 
 export type GsiCountdownPhase =
   | 'paused'
@@ -18,9 +19,10 @@ export type GsiCountdownPhase =
   | 'live'
   | 'bomb'
   | 'defuse'
-  | 'over';
+  | 'over'
+  | 'unknown';
 
-export type GsiWeaponState = 'active' | 'holstered' | 'reloading';
+export type GsiWeaponState = 'active' | 'holstered' | 'reloading' | 'unknown';
 
 export interface GsiVector3 {
   x: number;

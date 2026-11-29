@@ -30,8 +30,11 @@ export interface CreateGsiReceiverOptions {
   auth: GsiReceiverAuthOptions;
   maxBodyBytes?: number;
   requestTimeoutMs?: number;
+  /** Short synchronous local callback invoked after sending HTTP 204. */
   onFrame: (frame: GsiReceiverFrame) => void;
+  /** Short synchronous local callback invoked after sending a 4xx rejection response. */
   onReject?: (info: GsiRejectInfo) => void;
+  /** Error handler for synchronous throws from `onFrame` or `onReject`. Defaults to `console.error`. */
   onError?: (error: unknown, source: 'onFrame' | 'onReject') => void;
 }
 
@@ -79,6 +82,8 @@ function invokeCallback(
       } catch {
         // Never allow onError itself to crash the receiver
       }
+    } else {
+      console.error(`[gsi] Unhandled error in ${source}:`, err);
     }
   }
 }
@@ -139,7 +144,7 @@ export function createGsiReceiver(options: CreateGsiReceiverOptions): GsiReceive
       if (finished) return;
       finished = true;
       reject(408, 'request_timeout');
-      req.destroy();
+      req.socket?.destroy();
     }, requestTimeoutMs);
     timer.unref?.();
 

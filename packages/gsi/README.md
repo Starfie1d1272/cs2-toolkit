@@ -33,7 +33,9 @@ pnpm add @cs2-toolkit/gsi
 ## Usage Notes
 
 - **`rawPayload` vs `result.payload`**: `createGsiReceiver` delivers both `rawPayload` (sanitized raw JSON without `auth`, suitable for lossless NDJSON recording of unknown Valve fields) and `result.payload` (validated typed fields for application consumption).
-- **Partial Degradation (`'degraded'`)**: When a block has `coverage.<block> === 'degraded'`, invalid fields within that block are omitted. Downstream consumers must not treat a degraded block (for example, `coverage.player === 'degraded'`) as a complete inventory or state snapshot.
+- **Partial Degradation (`'degraded'`)**: When a block has `coverage.<block> === 'degraded'`, invalid fields within that block are omitted (while unrecognized enum strings yield `'unknown'` + `unknown_enum`). Downstream consumers must not treat a degraded block (for example, `coverage.player === 'degraded'`) as a complete inventory or state snapshot.
+- **`toPlayerView` Read-Only Shared Objects**: `toPlayerView` expects a payload validated by `parseGsiPayload` and reuses validated nested sub-objects without deep-cloning. Treat the returned object as read-only and do not mutate it in place.
+- **Synchronous Receiver Callbacks**: `onFrame` and `onReject` in `createGsiReceiver` are short, synchronous local callbacks. Synchronous throws are routed to `onError` (or `console.error` by default) so a failing consumer never stalls subsequent frames.
 
 ## Quick Start
 

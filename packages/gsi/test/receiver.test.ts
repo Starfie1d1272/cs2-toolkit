@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import net from 'node:net';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   captureGsiTimestamps,
   createGsiReceiver,
@@ -180,5 +181,68 @@ describe('createGsiReceiver', () => {
       { source: 'onReject', message: 'boom-reject' },
       { source: 'onFrame', message: 'boom-frame' },
     ]);
+  });
+
+  it('logs callback errors via console.error when onError is omitted', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const receiver = createGsiReceiver({
+        auth: { mode: 'none' },
+        onFrame: () => {
+          throw new Error('unhandled-frame-err');
+        },
+      });
+      receivers.push(receiver);
+
+      const { host, port } = await receiver.listen();
+      const res = await fetch(`http://${host}:${port}/gsi`, {
+        method: 'POST',
+        body: JSON.stringify({ map: { name: 'de_ancient' } }),
+      });
+      expect(res.status).toBe(204);
+      expect(errSpy).toHaveBeenCalledTimes(1);
+      expect(errSpy.mock.calls[0]?.[0]).toContain('onFrame');
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  it('terminates slow partial POST requests on timeout, accepts subsequent frames, and closes cleanly', async () => {
+    const frames: GsiReceiverFrame[] = [];
+    const rejects: GsiRejectInfo[] = [];
+
+    const receiver = createGsiReceiver({
+      auth: { mode: 'none' },
+      requestTimeoutMs: 100,
+      onFrame: (frame) => frames.push(frame),
+      onReject: (info) => rejects.push(info),
+    });
+    receivers.push(receiver);
+
+    const { host, port } = await receiver.listen();
+
+    await new Promise<void>((resolve, reject) => {
+      const socket = net.connect({ host, port }, () => {
+        socket.write(
+          `POST /gsi HTTP/1.1\r\nHost: ${host}:${port}\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{"partial":`,
+        );
+      });
+      socket.resume();
+      socket.on('close', () => resolve());
+      socket.on('error', () => resolve());
+      setTimeout(() => reject(new Error('slow socket did not close on timeout')), 2000);
+    });
+
+    expect(rejects).toEqual([{ statusCode: 408, reason: 'request_timeout' }]);
+
+    const okRes = await fetch(`http://${host}:${port}/gsi`, {
+      method: 'POST',
+      body: JSON.stringify({ round: { phase: 'live' } }),
+    });
+    expect(okRes.status).toBe(204);
+    expect(frames).toHaveLength(1);
+    expect(frames[0]!.result.ok).toBe(true);
+
+    await expect(receiver.close()).resolves.toBeUndefined();
   });
 });

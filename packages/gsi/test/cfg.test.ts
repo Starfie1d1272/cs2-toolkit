@@ -57,7 +57,8 @@ describe('renderGsiCfg', () => {
     { uri: 'http://127.0.0.1:3000/gsi', buffer: -0.1 },
     { uri: 'http://127.0.0.1:3000/gsi', throttle: -1 },
     { uri: 'http://127.0.0.1:3000/gsi', timeout: Number.NaN },
-  ])('rejects invalid URIs and out-of-range timing options: %j', (opts) => {
+    { uri: 'http://127.0.0.1:3000/gsi', token: '' },
+  ])('rejects invalid URIs, empty token, and out-of-range timing options: %j', (opts) => {
     expect(() => renderGsiCfg(opts)).toThrow();
   });
 });

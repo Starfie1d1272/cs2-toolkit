@@ -138,9 +138,9 @@ describe('parseGsiPayload & Golden Fixtures', () => {
 
     expect(res.payload.provider?.name).toBeUndefined();
     expect(res.payload.provider?.appid).toBe(730);
-    expect(res.payload.map?.phase).toBeUndefined();
+    expect(res.payload.map?.phase).toBe('unknown');
     expect(res.payload.map?.name).toBe('de_inferno');
-    expect(res.payload.round?.win_team).toBeUndefined();
+    expect(res.payload.round?.win_team).toBe('unknown');
     expect(res.payload.round?.phase).toBe('live');
     expect(res.payload.player?.state?.health).toBeUndefined();
     expect(res.payload.player?.state?.armor).toBe(100);
@@ -228,6 +228,42 @@ describe('parseGsiPayload & Golden Fixtures', () => {
       { code: 'invalid_field', path: 'bomb.countdown' },
       { code: 'invalid_field', path: 'phase_countdowns.phase_ends_in' },
       { code: 'invalid_field', path: 'grenades.g1.flames.f2' },
+    ]);
+  });
+
+  it('distinguishes missing (undefined), wrong-type (undefined + invalid_field), and unknown enum ("unknown" + unknown_enum)', () => {
+    const res = parseGsiPayload({
+      map: { round: 1 },
+      round: { phase: 42 },
+      bomb: { state: 'future_state' },
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.payload.map?.phase).toBeUndefined();
+    expect(res.payload.round?.phase).toBeUndefined();
+    expect(res.payload.bomb?.state).toBe('unknown');
+    expect(res.diagnostics).toEqual([
+      { code: 'invalid_field', path: 'round.phase' },
+      { code: 'unknown_enum', path: 'bomb.state' },
+    ]);
+  });
+
+  it('rejects non-safe-integer keys in map.round_wins', () => {
+    const res = parseGsiPayload({
+      map: {
+        round_wins: {
+          '1': 'ct_win_elimination',
+          '9007199254740992': 't_win_bomb',
+        },
+      },
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.coverage.map).toBe('degraded');
+    expect(res.payload.map?.round_wins?.['1']).toBe('ct_win_elimination');
+    expect(res.payload.map?.round_wins?.['9007199254740992']).toBeUndefined();
+    expect(res.diagnostics).toEqual([
+      { code: 'invalid_field', path: 'map.round_wins.9007199254740992' },
     ]);
   });
 
