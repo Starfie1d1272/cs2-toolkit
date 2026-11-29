@@ -143,10 +143,6 @@ export async function preloadMapAssets(
   gameDataMap: MapDefinition,
   options: PreloadMapAssetsOptions = {},
 ): Promise<PreloadMapAssetsResult> {
-  if (typeof provider.loadImage !== 'function') {
-    throw new Error('preloadMapAssets requires a provider with loadImage(url, signal) support.');
-  }
-
   if (options.signal?.aborted) {
     throw options.signal.reason instanceof Error
       ? options.signal.reason

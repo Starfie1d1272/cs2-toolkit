@@ -10,9 +10,15 @@ Framework-agnostic WebGL 2 Counter-Strike 2 radar renderer, real-time presenter,
 
 ## Quick Start
 
+> For static web deployment, sync radar assets to `public/assets/cs2` first via `npx cs2-assets sync --profile radar --target public/assets/cs2 --clean`. When using the trimmed `radar` profile, fetch the generated `manifest.json` and pass it to `createAssetProvider({ manifest, baseUrl: '/assets/cs2' })`.
+
 ```ts
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
-import { checkMapAssetCompatibility, createAssetProvider } from '@cs2-toolkit/assets';
+import {
+  checkMapAssetCompatibility,
+  createAssetProvider,
+  type AssetsManifest,
+} from '@cs2-toolkit/assets';
 import {
   RealtimePresenter,
   cleanTheme,
@@ -23,17 +29,33 @@ import {
 const snapshot = getLatestSnapshot();
 const nuke = getMap(snapshot, 'de_nuke')!;
 
-const provider = createAssetProvider({ baseUrl: '/assets/cs2' });
+const manifest = (await fetch('/assets/cs2/manifest.json').then((r) => r.json())) as AssetsManifest;
+const provider = createAssetProvider({ manifest, baseUrl: '/assets/cs2' });
 const compat = checkMapAssetCompatibility(nuke, provider);
 if (!compat.compatible) {
   throw new Error(`Incompatible radar assets: ${compat.reason}`);
 }
+
+const presenter = new RealtimePresenter({
+  resolveMap: (mapId) => (mapId === 'de_nuke' ? createRadarMapInfo(nuke) : null),
+});
+
+let rafId = 0;
+const scheduleDraw = () => {
+  if (rafId !== 0) return;
+  rafId = requestAnimationFrame((now) => {
+    rafId = 0;
+    presenter.tick(now, false);
+    renderer.render(presenter.getRenderState(now));
+  });
+};
 
 const canvas = document.querySelector('canvas')!;
 const renderer = createRadarRenderer(canvas, {
   assetProvider: provider,
   verifiedAssets: compat.verifiedAssets,
   theme: cleanTheme,
+  onNeedsRender: scheduleDraw,
   onStatusChange: (status) => {
     console.log('Radar status:', status);
   },
@@ -42,14 +64,25 @@ const renderer = createRadarRenderer(canvas, {
   },
 });
 
-const presenter = new RealtimePresenter({
-  resolveMap: (mapId) => (mapId === 'de_nuke' ? createRadarMapInfo(nuke) : null),
-});
+// Feed live frames and trigger a redraw:
+presenter.accept(
+  {
+    boundary: 'match-1:round-1',
+    sequence: 1,
+    mapId: 'de_nuke',
+    layers: ['default', 'lower'],
+    activeLayer: 'default',
+    payload: { players: [], bomb: null, grenades: [] },
+  },
+  performance.now(),
+);
+scheduleDraw();
 
 // On map change, atomically bind new verified resources:
 // renderer.setMapResources(provider, nextCompat.verifiedAssets);
 
 // On unmount:
+// if (rafId !== 0) cancelAnimationFrame(rafId);
 // renderer.dispose();
 ```
 

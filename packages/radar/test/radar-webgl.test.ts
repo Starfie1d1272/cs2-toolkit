@@ -340,8 +340,6 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
       floors: { default: ancientDesc },
     };
     const validProvider: RadarAssetProvider = {
-      getMapAsset: (mapId, floor) =>
-        mapId === 'de_ancient' && floor === 'default' ? ancientDesc : null,
       getItemIconAsset: () => null,
       loadImage: async () => fakeBitmap,
     };
@@ -552,7 +550,6 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
 
     let resolveA!: (img: ImageBitmap) => void;
     const providerA: RadarAssetProvider = {
-      getMapAsset: (mapId, floor) => (floor === 'default' ? ancientDesc : null),
       getItemIconAsset: () => null,
       loadImage: () =>
         new Promise((resolve) => {
@@ -561,7 +558,6 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     };
 
     const providerB: RadarAssetProvider = {
-      getMapAsset: providerA.getMapAsset,
       getItemIconAsset: () => null,
       loadImage: async () => fakeBitmapB,
     };
