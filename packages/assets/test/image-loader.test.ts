@@ -1,6 +1,7 @@
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
 import { describe, expect, it } from 'vitest';
 import {
+  COMPETITIVE_ASSETS_MANIFEST,
   RADAR_CORE_ICON_IDS,
   SharedImageLoader,
   createAssetProvider,
@@ -130,9 +131,7 @@ describe('SharedImageLoader & preloadMapAssets', () => {
 
     const incompleteProvider = createAssetProvider({
       manifest: {
-        ...(createAssetProvider().buildId
-          ? (await import('../src/manifest.js')).COMPETITIVE_ASSETS_MANIFEST
-          : (await import('../src/manifest.js')).COMPETITIVE_ASSETS_MANIFEST),
+        ...COMPETITIVE_ASSETS_MANIFEST,
         maps: [],
       },
       imageLoader: async (url) => fakeImage(url),

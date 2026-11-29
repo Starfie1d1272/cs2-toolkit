@@ -8,6 +8,12 @@ import type {
   RadarMapAssetDescriptor,
 } from './types.js';
 
+const SHA256_RE = /^[a-f0-9]{64}$/;
+
+function isValidSha256(value: unknown): value is string {
+  return typeof value === 'string' && SHA256_RE.test(value);
+}
+
 function isProvider(input: MapAssetsInput): input is RadarAssetProvider {
   return typeof (input as RadarAssetProvider).getMapAsset === 'function';
 }
@@ -114,11 +120,11 @@ export function checkMapAssetCompatibility(
       };
     }
 
-    if (actual.calibrationSha256 === null) {
+    if (!isValidSha256(actual.calibrationSha256)) {
       return {
         status: 'incomplete',
         compatible: false,
-        reason: `Missing calibrationSha256 on ${gameDataMap.id}/${floor}.`,
+        reason: `Missing or invalid calibrationSha256 on ${gameDataMap.id}/${floor}.`,
       };
     }
 
@@ -159,11 +165,11 @@ export function checkMapAssetCompatibility(
       };
     }
 
-    if (expected.vtexSha256 === null || actual.vtexSha256 === null) {
+    if (!isValidSha256(expected.vtexSha256) || !isValidSha256(actual.vtexSha256)) {
       return {
         status: 'incomplete',
         compatible: false,
-        reason: `Missing vtexSha256 on official asset ${gameDataMap.id}/${floor}.`,
+        reason: `Missing or invalid vtexSha256 on official asset ${gameDataMap.id}/${floor}.`,
       };
     }
 
@@ -175,11 +181,11 @@ export function checkMapAssetCompatibility(
       };
     }
 
-    if (actual.outputSha256 === null) {
+    if (!isValidSha256(actual.outputSha256)) {
       return {
         status: 'incomplete',
         compatible: false,
-        reason: `Missing outputSha256 on official asset ${gameDataMap.id}/${floor}.`,
+        reason: `Missing or invalid outputSha256 on official asset ${gameDataMap.id}/${floor}.`,
       };
     }
 

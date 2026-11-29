@@ -14,6 +14,24 @@ function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
+function resolveInside(baseDir, relPath, label) {
+  if (
+    typeof relPath !== 'string' ||
+    relPath.length === 0 ||
+    path.isAbsolute(relPath) ||
+    relPath.includes('\\') ||
+    relPath.split('/').includes('..')
+  ) {
+    throw new Error(`Invalid ${label} path: "${String(relPath)}"`);
+  }
+  const resolved = path.resolve(baseDir, relPath);
+  const prefix = baseDir.endsWith(path.sep) ? baseDir : baseDir + path.sep;
+  if (!resolved.startsWith(prefix)) {
+    throw new Error(`Path traversal detected in ${label}: "${relPath}"`);
+  }
+  return resolved;
+}
+
 export function syncAssets({
   profile,
   target,
@@ -33,35 +51,40 @@ export function syncAssets({
 
   const resolvedSource = path.resolve(filesRoot ?? source);
   const resolvedTarget = path.resolve(target);
+
+  // Step 1: Reject self-sync / self-delete and validate manifest structure & paths
+  if (resolvedSource === resolvedTarget) {
+    throw new Error('Sync --source and --target cannot point to the same directory.');
+  }
+
   const manifestPath = path.join(resolvedSource, 'manifest.json');
   if (!fs.existsSync(manifestPath)) {
     throw new Error(`Source runtime manifest not found: ${manifestPath}`);
   }
 
   const sourceManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const availableIcons = Array.isArray(sourceManifest.icons) ? sourceManifest.icons : [];
-  if (profile === 'competitive' && availableIcons.length === 0) {
+  if (!Array.isArray(sourceManifest.maps) || !Array.isArray(sourceManifest.icons)) {
+    throw new Error('Invalid source manifest.json: expected maps and icons arrays.');
+  }
+
+  if (sourceManifest.profile === 'radar' && profile === 'competitive') {
     throw new Error(
-      'Source manifest contains 0 icons (radar-only extract output); use --profile radar or sync from @cs2-toolkit/assets.',
+      'Cannot upgrade a "radar" source manifest to "--profile competitive"; only competitive -> radar or same-profile sync is allowed.',
     );
   }
 
+  const availableIcons = sourceManifest.icons;
   const selectedIcons =
     profile === 'radar'
       ? availableIcons.filter((icon) => RADAR_CORE_ICON_IDS.has(icon.id))
       : availableIcons;
   const selectedMaps = sourceManifest.maps;
 
-  if (clean) {
-    fs.rmSync(path.join(resolvedTarget, 'maps'), { recursive: true, force: true });
-    fs.rmSync(path.join(resolvedTarget, 'icons'), { recursive: true, force: true });
-  }
-  fs.mkdirSync(resolvedTarget, { recursive: true });
-
-  let totalBytes = 0;
+  // Step 2: Validate all paths and verify all source files & SHA-256 hashes BEFORE any --clean or write
+  const copyPlan = [];
   for (const entry of [...selectedMaps, ...selectedIcons]) {
-    const src = path.join(resolvedSource, entry.filePath);
-    const dest = path.join(resolvedTarget, entry.filePath);
+    const src = resolveInside(resolvedSource, entry.filePath, 'source');
+    const dest = resolveInside(resolvedTarget, entry.filePath, 'target');
     if (!fs.existsSync(src)) {
       throw new Error(`Missing source asset file: ${src}`);
     }
@@ -71,6 +94,18 @@ export function syncAssets({
         `Source asset SHA-256 mismatch for ${entry.filePath}: expected ${entry.outputSha256}, got ${actualSha}`,
       );
     }
+    copyPlan.push({ src, dest });
+  }
+
+  // Step 3: All validations passed — now execute --clean and write files
+  if (clean) {
+    fs.rmSync(path.join(resolvedTarget, 'maps'), { recursive: true, force: true });
+    fs.rmSync(path.join(resolvedTarget, 'icons'), { recursive: true, force: true });
+  }
+  fs.mkdirSync(resolvedTarget, { recursive: true });
+
+  let totalBytes = 0;
+  for (const { src, dest } of copyPlan) {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(src, dest);
     totalBytes += fs.statSync(dest).size;

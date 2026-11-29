@@ -9,6 +9,8 @@ Competitive Counter-Strike 2 radar maps and equipment SVG icons with build prove
 
 ## Usage
 
+### Default (Full Competitive Profile)
+
 ```ts
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
 import {
@@ -27,17 +29,33 @@ if (compat.compatible) {
 }
 ```
 
+### Deployed / Trimmed Profile (`sync --profile radar`)
+
+When deploying a trimmed `radar` profile to `public/assets/cs2`, load the synced `manifest.json` so the provider only advertises assets actually present on disk:
+
+```ts
+import { createAssetProvider, type AssetsManifest } from '@cs2-toolkit/assets';
+
+const manifest = (await fetch('/assets/cs2/manifest.json').then((r) => r.json())) as AssetsManifest;
+const provider = createAssetProvider({ manifest, baseUrl: '/assets/cs2' });
+```
+
 > **Important**: Images returned by `provider.loadImage(url, signal)` are owned by the provider's bounded LRU cache. Renderers only borrow the returned `HTMLImageElement | ImageBitmap` and must **never** destroy or mutate it.
 
 ## CLI (`cs2-assets`)
 
 ```bash
 # Sync only the 13 competitive radar PNGs + 7 core radar icons (~1.8 MB)
-npx cs2-assets sync --profile radar --target public/assets/cs2
+npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
 
 # Sync all 13 competitive radar PNGs + 70 competitive weapon/item icons (~2.5 MB)
-npx cs2-assets sync --profile competitive --target public/assets/cs2
+npx cs2-assets sync --profile competitive --target public/assets/cs2 --clean
 
-# Extract from local CS2 VPKs using pinned Source2Viewer-CLI
+# Sync from a local extract output directory
+npx cs2-assets sync --source ./extracted --profile radar --target public/assets/cs2 --clean
+
+# Extract radar overview PNGs only from local CS2 VPKs using pinned Source2Viewer-CLI
 npx cs2-assets extract --cs2-root "/path/to/Counter-Strike Global Offensive" --output ./extracted
 ```
+
+> **Note on `cs2-assets extract`**: `extract` currently extracts **radar overview PNGs only** (it does not extract the 7 official item/grenade SVG icons). Downstream consumers using locally extracted assets should rely on procedural icon fallbacks or provide item icons separately.

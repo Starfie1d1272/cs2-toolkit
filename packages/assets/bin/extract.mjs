@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import { getMap, resolveSnapshot } from '@cs2-toolkit/game-data';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +26,56 @@ function assert(condition, message) {
 
 function sha256Buffer(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function sortKeysDeep(val) {
+  if (Array.isArray(val)) return val.map(sortKeysDeep);
+  if (val !== null && typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val).sort()) {
+      out[k] = sortKeysDeep(val[k]);
+    }
+    return out;
+  }
+  return val;
+}
+
+/**
+ * Computes canonical calibrationSha256 identically to scripts/generate-game-data.mjs.
+ */
+export function computeCanonicalCalibrationSha256(overview) {
+  const vsec = overview.verticalsections
+    ? {
+        default: {
+          altitudeMin: Number(overview.verticalsections.default.AltitudeMin),
+          altitudeMax: Number(overview.verticalsections.default.AltitudeMax),
+        },
+        ...(overview.verticalsections.lower
+          ? {
+              lower: {
+                altitudeMin: Number(overview.verticalsections.lower.AltitudeMin),
+                altitudeMax: Number(overview.verticalsections.lower.AltitudeMax),
+              },
+            }
+          : {}),
+      }
+    : null;
+
+  const splitZ = vsec?.lower ? vsec.default.altitudeMin : null;
+
+  const calBase = {
+    posX: Number(overview.pos_x),
+    posY: Number(overview.pos_y),
+    scale: Number(overview.scale),
+    referenceSize: 1024,
+    splitZ,
+    verticalSections: vsec,
+  };
+
+  return crypto
+    .createHash('sha256')
+    .update(JSON.stringify(sortKeysDeep(calBase)), 'utf8')
+    .digest('hex');
 }
 
 export function normalizeOverviewText(raw) {
@@ -138,15 +188,23 @@ function resolveVpkAndBuild({ cs2Root, vpk, steamBuildId }) {
   return { vpkPath, buildId };
 }
 
+function resolveHistoricalSnapshotForBuild(buildId) {
+  try {
+    const res = resolveSnapshot({ mode: 'historical', gameBuild: buildId });
+    return res.snapshot;
+  } catch {
+    return null;
+  }
+}
+
 async function defaultRunCli(cli, args, options) {
   return execFileAsync(cli, args, options);
 }
 
 /**
  * Extracts CS2 radar overview PNGs from local VPKs (radar-only; does not extract weapon/item SVGs).
- * Outputs both:
- * - `assets-manifest.json`: conforming to `schemas/assets-manifest.schema.json`
- * - `manifest.json`: runtime `AssetsManifest` (profile: 'radar') directly consumable by `createAssetProvider()` and `cs2-assets sync --source`
+ * Resolves historical game-data strictly by exact buildId (never falls back to latest) and computes
+ * canonical calibrationSha256 from the parsed VPK overview file.
  */
 export async function extractAssets({
   cs2Root,
@@ -156,11 +214,14 @@ export async function extractAssets({
   output,
   maps = DEFAULT_COMPETITIVE_MAPS,
   allowUnpinnedCli = false,
-  gameDataSnapshot = getLatestSnapshot(),
+  gameDataSnapshot,
   runCli = defaultRunCli,
 }) {
   assert(output && typeof output === 'string', 'Must provide --output <dir>');
   const { vpkPath, buildId } = resolveVpkAndBuild({ cs2Root, vpk, steamBuildId });
+
+  const resolvedSnapshot =
+    gameDataSnapshot !== undefined ? gameDataSnapshot : resolveHistoricalSnapshotForBuild(buildId);
 
   const { stdout: versionOut } = await runCli(cli, ['--version'], {});
   const detectedVersion = versionOut.trim();
@@ -182,6 +243,7 @@ export async function extractAssets({
   try {
     const archiveAssets = [];
     const runtimeMaps = [];
+    const verificationSummary = [];
 
     for (const mapKey of maps) {
       const overviewVpkPath = `resource/overviews/${mapKey}.txt`;
@@ -190,8 +252,21 @@ export async function extractAssets({
       const normalizedText = normalizeOverviewText(fs.readFileSync(overviewPath));
       const overview = parseOverview(normalizedText, mapKey);
 
-      const gdMap = getMap(gameDataSnapshot, mapKey);
-      const calibrationSha256 = gdMap?.calibration.calibrationSha256 ?? null;
+      const computedCalibrationSha256 = computeCanonicalCalibrationSha256(overview);
+      const gdMap = resolvedSnapshot ? getMap(resolvedSnapshot, mapKey) : null;
+
+      let verificationStatus;
+      let recordedCalibrationSha256;
+      if (!resolvedSnapshot || !gdMap) {
+        verificationStatus = 'unverified-unknown-build';
+        recordedCalibrationSha256 = null;
+      } else if (gdMap.calibration.calibrationSha256 === computedCalibrationSha256) {
+        verificationStatus = 'verified';
+        recordedCalibrationSha256 = computedCalibrationSha256;
+      } else {
+        verificationStatus = 'calibration-mismatch';
+        recordedCalibrationSha256 = computedCalibrationSha256;
+      }
 
       const floors = overview.verticalsections ? ['default', 'lower'] : ['default'];
       for (const floor of floors) {
@@ -239,25 +314,29 @@ export async function extractAssets({
           height,
           floor,
           geometricTransform: 'none',
-          calibrationSha256,
+          calibrationSha256: recordedCalibrationSha256,
         });
 
-        if (calibrationSha256 !== null) {
-          runtimeMaps.push({
-            buildId,
-            kind: 'radar',
-            id: mapKey,
-            role: 'main',
-            floor,
-            width,
-            height,
-            source,
-            filePath,
-            outputSha256,
-            geometricTransform: 'none',
-            calibrationSha256,
-          });
-        }
+        runtimeMaps.push({
+          buildId,
+          kind: 'radar',
+          id: mapKey,
+          role: 'main',
+          floor,
+          width,
+          height,
+          source,
+          filePath,
+          outputSha256,
+          geometricTransform: 'none',
+          calibrationSha256: recordedCalibrationSha256,
+        });
+
+        verificationSummary.push({
+          mapId: mapKey,
+          floor,
+          verificationStatus,
+        });
       }
     }
 
@@ -299,6 +378,8 @@ export async function extractAssets({
       manifestPath,
       runtimeManifestPath,
       count: archiveAssets.length,
+      snapshotMatched: resolvedSnapshot !== null,
+      verificationSummary,
     };
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

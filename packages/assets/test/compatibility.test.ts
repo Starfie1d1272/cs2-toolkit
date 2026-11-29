@@ -43,6 +43,24 @@ describe('checkMapAssetCompatibility', () => {
 
     expect(
       checkMapAssetCompatibility(mirage, {
+        default: { ...official, outputSha256: '' },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
+        default: { ...official, vtexSha256: 'not-a-sha256' },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
+        default: { ...official, calibrationSha256: '' },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
         default: { ...official, vtexSha256: null },
       }),
     ).toMatchObject({ status: 'incomplete', compatible: false });

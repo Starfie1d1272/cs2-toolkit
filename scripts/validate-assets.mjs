@@ -119,10 +119,20 @@ assert(
   `Expected 13 competitive main layers, got ${competitiveLayerCount}`,
 );
 
-// Verify all 7 RADAR_CORE_ICON_IDS from constants.json exist in manifest, game-data, and types.ts
+// Verify exact set equality of RADAR_CORE_ICON_IDS between constants.json and types.ts
 const typesTs = fs.readFileSync(
   path.join(REPO_ROOT, 'packages', 'assets', 'src', 'types.ts'),
   'utf8',
+);
+const coreTupleMatch = /export const RADAR_CORE_ICON_IDS = \[([\s\S]*?)\] as const;/.exec(typesTs);
+assert(
+  coreTupleMatch,
+  'Could not locate RADAR_CORE_ICON_IDS tuple in packages/assets/src/types.ts',
+);
+const typesCoreIcons = [...coreTupleMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+assert(
+  JSON.stringify(typesCoreIcons) === JSON.stringify(constants.radarCoreIconIds),
+  `RADAR_CORE_ICON_IDS in types.ts (${typesCoreIcons.join(', ')}) does not match constants.json (${constants.radarCoreIconIds.join(', ')})`,
 );
 for (const iconId of constants.radarCoreIconIds) {
   assert(
@@ -131,10 +141,6 @@ for (const iconId of constants.radarCoreIconIds) {
   );
   const match = manifest.assets.find((a) => a.kind === 'icons' && a.id === iconId);
   assert(match, `Core icon missing from assets-manifest: ${iconId}`);
-  assert(
-    typesTs.includes(`'${iconId}'`),
-    `Core icon missing from types.ts RADAR_CORE_ICON_IDS: ${iconId}`,
-  );
 }
 
 // Item #6: Deterministic generation consistency check (archive -> packages/assets/files & src/manifest.ts)
