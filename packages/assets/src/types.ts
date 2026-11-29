@@ -80,7 +80,7 @@ export interface AssetsManifestIconEntry {
 
 export interface AssetsManifest {
   readonly schemaVersion: 1;
-  readonly profile: 'competitive';
+  readonly profile: 'competitive' | 'radar';
   readonly buildId: string;
   readonly sourceTier: 'valve-extracted';
   readonly rightsHolder: 'Valve Corporation and applicable licensors';
@@ -109,8 +109,8 @@ export type ImageLoadFunction = (url: string, signal?: AbortSignal) => Promise<R
 
 export interface MapAssetOverride {
   readonly url: string;
-  readonly width?: number;
-  readonly height?: number;
+  readonly width: number;
+  readonly height: number;
   readonly origin: 'official' | 'custom';
   readonly vtexSha256?: string | null;
   readonly outputSha256?: string | null;
@@ -137,6 +137,8 @@ export interface CreateAssetProviderOptions {
   readonly iconOverrides?: Readonly<Record<string, IconAssetOverride>>;
   /** Maximum entries in the shared image LRU cache (default: 64). */
   readonly maxImageCacheSize?: number;
+  /** Request timeout in milliseconds for image loads (default: 15000). */
+  readonly imageTimeoutMs?: number;
   /** Custom image loader implementation (defaults to browser HTMLImageElement loader). */
   readonly imageLoader?: ImageLoadFunction;
 }

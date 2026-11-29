@@ -1,6 +1,7 @@
 import type { ImageLoadFunction, RadarImageSource } from './types.js';
 
 const DEFAULT_MAX_CACHE_SIZE = 64;
+const DEFAULT_TIMEOUT_MS = 15_000;
 
 function createAbortError(reason?: unknown): Error {
   if (reason instanceof Error) {
@@ -104,22 +105,52 @@ function withCallerAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
   });
 }
 
+function withTimeout<T>(promise: Promise<T>, url: string, timeoutMs: number): Promise<T> {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    return promise;
+  }
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Image load timed out after ${timeoutMs}ms: ${url}`));
+    }, timeoutMs);
+
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 /**
  * 归属于单个 Provider 实例的共享图像加载器：
  * - 有界 LRU 缓存（默认上限 64）；
  * - 并发 in-flight 请求去重；
+ * - 可配置请求超时（默认 15000ms），失败/超时后清理 in-flight 记录以允许后续重试；
  * - 单个消费者触发 AbortSignal 仅取消其自身的等待 Promise，绝不中止其他消费者共享的底层下载；
  * - 返回的图像资源由 Provider 缓存所有，Renderer 只借用绘制，绝不可销毁。
  */
 export class SharedImageLoader {
   private readonly maxCacheSize: number;
+  private readonly timeoutMs: number;
   private readonly loader: ImageLoadFunction;
   private readonly cache = new Map<string, RadarImageSource>();
   private readonly inFlight = new Map<string, Promise<RadarImageSource>>();
 
-  constructor(options?: { maxCacheSize?: number; imageLoader?: ImageLoadFunction }) {
+  constructor(options?: {
+    maxCacheSize?: number;
+    timeoutMs?: number;
+    imageLoader?: ImageLoadFunction;
+  }) {
     const max = options?.maxCacheSize ?? DEFAULT_MAX_CACHE_SIZE;
     this.maxCacheSize = Number.isInteger(max) && max >= 0 ? max : DEFAULT_MAX_CACHE_SIZE;
+    const timeout = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.timeoutMs = Number.isFinite(timeout) && timeout >= 0 ? timeout : DEFAULT_TIMEOUT_MS;
     this.loader = options?.imageLoader ?? defaultBrowserImageLoader;
   }
 
@@ -145,7 +176,8 @@ export class SharedImageLoader {
       } catch (err) {
         rawPromise = Promise.reject(err);
       }
-      sharedPromise = rawPromise.then(
+
+      sharedPromise = withTimeout(rawPromise, url, this.timeoutMs).then(
         (image) => {
           this.inFlight.delete(url);
           this.putCache(url, image);

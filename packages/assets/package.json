@@ -49,6 +49,7 @@
     "dist",
     "bin",
     "files",
+    "constants.json",
     "README.md",
     "LICENSE-MIT",
     "LICENSE-APACHE",

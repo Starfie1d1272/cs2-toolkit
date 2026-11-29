@@ -62,6 +62,31 @@ describe('SharedImageLoader & preloadMapAssets', () => {
     expect(fetchCount).toBe(0);
   });
 
+  it('times out stalled requests and allows subsequent retries after failure', async () => {
+    let attempt = 0;
+    const img = fakeImage('recovered');
+    const loader = new SharedImageLoader({
+      timeoutMs: 25,
+      imageLoader: () => {
+        attempt++;
+        if (attempt === 1) {
+          return new Promise<RadarImageSource>(() => {
+            // Never resolves -> triggers timeout
+          });
+        }
+        return Promise.resolve(img);
+      },
+    });
+
+    await expect(loader.load('https://example.com/flaky.png')).rejects.toThrow(/timed out/);
+    expect(loader.hasCached('https://example.com/flaky.png')).toBe(false);
+
+    // Second attempt must not be deadlocked and must succeed
+    await expect(loader.load('https://example.com/flaky.png')).resolves.toBe(img);
+    expect(attempt).toBe(2);
+    expect(loader.hasCached('https://example.com/flaky.png')).toBe(true);
+  });
+
   it('enforces bounded LRU eviction', async () => {
     let fetchCount = 0;
     const loader = new SharedImageLoader({
@@ -84,7 +109,7 @@ describe('SharedImageLoader & preloadMapAssets', () => {
     expect(fetchCount).toBe(3);
   });
 
-  it('preloadMapAssets loads required floors and RADAR_CORE_ICON_IDS', async () => {
+  it('preloadMapAssets loads required floors and throws if a required floor descriptor is missing', async () => {
     const loaded: string[] = [];
     const provider = createAssetProvider({
       baseUrl: '/assets/cs2',
@@ -102,5 +127,18 @@ describe('SharedImageLoader & preloadMapAssets', () => {
     expect(result.failed).toHaveLength(0);
     expect(result.loadedUrls).toHaveLength(2 + RADAR_CORE_ICON_IDS.length);
     expect(loaded).toHaveLength(9);
+
+    const incompleteProvider = createAssetProvider({
+      manifest: {
+        ...(createAssetProvider().buildId
+          ? (await import('../src/manifest.js')).COMPETITIVE_ASSETS_MANIFEST
+          : (await import('../src/manifest.js')).COMPETITIVE_ASSETS_MANIFEST),
+        maps: [],
+      },
+      imageLoader: async (url) => fakeImage(url),
+    });
+    await expect(preloadMapAssets(incompleteProvider, nuke)).rejects.toThrow(
+      /missing required map asset/,
+    );
   });
 });

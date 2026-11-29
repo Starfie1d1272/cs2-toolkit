@@ -60,6 +60,7 @@ try {
     const rel = entry.replace(/^package\//, '');
     const allowed =
       rel === 'package.json' ||
+      rel === 'constants.json' ||
       rel === 'README.md' ||
       rel === 'LICENSE-MIT' ||
       rel === 'LICENSE-APACHE' ||

@@ -6,26 +6,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PACKAGE_ROOT = path.resolve(__dirname, '..');
 
 export const TOOLCHAIN = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'toolchain.json'), 'utf8'),
 );
-
-export const DEFAULT_COMPETITIVE_MAPS = [
-  'de_ancient',
-  'de_anubis',
-  'de_cache',
-  'de_dust2',
-  'de_inferno',
-  'de_mirage',
-  'de_nuke',
-  'de_overpass',
-  'de_train',
-  'de_vertigo',
-];
+const CONSTANTS = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'constants.json'), 'utf8'));
+export const DEFAULT_COMPETITIVE_MAPS = CONSTANTS.competitiveMapIds;
 
 function assert(condition, message) {
   if (!condition) {
@@ -113,6 +104,22 @@ export function resolveOverviewTexture(overview, section, available) {
   return resource;
 }
 
+export function readBuildIdFromAppManifest(cs2Root) {
+  const candidates = [
+    path.resolve(cs2Root, '..', '..', 'appmanifest_730.acf'),
+    path.join(cs2Root, 'appmanifest_730.acf'),
+  ];
+  for (const acfPath of candidates) {
+    if (!fs.existsSync(acfPath)) continue;
+    const content = fs.readFileSync(acfPath, 'utf8');
+    const match = /"buildid"\s+"(\d+)"/.exec(content);
+    if (match?.[1]) {
+      return match[1];
+    }
+  }
+  return null;
+}
+
 function resolveVpkAndBuild({ cs2Root, vpk, steamBuildId }) {
   if (vpk) {
     assert(steamBuildId && /^\d+$/.test(steamBuildId), '--vpk requires numeric --steam-build-id');
@@ -122,22 +129,25 @@ function resolveVpkAndBuild({ cs2Root, vpk, steamBuildId }) {
   const resolvedRoot = path.resolve(cs2Root);
   const vpkPath = path.join(resolvedRoot, 'game', 'csgo', 'pak01_dir.vpk');
   assert(fs.existsSync(vpkPath), `pak01_dir.vpk not found at ${vpkPath}`);
-  let buildId = steamBuildId;
-  if (!buildId) {
-    const steamInf = path.join(resolvedRoot, 'game', 'csgo', 'steam.inf');
-    if (fs.existsSync(steamInf)) {
-      const content = fs.readFileSync(steamInf, 'utf8');
-      const match = /^ServerVersion=(\d+)/m.exec(content) ?? /^ClientVersion=(\d+)/m.exec(content);
-      if (match) buildId = match[1];
-    }
-  }
+
+  const buildId = steamBuildId ?? readBuildIdFromAppManifest(resolvedRoot);
   assert(
     buildId && /^\d+$/.test(buildId),
-    'Could not determine numeric buildId from steam.inf; pass --steam-build-id <id>',
+    'Could not read numeric "buildid" from appmanifest_730.acf; pass --steam-build-id <id> explicitly.',
   );
   return { vpkPath, buildId };
 }
 
+async function defaultRunCli(cli, args, options) {
+  return execFileAsync(cli, args, options);
+}
+
+/**
+ * Extracts CS2 radar overview PNGs from local VPKs (radar-only; does not extract weapon/item SVGs).
+ * Outputs both:
+ * - `assets-manifest.json`: conforming to `schemas/assets-manifest.schema.json`
+ * - `manifest.json`: runtime `AssetsManifest` (profile: 'radar') directly consumable by `createAssetProvider()` and `cs2-assets sync --source`
+ */
 export async function extractAssets({
   cs2Root,
   vpk,
@@ -146,11 +156,13 @@ export async function extractAssets({
   output,
   maps = DEFAULT_COMPETITIVE_MAPS,
   allowUnpinnedCli = false,
+  gameDataSnapshot = getLatestSnapshot(),
+  runCli = defaultRunCli,
 }) {
   assert(output && typeof output === 'string', 'Must provide --output <dir>');
   const { vpkPath, buildId } = resolveVpkAndBuild({ cs2Root, vpk, steamBuildId });
 
-  const { stdout: versionOut } = await execFileAsync(cli, ['--version']);
+  const { stdout: versionOut } = await runCli(cli, ['--version'], {});
   const detectedVersion = versionOut.trim();
   const pinnedVersion = TOOLCHAIN.valveResourceFormat.version;
   if (!allowUnpinnedCli && !detectedVersion.includes(pinnedVersion)) {
@@ -159,7 +171,7 @@ export async function extractAssets({
     );
   }
 
-  const { stdout: listOut } = await execFileAsync(cli, ['-i', vpkPath, '--vpk_list'], {
+  const { stdout: listOut } = await runCli(cli, ['-i', vpkPath, '--vpk_list'], {
     maxBuffer: 64 * 1024 * 1024,
   });
   const available = new Set(listOut.split(/\r?\n/).map((line) => line.trim().split(' ')[0]));
@@ -168,14 +180,18 @@ export async function extractAssets({
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-assets-extract-'));
 
   try {
-    const manifestAssets = [];
+    const archiveAssets = [];
+    const runtimeMaps = [];
 
     for (const mapKey of maps) {
       const overviewVpkPath = `resource/overviews/${mapKey}.txt`;
       const overviewPath = path.join(tempDir, `${mapKey}.txt`);
-      await execFileAsync(cli, ['-i', vpkPath, '-o', overviewPath, '-f', overviewVpkPath]);
+      await runCli(cli, ['-i', vpkPath, '-o', overviewPath, '-f', overviewVpkPath], {});
       const normalizedText = normalizeOverviewText(fs.readFileSync(overviewPath));
       const overview = parseOverview(normalizedText, mapKey);
+
+      const gdMap = getMap(gameDataSnapshot, mapKey);
+      const calibrationSha256 = gdMap?.calibration.calibrationSha256 ?? null;
 
       const floors = overview.verticalsections ? ['default', 'lower'] : ['default'];
       for (const floor of floors) {
@@ -183,8 +199,8 @@ export async function extractAssets({
         const rawVtex = path.join(tempDir, `${mapKey}-${floor}.vtex_c`);
         const decodedPng = path.join(tempDir, `${mapKey}-${floor}.png`);
 
-        await execFileAsync(cli, ['-i', vpkPath, '-o', rawVtex, '-f', texturePath]);
-        await execFileAsync(cli, ['-i', rawVtex, '-o', decodedPng, '-d']);
+        await runCli(cli, ['-i', vpkPath, '-o', rawVtex, '-f', texturePath], {});
+        await runCli(cli, ['-i', rawVtex, '-o', decodedPng, '-d'], {});
 
         const pngBytes = fs.readFileSync(decodedPng);
         assert(
@@ -200,47 +216,90 @@ export async function extractAssets({
 
         const vtexSha256 = sha256Buffer(fs.readFileSync(rawVtex));
         const outputSha256 = sha256Buffer(pngBytes);
-        const relOut = `maps/${mapKey}/${floor}.${outputSha256.slice(0, 12)}.png`;
-        const absOut = path.join(outDir, relOut);
+        const filePath = `maps/${mapKey}/${floor}.${outputSha256.slice(0, 12)}.png`;
+        const absOut = path.join(outDir, filePath);
         fs.mkdirSync(path.dirname(absOut), { recursive: true });
         fs.writeFileSync(absOut, pngBytes);
 
-        manifestAssets.push({
+        const source = {
+          vpkPath: 'game/csgo/pak01_dir.vpk',
+          path: texturePath,
+          sha256: vtexSha256,
+        };
+
+        archiveAssets.push({
           buildId,
           kind: 'radar',
           id: mapKey,
           role: 'main',
-          source: {
-            vpkPath: 'game/csgo/pak01_dir.vpk',
-            path: texturePath,
-            sha256: vtexSha256,
-          },
-          outputPath: relOut,
+          source,
+          outputPath: filePath,
           outputSha256,
           width,
           height,
           floor,
           geometricTransform: 'none',
+          calibrationSha256,
         });
+
+        if (calibrationSha256 !== null) {
+          runtimeMaps.push({
+            buildId,
+            kind: 'radar',
+            id: mapKey,
+            role: 'main',
+            floor,
+            width,
+            height,
+            source,
+            filePath,
+            outputSha256,
+            geometricTransform: 'none',
+            calibrationSha256,
+          });
+        }
       }
     }
 
-    const manifest = {
+    const archiveManifest = {
       buildId,
       sourceTier: 'valve-extracted',
       rightsHolder: 'Valve Corporation and applicable licensors',
       coveredByToolkitCodeLicense: false,
-      extractor: {
-        ...TOOLCHAIN.valveResourceFormat,
-        detectedVersion,
-      },
-      assets: manifestAssets,
+      scope:
+        'Radar overview PNGs extracted from local CS2 VPKs (radar-only; weapon/item SVGs are not extracted by this command).',
+      assets: archiveAssets,
+    };
+
+    const runtimeManifest = {
+      schemaVersion: 1,
+      profile: 'radar',
+      buildId,
+      sourceTier: 'valve-extracted',
+      rightsHolder: 'Valve Corporation and applicable licensors',
+      coveredByToolkitCodeLicense: false,
+      maps: runtimeMaps,
+      icons: [],
     };
 
     fs.mkdirSync(outDir, { recursive: true });
     const manifestPath = path.join(outDir, 'assets-manifest.json');
-    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-    return { buildId, output: outDir, manifestPath, count: manifestAssets.length };
+    const runtimeManifestPath = path.join(outDir, 'manifest.json');
+    fs.writeFileSync(manifestPath, JSON.stringify(archiveManifest, null, 2) + '\n');
+    fs.writeFileSync(runtimeManifestPath, JSON.stringify(runtimeManifest, null, 2) + '\n');
+
+    const noticeSrc = path.join(PACKAGE_ROOT, 'ASSETS-NOTICE.md');
+    if (fs.existsSync(noticeSrc)) {
+      fs.copyFileSync(noticeSrc, path.join(outDir, 'ASSETS-NOTICE.md'));
+    }
+
+    return {
+      buildId,
+      output: outDir,
+      manifestPath,
+      runtimeManifestPath,
+      count: archiveAssets.length,
+    };
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

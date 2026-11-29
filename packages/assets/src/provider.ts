@@ -57,6 +57,7 @@ export function createAssetProvider(options: CreateAssetProviderOptions = {}): R
 
   const imageLoader = new SharedImageLoader({
     maxCacheSize: options.maxImageCacheSize,
+    timeoutMs: options.imageTimeoutMs,
     imageLoader: options.imageLoader,
   });
 
@@ -74,13 +75,13 @@ export function createAssetProvider(options: CreateAssetProviderOptions = {}): R
           mapId,
           floor,
           url: override.url,
-          width: override.width ?? 1024,
-          height: override.height ?? 1024,
+          width: override.width,
+          height: override.height,
           origin: override.origin,
           vtexSha256: override.vtexSha256 ?? null,
           outputSha256: override.outputSha256 ?? null,
           calibrationSha256: override.calibrationSha256,
-          geometricTransform: override.geometricTransform ?? 'none',
+          geometricTransform: override.geometricTransform,
         };
       }
 
@@ -160,9 +161,12 @@ export async function preloadMapAssets(
   const urls = new Set<string>();
   for (const floor of floors) {
     const mapAsset = provider.getMapAsset(gameDataMap.id, floor);
-    if (mapAsset) {
-      urls.add(mapAsset.url);
+    if (!mapAsset) {
+      throw new Error(
+        `preloadMapAssets: missing required map asset for "${gameDataMap.id}" floor "${floor}".`,
+      );
     }
+    urls.add(mapAsset.url);
   }
   for (const itemId of iconIds) {
     const iconAsset = provider.getItemIconAsset(itemId);

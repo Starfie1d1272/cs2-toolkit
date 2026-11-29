@@ -7,20 +7,21 @@ function usage() {
     'Usage: cs2-assets <command> [options]',
     '',
     'Commands:',
-    '  sync      Copy packaged CS2 radar maps and icons into a target directory',
-    '  extract   Extract and verify CS2 radar assets from local VPKs using Source2Viewer-CLI',
+    '  sync      Copy packaged or extracted CS2 radar maps and icons into a target directory',
+    '  extract   Extract and verify CS2 radar overview PNGs only (not weapon/item SVGs) from local VPKs',
     '',
     'sync options:',
     '  --profile <radar|competitive>   Asset subset to sync (required)',
     '  --target <dir>                  Target output directory (required)',
+    '  --source <dir>                  Source directory with manifest.json (defaults to packaged files/)',
     '  --manifest-out <path>           Optional custom output path for synced manifest.json',
     '  --clean                         Remove existing maps/ and icons/ in target before syncing',
     '',
-    'extract options:',
-    '  --cs2-root <dir>                Counter-Strike 2 installation directory',
+    'extract options (radar overview PNGs only):',
+    '  --cs2-root <dir>                Counter-Strike 2 installation directory (reads appmanifest_730.acf buildid)',
     '  --vpk <pak01_dir.vpk>           Direct path to pak01_dir.vpk',
-    '  --steam-build-id <id>           Numeric Steam build ID (required with --vpk)',
-    '  --output <dir>                  Output directory (required)',
+    '  --steam-build-id <id>           Numeric Steam build ID (required with --vpk or when appmanifest_730.acf is absent)',
+    '  --output <dir>                  Output directory (writes assets-manifest.json & runtime manifest.json)',
     '  --cli <path>                    Path to Source2Viewer-CLI (or SOURCE2VIEWER_CLI env)',
     '  --maps <id1,id2,...>            Comma-separated map IDs (defaults to 10 competitive maps)',
     '  --allow-unpinned-cli            Bypass pinned Source2Viewer-CLI version check',
@@ -72,6 +73,7 @@ async function main() {
     const result = syncAssets({
       profile: flags.profile,
       target: flags.target,
+      source: flags.source,
       clean: Boolean(flags.clean),
       manifestOut: flags['manifest-out'],
     });
@@ -98,7 +100,7 @@ async function main() {
       allowUnpinnedCli: Boolean(flags['allow-unpinned-cli']),
     });
     console.log(
-      `Extracted ${result.count} radar assets for build ${result.buildId} -> ${result.output}`,
+      `Extracted ${result.count} radar overview PNGs (radar-only) for build ${result.buildId} -> ${result.output}`,
     );
     return;
   }

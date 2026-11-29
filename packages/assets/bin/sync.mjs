@@ -5,16 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_FILES_ROOT = path.resolve(__dirname, '..', 'files');
-
-export const RADAR_CORE_ICON_IDS = new Set([
-  'weapon_smokegrenade',
-  'weapon_flashbang',
-  'weapon_hegrenade',
-  'weapon_decoy',
-  'weapon_molotov',
-  'weapon_incgrenade',
-  'weapon_c4',
-]);
+const CONSTANTS = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '..', 'constants.json'), 'utf8'),
+);
+export const RADAR_CORE_ICON_IDS = new Set(CONSTANTS.radarCoreIconIds);
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -23,9 +17,10 @@ function sha256File(filePath) {
 export function syncAssets({
   profile,
   target,
+  source = DEFAULT_FILES_ROOT,
   clean = false,
   manifestOut,
-  filesRoot = DEFAULT_FILES_ROOT,
+  filesRoot,
 }) {
   if (profile !== 'radar' && profile !== 'competitive') {
     throw new Error(
@@ -36,17 +31,25 @@ export function syncAssets({
     throw new Error('Sync requires a non-empty --target directory.');
   }
 
+  const resolvedSource = path.resolve(filesRoot ?? source);
   const resolvedTarget = path.resolve(target);
-  const manifestPath = path.join(filesRoot, 'manifest.json');
+  const manifestPath = path.join(resolvedSource, 'manifest.json');
   if (!fs.existsSync(manifestPath)) {
-    throw new Error(`Packaged manifest not found: ${manifestPath}`);
+    throw new Error(`Source runtime manifest not found: ${manifestPath}`);
   }
 
   const sourceManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const availableIcons = Array.isArray(sourceManifest.icons) ? sourceManifest.icons : [];
+  if (profile === 'competitive' && availableIcons.length === 0) {
+    throw new Error(
+      'Source manifest contains 0 icons (radar-only extract output); use --profile radar or sync from @cs2-toolkit/assets.',
+    );
+  }
+
   const selectedIcons =
     profile === 'radar'
-      ? sourceManifest.icons.filter((icon) => RADAR_CORE_ICON_IDS.has(icon.id))
-      : sourceManifest.icons;
+      ? availableIcons.filter((icon) => RADAR_CORE_ICON_IDS.has(icon.id))
+      : availableIcons;
   const selectedMaps = sourceManifest.maps;
 
   if (clean) {
@@ -57,15 +60,15 @@ export function syncAssets({
 
   let totalBytes = 0;
   for (const entry of [...selectedMaps, ...selectedIcons]) {
-    const src = path.join(filesRoot, entry.filePath);
+    const src = path.join(resolvedSource, entry.filePath);
     const dest = path.join(resolvedTarget, entry.filePath);
     if (!fs.existsSync(src)) {
-      throw new Error(`Missing packaged asset file: ${src}`);
+      throw new Error(`Missing source asset file: ${src}`);
     }
     const actualSha = sha256File(src);
     if (actualSha !== entry.outputSha256) {
       throw new Error(
-        `Packaged asset SHA-256 mismatch for ${entry.filePath}: expected ${entry.outputSha256}, got ${actualSha}`,
+        `Source asset SHA-256 mismatch for ${entry.filePath}: expected ${entry.outputSha256}, got ${actualSha}`,
       );
     }
     fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -73,7 +76,7 @@ export function syncAssets({
     totalBytes += fs.statSync(dest).size;
   }
 
-  const noticeSrc = path.join(filesRoot, 'ASSETS-NOTICE.md');
+  const noticeSrc = path.join(resolvedSource, 'ASSETS-NOTICE.md');
   if (fs.existsSync(noticeSrc)) {
     fs.copyFileSync(noticeSrc, path.join(resolvedTarget, 'ASSETS-NOTICE.md'));
   }
@@ -94,6 +97,7 @@ export function syncAssets({
   return {
     profile,
     buildId: sourceManifest.buildId,
+    source: resolvedSource,
     target: resolvedTarget,
     manifestPath: outManifestPath,
     mapsCount: selectedMaps.length,

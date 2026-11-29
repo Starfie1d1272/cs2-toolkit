@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
+import { buildExpectedAssetsOutputs } from './generate-assets.mjs';
 import { REPO_ROOT } from './lib/canonical.mjs';
 
 function readJson(relPath) {
@@ -16,10 +17,25 @@ function assert(cond, msg) {
   }
 }
 
+function listFilesRelative(dir, prefix = '') {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...listFilesRelative(full, rel));
+    } else if (entry.isFile()) {
+      out.push(rel);
+    }
+  }
+  return out.sort();
+}
+
+const constants = readJson('packages/assets/constants.json');
 const schema = readJson('schemas/assets-manifest.schema.json');
-const manifest = readJson('assets/cs2/build-26879581/assets-manifest.json');
-const mapsSnap = readJson('data/snapshots/2026-11-23-build-26879581/maps.json');
-const itemsSnap = readJson('data/snapshots/2026-11-23-build-26879581/items.json');
+const manifest = readJson(`assets/cs2/build-${constants.buildId}/assets-manifest.json`);
+const mapsSnap = readJson(`data/snapshots/2026-11-23-build-${constants.buildId}/maps.json`);
+const itemsSnap = readJson(`data/snapshots/2026-11-23-build-${constants.buildId}/items.json`);
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
@@ -58,10 +74,8 @@ for (const entry of manifest.assets) {
   }
 }
 
-// Verify 10 competitive maps (13 main layers) align 100% with game-data@0.1.1 maps.json
-const competitiveMaps = [
-  ...new Set([...mapsSnap.pools.localActiveDuty.maps, ...mapsSnap.pools.premier.maps]),
-].sort();
+// Verify 10 competitive maps (13 main layers) align 100% with game-data maps.json
+const competitiveMaps = [...constants.competitiveMapIds].sort();
 assert(
   competitiveMaps.length === 10,
   `Expected 10 competitive maps, got ${competitiveMaps.length}`,
@@ -105,25 +119,72 @@ assert(
   `Expected 13 competitive main layers, got ${competitiveLayerCount}`,
 );
 
-// Verify all 7 RADAR_CORE_ICON_IDS exist in manifest & game-data items
-const coreIcons = [
-  'weapon_smokegrenade',
-  'weapon_flashbang',
-  'weapon_hegrenade',
-  'weapon_decoy',
-  'weapon_molotov',
-  'weapon_incgrenade',
-  'weapon_c4',
-];
-for (const iconId of coreIcons) {
+// Verify all 7 RADAR_CORE_ICON_IDS from constants.json exist in manifest, game-data, and types.ts
+const typesTs = fs.readFileSync(
+  path.join(REPO_ROOT, 'packages', 'assets', 'src', 'types.ts'),
+  'utf8',
+);
+for (const iconId of constants.radarCoreIconIds) {
   assert(
     Object.hasOwn(itemsSnap.items, iconId),
     `Core icon missing from game-data items: ${iconId}`,
   );
   const match = manifest.assets.find((a) => a.kind === 'icons' && a.id === iconId);
   assert(match, `Core icon missing from assets-manifest: ${iconId}`);
+  assert(
+    typesTs.includes(`'${iconId}'`),
+    `Core icon missing from types.ts RADAR_CORE_ICON_IDS: ${iconId}`,
+  );
+}
+
+// Item #6: Deterministic generation consistency check (archive -> packages/assets/files & src/manifest.ts)
+const expected = await buildExpectedAssetsOutputs();
+const filesDir = path.join(REPO_ROOT, 'packages', 'assets', 'files');
+
+const actualManifestJson = fs.readFileSync(path.join(filesDir, 'manifest.json'), 'utf8');
+assert(
+  actualManifestJson === expected.manifestJsonText,
+  'packages/assets/files/manifest.json drifted from deterministic generator output; run pnpm assets:generate.',
+);
+
+const actualManifestTs = fs.readFileSync(
+  path.join(REPO_ROOT, 'packages', 'assets', 'src', 'manifest.ts'),
+  'utf8',
+);
+assert(
+  actualManifestTs === expected.manifestTsText,
+  'packages/assets/src/manifest.ts drifted from deterministic generator output; run pnpm assets:generate.',
+);
+
+const actualNotice = fs.readFileSync(path.join(filesDir, 'ASSETS-NOTICE.md'));
+const rootNotice = fs.readFileSync(path.join(REPO_ROOT, 'ASSETS-NOTICE.md'));
+assert(
+  actualNotice.equals(rootNotice),
+  'packages/assets/files/ASSETS-NOTICE.md differs from root ASSETS-NOTICE.md; run pnpm assets:generate.',
+);
+
+const expectedRelFiles = [
+  'ASSETS-NOTICE.md',
+  'manifest.json',
+  ...expected.copies.map((c) => c.destRelPath),
+].sort();
+const actualRelFiles = listFilesRelative(filesDir);
+assert(
+  JSON.stringify(actualRelFiles) === JSON.stringify(expectedRelFiles),
+  'packages/assets/files/ file set drifted from deterministic generator output; run pnpm assets:generate.',
+);
+
+for (const copy of expected.copies) {
+  const actualHash = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(path.join(filesDir, copy.destRelPath)))
+    .digest('hex');
+  assert(
+    actualHash === copy.outputSha256,
+    `Copied file hash mismatch in packages/assets/files/${copy.destRelPath}`,
+  );
 }
 
 console.log(
-  `Assets validation passed: ${manifest.assets.length} archive entries verified, ${competitiveMaps.length} competitive maps (${competitiveLayerCount} main layers) 100% aligned with game-data.`,
+  `Assets validation passed: ${manifest.assets.length} archive entries verified, ${competitiveMaps.length} competitive maps (${competitiveLayerCount} main layers) 100% aligned with game-data, deterministic packages/assets outputs verified.`,
 );

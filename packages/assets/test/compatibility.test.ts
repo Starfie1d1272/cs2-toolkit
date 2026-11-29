@@ -19,7 +19,7 @@ describe('checkMapAssetCompatibility', () => {
     }
   });
 
-  it('returns semantic-match when PNG output bytes differ but calibrationSha256 and vtexSha256 match', () => {
+  it('returns semantic-match only when all metadata is present and only outputSha256 differs', () => {
     const mirage = getMap(snapshot, 'de_mirage')!;
     const official = provider.getMapAsset('de_mirage', 'default')!;
     const reencoded: RadarMapAssetDescriptor = {
@@ -31,18 +31,67 @@ describe('checkMapAssetCompatibility', () => {
     expect(res.compatible).toBe(true);
   });
 
-  it('returns custom-declared when custom map declares matching calibrationSha256', () => {
+  it('returns incomplete (not semantic-match) when official asset lacks outputSha256, vtexSha256, calibrationSha256, dimensions, or geometricTransform', () => {
+    const mirage = getMap(snapshot, 'de_mirage')!;
+    const official = provider.getMapAsset('de_mirage', 'default')!;
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
+        default: { ...official, outputSha256: null },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
+        default: { ...official, vtexSha256: null },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
+        default: { ...official, calibrationSha256: null },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    expect(
+      checkMapAssetCompatibility(mirage, {
+        default: { ...official, width: 0, height: 0 },
+      }),
+    ).toMatchObject({ status: 'incomplete', compatible: false });
+
+    const withoutTransform: RadarMapAssetDescriptor = {
+      mapId: official.mapId,
+      floor: official.floor,
+      url: official.url,
+      width: official.width,
+      height: official.height,
+      origin: official.origin,
+      vtexSha256: official.vtexSha256,
+      outputSha256: official.outputSha256,
+      calibrationSha256: official.calibrationSha256,
+    };
+    expect(checkMapAssetCompatibility(mirage, { default: withoutTransform })).toMatchObject({
+      status: 'incomplete',
+      compatible: false,
+    });
+  });
+
+  it('returns custom-declared when custom map declares matching calibrationSha256 and 1024x1024 dimensions', () => {
     const nuke = getMap(snapshot, 'de_nuke')!;
     const customProvider = createAssetProvider({
       mapOverrides: {
         de_nuke: {
           default: {
             url: '/custom/nuke_default.png',
+            width: 1024,
+            height: 1024,
             origin: 'custom',
             calibrationSha256: nuke.calibration.calibrationSha256,
           },
           lower: {
             url: '/custom/nuke_lower.png',
+            width: 1024,
+            height: 1024,
             origin: 'custom',
             calibrationSha256: nuke.calibration.calibrationSha256,
           },
@@ -97,6 +146,6 @@ describe('checkMapAssetCompatibility', () => {
           calibrationSha256: null,
         },
       }).status,
-    ).toBe('mismatch');
+    ).toBe('incomplete');
   });
 });
