@@ -10,10 +10,18 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check"
+    "game-data:generate": "node scripts/generate-game-data.mjs",
+    "game-data:validate": "node scripts/validate-game-data.mjs",
+    "game-data:smoke": "node scripts/smoke-game-data.mjs --skip-build --out-dir dist",
+    "check": "pnpm format:check && pnpm game-data:validate && pnpm --filter @cs2-toolkit/game-data build && pnpm --filter @cs2-toolkit/game-data test && pnpm game-data:smoke"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "prettier": {
     "printWidth": 100,

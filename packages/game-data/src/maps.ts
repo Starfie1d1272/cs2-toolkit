@@ -1,0 +1,91 @@
+import type { GameDataSnapshot, MapDefinition, MapLayer, MapPools, Point2D } from './types.js';
+
+export function resolveMapId(snapshot: GameDataSnapshot, name: string): string | null {
+  const normalized = name.trim().toLowerCase();
+  if (!normalized) return null;
+
+  const maps = snapshot.maps.maps;
+  if (Object.hasOwn(maps, normalized)) {
+    return normalized;
+  }
+
+  for (const map of Object.values(maps)) {
+    if (map.id.toLowerCase() === normalized) return map.id;
+    if (map.name.toLowerCase() === normalized) return map.id;
+    for (const alias of map.aliases) {
+      if (alias.toLowerCase() === normalized) return map.id;
+    }
+  }
+
+  return null;
+}
+
+export function getMap(snapshot: GameDataSnapshot, idOrName: string): MapDefinition | null {
+  const mapId = resolveMapId(snapshot, idOrName);
+  if (!mapId || !Object.hasOwn(snapshot.maps.maps, mapId)) return null;
+  return snapshot.maps.maps[mapId]!;
+}
+
+export function getMapPools(snapshot: GameDataSnapshot): MapPools {
+  return snapshot.maps.pools;
+}
+
+/**
+ * Projects CS2 world coordinates (pos.x, pos.y) to unclamped normalized [0, 1] coordinates.
+ */
+export function worldToNormalized(pos: Point2D, map: MapDefinition): Point2D {
+  const { posX, posY, scale, referenceSize } = map.calibration;
+  return {
+    x: (pos.x - posX) / scale / referenceSize,
+    y: (posY - pos.y) / scale / referenceSize,
+  };
+}
+
+/**
+ * Converts normalized coordinates to reference pixel coordinates (e.g. 0..1024).
+ */
+export function normalizedToReferencePixel(pt: Point2D, map: MapDefinition): Point2D {
+  const { referenceSize } = map.calibration;
+  return {
+    x: pt.x * referenceSize,
+    y: pt.y * referenceSize,
+  };
+}
+
+/**
+ * Classifies a world Z coordinate into 'default', 'lower', 'single', or 'unknown'.
+ */
+export function classifyMapLayer(z: number | null | undefined, map: MapDefinition): MapLayer {
+  if (z === null || z === undefined || !Number.isFinite(z)) {
+    return 'unknown';
+  }
+  const { splitZ } = map.calibration;
+  if (splitZ === null) {
+    return 'single';
+  }
+  return z < splitZ ? 'lower' : 'default';
+}
+
+function hasRequiredRadarAssets(map: MapDefinition): boolean {
+  if (!map.radarAssets || !map.radarAssets.default) {
+    return false;
+  }
+  if (map.calibration.splitZ !== null && !map.radarAssets.lower) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Checks whether two map definitions have complete required radar assets and
+ * share identical non-null radar compatibility hashes.
+ */
+export function isMapRadarCompatible(mapA: MapDefinition, mapB: MapDefinition): boolean {
+  if (!hasRequiredRadarAssets(mapA) || !hasRequiredRadarAssets(mapB)) {
+    return false;
+  }
+  if (mapA.compatibilitySha256 === null || mapB.compatibilitySha256 === null) {
+    return false;
+  }
+  return mapA.compatibilitySha256 === mapB.compatibilitySha256;
+}

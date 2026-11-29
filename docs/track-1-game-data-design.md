@@ -151,14 +151,14 @@ cs2-toolkit/
 
 ### 5.1 四阶段闭环
 
-| 阶段   | 范围                                                                                                                       | 状态                           |
-| ------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **2A** | 五仓事实调查、契约收紧与设计基线冻结                                                                                       | **已完成**                     |
-| **2B** | Windows 同 Build 核验 + `data/` + `schemas/` + `packages/game-data` + Golden Fixtures / 单测 / `pnpm pack` 冒烟 + 文档清理 | **Windows 提取已完成，待实现** |
-| **2C** | **Mizar** 接候选 tarball 集成验证 + 删除旧重复表与公式 + 产品级回归                                                        | 未开始                         |
-| **2D** | **RoundSense** 接候选 tarball 集成验证 + 删除旧规则/武器表 + 策略回归 → 正式发布并锁定版本（完成 SPEC §7.3 闭环）          | 未开始                         |
+| 阶段   | 范围                                                                                                                       | 状态                                     |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| **2A** | 五仓事实调查、契约收紧与设计基线冻结                                                                                       | **已完成**                               |
+| **2B** | Windows 同 Build 核验 + `data/` + `schemas/` + `packages/game-data` + Golden Fixtures / 单测 / `pnpm pack` 冒烟 + 文档清理 | **已完成（候选 tarball 待 2C/2D 集成）** |
+| **2C** | **Mizar** 接候选 tarball 集成验证 + 删除旧重复表与公式 + 产品级回归                                                        | 未开始                                   |
+| **2D** | **RoundSense** 接候选 tarball 集成验证 + 删除旧规则/武器表 + 策略回归 → 正式发布并锁定版本（完成 SPEC §7.3 闭环）          | 未开始                                   |
 
-> 2B 不提前发布正式 npm 包；2C 与 2D 先使用同一份候选 tarball 验证，待两个真实消费者全部通过后再正式发版。DAK 迁移（含调整 `scripts/maps-package-smoke.mjs:69` 的零 import 断言）与 `cs2df` 透传 `patch_version` 安排在闭环之后独立推进。
+> 2B 不提前发布正式 npm 包；2C 与 2D 先使用同一份候选 tarball 验证，待两个真实消费者全部通过后再正式发版。DAK 迁移（含调整 `scripts/maps-package-smoke.mjs:69` 的零 import 断言）与 `cs2df` 透传 `patch_version` 安排在闭环之后独立推进。注：当前 `buildMap` 校验要求目标快照的 `manifest.gameBuilds` 已声明该 Build，未来遇到「新 Build 但游戏事实未变化、直接复用旧快照」时再按需扩展登记机制。
 
 ### 5.2 首批消费者删代码清单与必须保留的回归测试
 
@@ -172,14 +172,14 @@ cs2-toolkit/
 ## 6. Task 2B–2D 验收清单
 
 - [x] Windows 实机同 Build 提取与 GameTracking commit 交叉对齐完成。[Build 26879581 核验报告](./evidence/build-26879581/REPORT.md)
-- [ ] `index.schema.json` 及 4 份快照 Schema 校验与引用完整性检查通过
-- [ ] 10 张核心地图校准与 3 张双层地图楼层阈值 Golden Fixtures 通过
-- [ ] `0–1` 归一化坐标、参考像素换算、越界不 clamp、缺失 Z 值处理通过
-- [ ] 地图校准内容哈希与底图兼容判定通过（非地图变更不破坏底图兼容）
-- [ ] 武器原生 ID、数字 `itemDefinitionId`、GSI/Demo 别名一致性通过
-- [ ] 未知物品不自动回退为普通武器或 `price: 0`；未核实字段保留 `null`
-- [ ] 逐物品价格、击杀奖励、购买阵营与手雷携带上限通过
-- [ ] 4 态解析状态机（`exact` / `known-build-missing` / `realtime-fallback` / `unknown`）与参数冲突拒绝通过
-- [ ] 快照不可变性与内容哈希校验通过
-- [ ] `pnpm pack` 独立安装、类型检查与外部消费者冒烟测试通过
+- [x] `index.schema.json` 及 4 份快照 Schema 校验与引用完整性检查通过
+- [x] 10 张核心地图校准与 3 张双层地图楼层阈值 Golden Fixtures 通过
+- [x] `0–1` 归一化坐标、参考像素换算、越界不 clamp、缺失 Z 值处理通过
+- [x] 地图校准内容哈希与底图兼容判定通过（非地图变更不破坏底图兼容）
+- [x] 武器原生 ID、数字 `itemDefinitionId`、GSI/Demo 别名一致性通过
+- [x] 未知物品不自动回退为普通武器或 `price: 0`；未核实字段保留 `null`
+- [x] 逐物品价格、击杀奖励、购买阵营与手雷携带上限通过
+- [x] 4 态解析状态机（`exact` / `known-build-missing` / `realtime-fallback` / `unknown`）与参数冲突拒绝通过
+- [x] 快照不可变性与内容哈希校验通过
+- [x] `pnpm pack` 独立安装、类型检查与外部消费者冒烟测试通过
 - [ ] Mizar 与 RoundSense 真实集成、产品回归通过并删除旧重复常量表

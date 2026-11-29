@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-11-23-build-26879581",
+  "gameBuilds": ["26879581"],
+  "patchVersions": ["1.42.0.1"],
+  "clientVersions": ["2000950"],
+  "effectiveFrom": null,
+  "provenance": {
+    "extractedOn": "2026-11-29",
+    "platform": "Windows",
+    "appid": 730,
+    "gameTracking": {
+      "repository": "SteamDatabase/GameTracking-CS2",
+      "commit": "10495120218488f938b2ad7b574b314f87b6e10c",
+      "url": "https://github.com/SteamDatabase/GameTracking-CS2/commit/10495120218488f938b2ad7b574b314f87b6e10c"
+    },
+    "sources": {
+      "valve-vpk-overviews": {
+        "tier": "valve-extracted",
+        "description": "Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk.",
+        "vpkPath": "game/csgo/pak01_dir.vpk"
+      },
+      "valve-map-vpk-ar-pool-day": {
+        "tier": "valve-extracted",
+        "description": "Extracted from ar_pool_day map VPK overview.",
+        "vpkPath": "game/csgo/maps/ar_pool_day.vpk",
+        "path": "resource/overviews/ar_pool_day.txt",
+        "sha256": "92957f4214461383b6cfefa5c9216a634cc3ef0677085bcc3abeb6053395246b"
+      },
+      "community-addon-vpk-de-poseidon": {
+        "tier": "valve-extracted",
+        "description": "Extracted from de_poseidon Steam community map VPK overview.",
+        "vpkPath": "game/csgo_community_addons/de_poseidon/de_poseidon_dir.vpk",
+        "path": "resource/overviews/de_poseidon.txt",
+        "sha256": "93686c30dff8b05834ec1c4a4d69155993d68b0f8047c3004959122604e2d8e9"
+      },
+      "assets-manifest": {
+        "tier": "valve-extracted",
+        "description": "Radar PNG & VTex SHA-256 hashes recorded in assets/cs2/build-26879581/assets-manifest.json.",
+        "path": "assets/cs2/build-26879581/assets-manifest.json"
+      },
+      "valve-vpk-gamemodes": {
+        "tier": "valve-extracted",
+        "description": "Extracted from gamemodes.txt (mapgroups.mg_active.maps).",
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "gamemodes.txt",
+        "sha256": "969be3cda14f64fccfff3d56fa005e94cae5968213662a79894cb43fa0cd547f"
+      },
+      "valve-vpk-items-game": {
+        "tier": "valve-extracted",
+        "description": "Extracted from items_game.txt (itemDefinitionId, used_by_classes, prefabs).",
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "scripts/items/items_game.txt"
+      },
+      "valve-vpk-weapons-vdata": {
+        "tier": "valve-extracted",
+        "description": "Decoded from weapons.vdata_c (m_nPrice, m_nKillAward, m_WeaponType, m_GearSlot).",
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "weapons.vdata_c"
+      },
+      "valve-cfg-competitive": {
+        "tier": "valve-extracted",
+        "description": "Extracted from local stock gamemode_competitive.cfg.",
+        "path": "game/csgo/cfg/gamemode_competitive.cfg",
+        "sha256": "925ab200b3b3ea50e7d607d1e5d86e057816faa9c25ed39dd1ca6a61b2fd888d"
+      },
+      "valve-convars-dump": {
+        "tier": "valve-extracted",
+        "description": "Corroborated against GameTracking DumpSource2/convars.txt for Build 26879581.",
+        "url": "https://github.com/SteamDatabase/GameTracking-CS2/blob/10495120218488f938b2ad7b574b314f87b6e10c/DumpSource2/convars.txt"
+      },
+      "valve-patch-notes": {
+        "tier": "verified-mechanic",
+        "description": "Inferred from official Valve CS2 Season Five Premier / Active Duty patch notes.",
+        "url": "https://store.steampowered.com/news/posts/?appids=730&enddate=1784245193&feed=steam_community_announcements"
+      },
+      "verified-mechanic": {
+        "tier": "verified-mechanic",
+        "description": "Verified Competitive/Premier gameplay mechanics (buyability, equipment limits, C4 kill award 0, incendiary mutual exclusion)."
+      },
+      "unverified-twinblade-economy": {
+        "tier": "verified-mechanic",
+        "description": "weapon_knife_twinblade deployment and competitive economy attributes are unverified in Build 26879581 (see docs/evidence/build-26879581/REPORT.md); killAward kept null."
+      },
+      "community-aliases": {
+        "tier": "community-maintained",
+        "description": "Canonical display names and GSI/Demo/short aliases (including Mizar GSI compatibility aliases weapon_m4a1_silencer_off and weapon_p2000)."
+      }
+    }
+  },
+  "contentSha256": "a21c8af1af7c8374aefb82af1c8e840a663f86d8048f5367c1088e4b61642384"
+}

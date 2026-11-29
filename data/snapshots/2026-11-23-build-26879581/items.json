@@ -1,0 +1,1878 @@
+{
+  "schemaVersion": 1,
+  "items": {
+    "item_assaultsuit": {
+      "id": "item_assaultsuit",
+      "itemDefinitionId": 51,
+      "category": "equipment",
+      "rawWeaponType": "WEAPONTYPE_EQUIPMENT",
+      "gearSlot": null,
+      "buyable": true,
+      "price": 1000,
+      "killAward": null,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["item_assaultsuit"],
+        "demo": ["assaultsuit", "vesthelm", "item_assaultsuit"],
+        "short": ["vesthelm", "armor+helmet", "helm"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "carryLimit": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "item_cutters": {
+      "id": "item_cutters",
+      "itemDefinitionId": 56,
+      "category": "equipment",
+      "rawWeaponType": "WEAPONTYPE_EQUIPMENT",
+      "gearSlot": null,
+      "buyable": false,
+      "price": null,
+      "killAward": null,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["item_cutters"],
+        "demo": ["cutters", "item_cutters"],
+        "short": ["cutters"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "item_defuser": {
+      "id": "item_defuser",
+      "itemDefinitionId": 55,
+      "category": "equipment",
+      "rawWeaponType": "WEAPONTYPE_EQUIPMENT",
+      "gearSlot": null,
+      "buyable": true,
+      "price": 400,
+      "killAward": null,
+      "buyTeams": ["CT"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["item_defuser"],
+        "demo": ["defuser", "item_defuser"],
+        "short": ["defuser", "kit", "defuse"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "carryLimit": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "item_heavyassaultsuit": {
+      "id": "item_heavyassaultsuit",
+      "itemDefinitionId": 52,
+      "category": "equipment",
+      "rawWeaponType": "WEAPONTYPE_EQUIPMENT",
+      "gearSlot": null,
+      "buyable": false,
+      "price": null,
+      "killAward": null,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["item_heavyassaultsuit"],
+        "demo": ["heavyassaultsuit", "item_heavyassaultsuit"],
+        "short": ["heavyarmor"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "item_kevlar": {
+      "id": "item_kevlar",
+      "itemDefinitionId": 50,
+      "category": "equipment",
+      "rawWeaponType": "WEAPONTYPE_EQUIPMENT",
+      "gearSlot": null,
+      "buyable": true,
+      "price": 650,
+      "killAward": null,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["item_kevlar"],
+        "demo": ["kevlar", "vest", "item_kevlar"],
+        "short": ["kevlar", "vest", "armor"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "carryLimit": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "item_nvg": {
+      "id": "item_nvg",
+      "itemDefinitionId": 54,
+      "category": "equipment",
+      "rawWeaponType": "WEAPONTYPE_EQUIPMENT",
+      "gearSlot": null,
+      "buyable": false,
+      "price": null,
+      "killAward": null,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["item_nvg"],
+        "demo": ["nvg", "item_nvg"],
+        "short": ["nvg"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_ak47": {
+      "id": "weapon_ak47",
+      "itemDefinitionId": 7,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 2700,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_ak47"],
+        "demo": ["ak47", "weapon_ak47"],
+        "short": ["ak47", "ak"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_aug": {
+      "id": "weapon_aug",
+      "itemDefinitionId": 8,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 3300,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_aug"],
+        "demo": ["aug", "weapon_aug"],
+        "short": ["aug"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_awp": {
+      "id": "weapon_awp",
+      "itemDefinitionId": 9,
+      "category": "sniper_rifle",
+      "rawWeaponType": "WEAPONTYPE_SNIPER_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 4750,
+      "killAward": 100,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_awp"],
+        "demo": ["awp", "weapon_awp"],
+        "short": ["awp"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_bayonet": {
+      "id": "weapon_bayonet",
+      "itemDefinitionId": 500,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_bayonet"],
+        "demo": ["bayonet", "weapon_bayonet"],
+        "short": ["bayonet"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_bizon": {
+      "id": "weapon_bizon",
+      "itemDefinitionId": 26,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1300,
+      "killAward": 600,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_bizon"],
+        "demo": ["bizon", "weapon_bizon"],
+        "short": ["bizon", "pp-bizon"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_c4": {
+      "id": "weapon_c4",
+      "itemDefinitionId": 49,
+      "category": "c4",
+      "rawWeaponType": "WEAPONTYPE_C4",
+      "gearSlot": "GEAR_SLOT_C4",
+      "buyable": false,
+      "price": null,
+      "killAward": 0,
+      "buyTeams": [],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_c4"],
+        "demo": ["c4", "weapon_c4"],
+        "short": ["c4", "bomb"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "carryLimit": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_cz75a": {
+      "id": "weapon_cz75a",
+      "itemDefinitionId": 63,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 500,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_cz75a"],
+        "demo": ["cz75a", "cz75_auto", "weapon_cz75a"],
+        "short": ["cz75", "cz"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_deagle": {
+      "id": "weapon_deagle",
+      "itemDefinitionId": 1,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 700,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_deagle"],
+        "demo": ["deagle", "weapon_deagle"],
+        "short": ["deagle", "deag"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_decoy": {
+      "id": "weapon_decoy",
+      "itemDefinitionId": 47,
+      "category": "grenade",
+      "rawWeaponType": "WEAPONTYPE_GRENADE",
+      "gearSlot": "GEAR_SLOT_GRENADES",
+      "buyable": true,
+      "price": 50,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_decoy"],
+        "demo": ["decoy", "weapon_decoy"],
+        "short": ["decoy"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "valve-convars-dump",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_elite": {
+      "id": "weapon_elite",
+      "itemDefinitionId": 2,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 300,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_elite"],
+        "demo": ["elite", "weapon_elite"],
+        "short": ["elite", "dualies", "duals"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_famas": {
+      "id": "weapon_famas",
+      "itemDefinitionId": 10,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1950,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_famas"],
+        "demo": ["famas", "weapon_famas"],
+        "short": ["famas"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_fiveseven": {
+      "id": "weapon_fiveseven",
+      "itemDefinitionId": 3,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 500,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_fiveseven"],
+        "demo": ["fiveseven", "weapon_fiveseven"],
+        "short": ["fiveseven", "five-seven"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_flashbang": {
+      "id": "weapon_flashbang",
+      "itemDefinitionId": 43,
+      "category": "grenade",
+      "rawWeaponType": "WEAPONTYPE_GRENADE",
+      "gearSlot": "GEAR_SLOT_GRENADES",
+      "buyable": true,
+      "price": 200,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 2,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_flashbang"],
+        "demo": ["flashbang", "weapon_flashbang"],
+        "short": ["flashbang", "flash"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "valve-cfg-competitive",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_g3sg1": {
+      "id": "weapon_g3sg1",
+      "itemDefinitionId": 11,
+      "category": "sniper_rifle",
+      "rawWeaponType": "WEAPONTYPE_SNIPER_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 5000,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_g3sg1"],
+        "demo": ["g3sg1", "weapon_g3sg1"],
+        "short": ["g3sg1", "g3"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_galilar": {
+      "id": "weapon_galilar",
+      "itemDefinitionId": 13,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1800,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_galilar"],
+        "demo": ["galilar", "weapon_galilar"],
+        "short": ["galilar", "galil"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_glock": {
+      "id": "weapon_glock",
+      "itemDefinitionId": 4,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 200,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_glock"],
+        "demo": ["glock", "weapon_glock"],
+        "short": ["glock"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_healthshot": {
+      "id": "weapon_healthshot",
+      "itemDefinitionId": 57,
+      "category": "stackable",
+      "rawWeaponType": "WEAPONTYPE_STACKABLEITEM",
+      "gearSlot": "GEAR_SLOT_BOOSTS",
+      "buyable": false,
+      "price": null,
+      "killAward": null,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_healthshot"],
+        "demo": ["healthshot", "weapon_healthshot"],
+        "short": ["healthshot", "medi-shot"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "killAward": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_hegrenade": {
+      "id": "weapon_hegrenade",
+      "itemDefinitionId": 44,
+      "category": "grenade",
+      "rawWeaponType": "WEAPONTYPE_GRENADE",
+      "gearSlot": "GEAR_SLOT_GRENADES",
+      "buyable": true,
+      "price": 300,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_hegrenade"],
+        "demo": ["hegrenade", "weapon_hegrenade"],
+        "short": ["hegrenade", "he"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "valve-convars-dump",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_hkp2000": {
+      "id": "weapon_hkp2000",
+      "itemDefinitionId": 32,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 200,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_hkp2000", "weapon_p2000"],
+        "demo": ["hkp2000", "p2000", "weapon_hkp2000"],
+        "short": ["p2000", "p2k"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_incgrenade": {
+      "id": "weapon_incgrenade",
+      "itemDefinitionId": 48,
+      "category": "grenade",
+      "rawWeaponType": "WEAPONTYPE_GRENADE",
+      "gearSlot": "GEAR_SLOT_GRENADES",
+      "buyable": true,
+      "price": 500,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": ["weapon_molotov"],
+      "aliases": {
+        "gsi": ["weapon_incgrenade"],
+        "demo": ["incgrenade", "weapon_incgrenade"],
+        "short": ["incgrenade", "inc", "incendiary"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "valve-convars-dump",
+        "mutuallyExclusiveWith": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife": {
+      "id": "weapon_knife",
+      "itemDefinitionId": 42,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife"],
+        "demo": ["knife", "weapon_knife"],
+        "short": ["knife"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_butterfly": {
+      "id": "weapon_knife_butterfly",
+      "itemDefinitionId": 515,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_butterfly"],
+        "demo": ["knife_butterfly", "weapon_knife_butterfly"],
+        "short": ["knife_butterfly"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_canis": {
+      "id": "weapon_knife_canis",
+      "itemDefinitionId": 518,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_canis"],
+        "demo": ["knife_canis", "weapon_knife_canis"],
+        "short": ["knife_canis"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_cord": {
+      "id": "weapon_knife_cord",
+      "itemDefinitionId": 517,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_cord"],
+        "demo": ["knife_cord", "weapon_knife_cord"],
+        "short": ["knife_cord"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_css": {
+      "id": "weapon_knife_css",
+      "itemDefinitionId": 503,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_css"],
+        "demo": ["knife_css", "weapon_knife_css"],
+        "short": ["knife_css"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_falchion": {
+      "id": "weapon_knife_falchion",
+      "itemDefinitionId": 512,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_falchion"],
+        "demo": ["knife_falchion", "weapon_knife_falchion"],
+        "short": ["knife_falchion"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_flip": {
+      "id": "weapon_knife_flip",
+      "itemDefinitionId": 505,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_flip"],
+        "demo": ["knife_flip", "weapon_knife_flip"],
+        "short": ["knife_flip"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_gut": {
+      "id": "weapon_knife_gut",
+      "itemDefinitionId": 506,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_gut"],
+        "demo": ["knife_gut", "weapon_knife_gut"],
+        "short": ["knife_gut"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_gypsy_jackknife": {
+      "id": "weapon_knife_gypsy_jackknife",
+      "itemDefinitionId": 520,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_gypsy_jackknife"],
+        "demo": ["knife_gypsy_jackknife", "weapon_knife_gypsy_jackknife"],
+        "short": ["knife_gypsy_jackknife"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_karambit": {
+      "id": "weapon_knife_karambit",
+      "itemDefinitionId": 507,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_karambit"],
+        "demo": ["knife_karambit", "weapon_knife_karambit"],
+        "short": ["knife_karambit"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_kukri": {
+      "id": "weapon_knife_kukri",
+      "itemDefinitionId": 526,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_kukri"],
+        "demo": ["knife_kukri", "weapon_knife_kukri"],
+        "short": ["knife_kukri"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_m9_bayonet": {
+      "id": "weapon_knife_m9_bayonet",
+      "itemDefinitionId": 508,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_m9_bayonet"],
+        "demo": ["knife_m9_bayonet", "weapon_knife_m9_bayonet"],
+        "short": ["knife_m9_bayonet"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_outdoor": {
+      "id": "weapon_knife_outdoor",
+      "itemDefinitionId": 521,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_outdoor"],
+        "demo": ["knife_outdoor", "weapon_knife_outdoor"],
+        "short": ["knife_outdoor"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_push": {
+      "id": "weapon_knife_push",
+      "itemDefinitionId": 516,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_push"],
+        "demo": ["knife_push", "weapon_knife_push"],
+        "short": ["knife_push"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_skeleton": {
+      "id": "weapon_knife_skeleton",
+      "itemDefinitionId": 525,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_skeleton"],
+        "demo": ["knife_skeleton", "weapon_knife_skeleton"],
+        "short": ["knife_skeleton"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_stiletto": {
+      "id": "weapon_knife_stiletto",
+      "itemDefinitionId": 522,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_stiletto"],
+        "demo": ["knife_stiletto", "weapon_knife_stiletto"],
+        "short": ["knife_stiletto"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_survival_bowie": {
+      "id": "weapon_knife_survival_bowie",
+      "itemDefinitionId": 514,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_survival_bowie"],
+        "demo": ["knife_survival_bowie", "weapon_knife_survival_bowie"],
+        "short": ["knife_survival_bowie"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_t": {
+      "id": "weapon_knife_t",
+      "itemDefinitionId": 59,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_t"],
+        "demo": ["knife_t", "weapon_knife_t"],
+        "short": ["knife_t"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_tactical": {
+      "id": "weapon_knife_tactical",
+      "itemDefinitionId": 509,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_tactical"],
+        "demo": ["knife_tactical", "weapon_knife_tactical"],
+        "short": ["knife_tactical"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_twinblade": {
+      "id": "weapon_knife_twinblade",
+      "itemDefinitionId": null,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": null,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_twinblade"],
+        "demo": ["knife_twinblade", "weapon_knife_twinblade"],
+        "short": ["knife_twinblade"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "buyTeams": "verified-mechanic",
+        "killAward": "unverified-twinblade-economy",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_ursus": {
+      "id": "weapon_knife_ursus",
+      "itemDefinitionId": 519,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_ursus"],
+        "demo": ["knife_ursus", "weapon_knife_ursus"],
+        "short": ["knife_ursus"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knife_widowmaker": {
+      "id": "weapon_knife_widowmaker",
+      "itemDefinitionId": 523,
+      "category": "knife",
+      "rawWeaponType": "WEAPONTYPE_KNIFE",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": false,
+      "price": null,
+      "killAward": 1500,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knife_widowmaker"],
+        "demo": ["knife_widowmaker", "weapon_knife_widowmaker"],
+        "short": ["knife_widowmaker"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "price": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_knifegg": {
+      "id": "weapon_knifegg",
+      "itemDefinitionId": 41,
+      "category": "knife",
+      "rawWeaponType": null,
+      "gearSlot": null,
+      "buyable": false,
+      "price": null,
+      "killAward": null,
+      "buyTeams": [],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_knifegg"],
+        "demo": ["knifegg", "weapon_knifegg"],
+        "short": ["knifegg"]
+      },
+      "sourceRef": "valve-vpk-items-game",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_m249": {
+      "id": "weapon_m249",
+      "itemDefinitionId": 14,
+      "category": "machinegun",
+      "rawWeaponType": "WEAPONTYPE_MACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 5200,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_m249"],
+        "demo": ["m249", "weapon_m249"],
+        "short": ["m249"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_m4a1": {
+      "id": "weapon_m4a1",
+      "itemDefinitionId": 16,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 2900,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_m4a1"],
+        "demo": ["m4a1", "m4a4", "weapon_m4a1"],
+        "short": ["m4a4", "m4"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_m4a1_silencer": {
+      "id": "weapon_m4a1_silencer",
+      "itemDefinitionId": 60,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 2900,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_m4a1_silencer", "weapon_m4a1_silencer_off"],
+        "demo": ["m4a1_silencer", "m4a1_silencer_off", "weapon_m4a1_silencer"],
+        "short": ["m4a1s", "m4a1-s"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_mac10": {
+      "id": "weapon_mac10",
+      "itemDefinitionId": 17,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1050,
+      "killAward": 600,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_mac10"],
+        "demo": ["mac10", "weapon_mac10"],
+        "short": ["mac10", "mac-10"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_mag7": {
+      "id": "weapon_mag7",
+      "itemDefinitionId": 27,
+      "category": "shotgun",
+      "rawWeaponType": "WEAPONTYPE_SHOTGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1300,
+      "killAward": 900,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_mag7"],
+        "demo": ["mag7", "weapon_mag7"],
+        "short": ["mag7", "mag-7"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_molotov": {
+      "id": "weapon_molotov",
+      "itemDefinitionId": 46,
+      "category": "grenade",
+      "rawWeaponType": "WEAPONTYPE_GRENADE",
+      "gearSlot": "GEAR_SLOT_GRENADES",
+      "buyable": true,
+      "price": 400,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": ["weapon_incgrenade"],
+      "aliases": {
+        "gsi": ["weapon_molotov"],
+        "demo": ["molotov", "weapon_molotov"],
+        "short": ["molotov", "molly"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "valve-convars-dump",
+        "mutuallyExclusiveWith": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_mp5sd": {
+      "id": "weapon_mp5sd",
+      "itemDefinitionId": 23,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1400,
+      "killAward": 600,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_mp5sd"],
+        "demo": ["mp5sd", "weapon_mp5sd"],
+        "short": ["mp5sd", "mp5", "mp5-sd"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_mp7": {
+      "id": "weapon_mp7",
+      "itemDefinitionId": 33,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1400,
+      "killAward": 600,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_mp7"],
+        "demo": ["mp7", "weapon_mp7"],
+        "short": ["mp7"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_mp9": {
+      "id": "weapon_mp9",
+      "itemDefinitionId": 34,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1250,
+      "killAward": 600,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_mp9"],
+        "demo": ["mp9", "weapon_mp9"],
+        "short": ["mp9"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_negev": {
+      "id": "weapon_negev",
+      "itemDefinitionId": 28,
+      "category": "machinegun",
+      "rawWeaponType": "WEAPONTYPE_MACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1700,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_negev"],
+        "demo": ["negev", "weapon_negev"],
+        "short": ["negev"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_nova": {
+      "id": "weapon_nova",
+      "itemDefinitionId": 35,
+      "category": "shotgun",
+      "rawWeaponType": "WEAPONTYPE_SHOTGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1050,
+      "killAward": 900,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_nova"],
+        "demo": ["nova", "weapon_nova"],
+        "short": ["nova"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_p250": {
+      "id": "weapon_p250",
+      "itemDefinitionId": 36,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 300,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_p250"],
+        "demo": ["p250", "weapon_p250"],
+        "short": ["p250"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_p90": {
+      "id": "weapon_p90",
+      "itemDefinitionId": 19,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 2350,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_p90"],
+        "demo": ["p90", "weapon_p90"],
+        "short": ["p90"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_revolver": {
+      "id": "weapon_revolver",
+      "itemDefinitionId": 64,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 600,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_revolver"],
+        "demo": ["revolver", "weapon_revolver"],
+        "short": ["revolver", "r8"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_sawedoff": {
+      "id": "weapon_sawedoff",
+      "itemDefinitionId": 29,
+      "category": "shotgun",
+      "rawWeaponType": "WEAPONTYPE_SHOTGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1100,
+      "killAward": 900,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_sawedoff"],
+        "demo": ["sawedoff", "weapon_sawedoff"],
+        "short": ["sawedoff", "sawed-off"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_scar20": {
+      "id": "weapon_scar20",
+      "itemDefinitionId": 38,
+      "category": "sniper_rifle",
+      "rawWeaponType": "WEAPONTYPE_SNIPER_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 5000,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_scar20"],
+        "demo": ["scar20", "weapon_scar20"],
+        "short": ["scar20", "scar"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_sg556": {
+      "id": "weapon_sg556",
+      "itemDefinitionId": 39,
+      "category": "rifle",
+      "rawWeaponType": "WEAPONTYPE_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 3000,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_sg556"],
+        "demo": ["sg556", "weapon_sg556"],
+        "short": ["sg556", "sg553", "krieg"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_smokegrenade": {
+      "id": "weapon_smokegrenade",
+      "itemDefinitionId": 45,
+      "category": "grenade",
+      "rawWeaponType": "WEAPONTYPE_GRENADE",
+      "gearSlot": "GEAR_SLOT_GRENADES",
+      "buyable": true,
+      "price": 300,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_smokegrenade"],
+        "demo": ["smokegrenade", "weapon_smokegrenade"],
+        "short": ["smokegrenade", "smoke"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "valve-convars-dump",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_ssg08": {
+      "id": "weapon_ssg08",
+      "itemDefinitionId": 40,
+      "category": "sniper_rifle",
+      "rawWeaponType": "WEAPONTYPE_SNIPER_RIFLE",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1700,
+      "killAward": 300,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_ssg08"],
+        "demo": ["ssg08", "weapon_ssg08"],
+        "short": ["ssg08", "scout"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_taser": {
+      "id": "weapon_taser",
+      "itemDefinitionId": 31,
+      "category": "taser",
+      "rawWeaponType": "WEAPONTYPE_TASER",
+      "gearSlot": "GEAR_SLOT_KNIFE",
+      "buyable": true,
+      "price": 200,
+      "killAward": 100,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": 1,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_taser"],
+        "demo": ["taser", "weapon_taser"],
+        "short": ["taser", "zeus"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "carryLimit": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_tec9": {
+      "id": "weapon_tec9",
+      "itemDefinitionId": 30,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 500,
+      "killAward": 300,
+      "buyTeams": ["T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_tec9"],
+        "demo": ["tec9", "weapon_tec9"],
+        "short": ["tec9", "tec-9"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_ump45": {
+      "id": "weapon_ump45",
+      "itemDefinitionId": 24,
+      "category": "smg",
+      "rawWeaponType": "WEAPONTYPE_SUBMACHINEGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 1200,
+      "killAward": 600,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_ump45"],
+        "demo": ["ump45", "weapon_ump45"],
+        "short": ["ump45", "ump"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_usp_silencer": {
+      "id": "weapon_usp_silencer",
+      "itemDefinitionId": 61,
+      "category": "pistol",
+      "rawWeaponType": "WEAPONTYPE_PISTOL",
+      "gearSlot": "GEAR_SLOT_PISTOL",
+      "buyable": true,
+      "price": 200,
+      "killAward": 300,
+      "buyTeams": ["CT"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_usp_silencer"],
+        "demo": ["usp_silencer", "usp_silencer_off", "weapon_usp_silencer"],
+        "short": ["usp", "usps", "usp-s"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    },
+    "weapon_xm1014": {
+      "id": "weapon_xm1014",
+      "itemDefinitionId": 25,
+      "category": "shotgun",
+      "rawWeaponType": "WEAPONTYPE_SHOTGUN",
+      "gearSlot": "GEAR_SLOT_RIFLE",
+      "buyable": true,
+      "price": 2000,
+      "killAward": 600,
+      "buyTeams": ["CT", "T"],
+      "carryLimit": null,
+      "mutuallyExclusiveWith": [],
+      "aliases": {
+        "gsi": ["weapon_xm1014"],
+        "demo": ["xm1014", "weapon_xm1014"],
+        "short": ["xm1014", "xm"]
+      },
+      "sourceRef": "valve-vpk-weapons-vdata",
+      "fieldSources": {
+        "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "valve-vpk-items-game",
+        "buyable": "verified-mechanic",
+        "aliases": "community-aliases"
+      }
+    }
+  }
+}

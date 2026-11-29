@@ -23,6 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -37,7 +38,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run repository checks
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: pnpm check
 
       - name: Validate pnpm workspace
         run: pnpm -r list --depth -1
+
+      - name: Upload verified @cs2-toolkit/game-data tarball
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cs2-toolkit-game-data-tarball
+          path: dist/cs2-toolkit-game-data-*.tgz
+          if-no-files-found: error

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cs2-toolkit.dev/schemas/competitive.schema.json",
+  "title": "CS2 Toolkit Competitive Economy Constants",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mode", "scope", "sourceRef", "constants"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "mode": {
+      "type": "string",
+      "const": "competitive"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fieldSources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "constants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "startMoney",
+        "maxMoney",
+        "afterRoundMoney",
+        "teamEliminationBombMap",
+        "teamWinByTimeRunningOutBomb",
+        "teamWinByDefusingBomb",
+        "teamTerroristWinBomb",
+        "startingLosses",
+        "lossBonusTable",
+        "teamPlantedBombButDefused",
+        "playerBombPlanted",
+        "playerBombDefused",
+        "playerKilledTeammate",
+        "teamBonusShorthanded",
+        "teamPerDeadEnemy",
+        "grenadeLimitTotal",
+        "grenadeLimitFlashbang",
+        "grenadeLimitDefault"
+      ],
+      "properties": {
+        "startMoney": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxMoney": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "afterRoundMoney": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "teamEliminationBombMap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "teamWinByTimeRunningOutBomb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "teamWinByDefusingBomb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "teamTerroristWinBomb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "startingLosses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lossBonusTable": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "teamPlantedBombButDefused": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "playerBombPlanted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "playerBombDefused": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "playerKilledTeammate": {
+          "type": "integer"
+        },
+        "teamBonusShorthanded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "teamPerDeadEnemy": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grenadeLimitTotal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "grenadeLimitFlashbang": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "grenadeLimitDefault": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

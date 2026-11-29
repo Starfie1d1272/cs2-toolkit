@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "latestRevision": "2026-11-23-build-26879581",
+  "revisions": [
+    {
+      "revision": "2026-11-23-build-26879581",
+      "gameBuilds": ["26879581"],
+      "patchVersions": ["1.42.0.1"],
+      "clientVersions": ["2000950"],
+      "effectiveFrom": null,
+      "contentSha256": "a21c8af1af7c8374aefb82af1c8e840a663f86d8048f5367c1088e4b61642384"
+    }
+  ],
+  "buildMap": {
+    "26879581": "2026-11-23-build-26879581"
+  }
+}

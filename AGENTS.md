@@ -16,7 +16,9 @@
    - 合并前必须等待 `Gatekeeper` 通过，严禁跳过必需检查。
 
 4. **包独立可用性要求**
-   - 每个后续落地的包必须可独立安装与树摇消费，正确声明 `exports`、`files`、`types`，且通过 `pnpm pack` tarball 独立消费者冒烟测试。
+   - **通用要求**：每个后续落地的包必须可独立安装与按边界消费，不得依赖仓库内部未声明路径或隐式全局状态。
+   - **npm 包（TypeScript / ESM）**：支持树摇消费，正确声明 `exports`、`files`、`types`，且通过 `pnpm pack` tarball 独立消费者冒烟测试（覆盖 Node.js ESM、TS 类型解析与浏览器目标打包）。
+   - **Rust Crates（后续 Track 4/5 按需引入）**：保持最小 feature 与独立 `Cargo.toml` 边界，并通过 `cargo test` 与 `cargo package` / 下游真实集成验证。
 
 5. **7 步跨仓库迁移闭环**
    - 公共模块不以“仓库内测试通过”为终点，须走完 [SPEC.md](./SPEC.md) §7.3 的 7 步闭环：核对原行为与许可 → 沉淀 Golden Fixtures → `pnpm pack` 冒烟 → 下游真实集成 → 发版并锁定版本 → **删除下游旧重复实现（但保留产品级集成与行为回归测试）** → 冻结或薄转发旧公开包。
