@@ -1,5 +1,5 @@
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   BUILD_ID,
   COMPETITIVE_ASSETS_MANIFEST,
@@ -7,6 +7,7 @@ import {
   COMPETITIVE_MAP_IDS,
   RADAR_CORE_ICON_IDS,
   createAssetProvider,
+  loadAssetProvider,
 } from '../src/index.js';
 import { COMPETITIVE_ASSETS_MANIFEST as MANIFEST_SUBPATH } from '../src/manifest.js';
 
@@ -91,5 +92,80 @@ describe('@cs2-toolkit/assets manifest & provider', () => {
     const mirage = provider.getMapAsset('de_mirage', 'default');
     expect(mirage).not.toBeNull();
     expect(mirage!.url).toContain('/files/maps/de_mirage/default.');
+  });
+
+  it('loadAssetProvider deduplicates concurrent requests by normalized baseUrl', async () => {
+    let resolveFetch!: (value: Response) => void;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
+    const p1 = loadAssetProvider({
+      baseUrl: '/assets/cs2-dedupe/',
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    const p2 = loadAssetProvider({
+      baseUrl: ' /assets/cs2-dedupe ',
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+
+    expect(p1).toBe(p2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/assets/cs2-dedupe/manifest.json');
+
+    resolveFetch({
+      ok: true,
+      status: 200,
+      json: async () => COMPETITIVE_ASSETS_MANIFEST,
+    } as unknown as Response);
+
+    const [provider1, provider2] = await Promise.all([p1, p2]);
+    expect(provider1).toBe(provider2);
+    expect(provider1.buildId).toBe(BUILD_ID);
+    expect(provider1.getMapAsset('de_mirage', 'default')?.url).toMatch(
+      /^\/assets\/cs2-dedupe\/maps\/de_mirage\/default\./,
+    );
+  });
+
+  it('loadAssetProvider clears failed cache on network, HTTP, or validation errors so retries can succeed', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        json: async () => ({}),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ ...COMPETITIVE_ASSETS_MANIFEST, coveredByToolkitCodeLicense: true }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => COMPETITIVE_ASSETS_MANIFEST,
+      } as unknown as Response);
+
+    const baseUrl = '/assets/cs2-retry';
+    await expect(
+      loadAssetProvider({ baseUrl, fetch: fetchMock as unknown as typeof fetch }),
+    ).rejects.toThrow('network down');
+    await expect(
+      loadAssetProvider({ baseUrl, fetch: fetchMock as unknown as typeof fetch }),
+    ).rejects.toThrow(/HTTP 503/);
+    await expect(
+      loadAssetProvider({ baseUrl, fetch: fetchMock as unknown as typeof fetch }),
+    ).rejects.toThrow(/coveredByToolkitCodeLicense/);
+
+    const provider = await loadAssetProvider({
+      baseUrl: `${baseUrl}/`,
+      fetch: fetchMock as unknown as typeof fetch,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(provider.buildId).toBe(BUILD_ID);
   });
 });

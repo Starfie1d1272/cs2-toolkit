@@ -2,6 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import type { RadarAssetProvider, RadarVerifiedMapAssets } from './assets.js';
+import {
+  RealtimePresenter,
+  type RadarMapResolver,
+  type RealtimePresenterEventAuthority,
+} from './realtime-presenter.js';
 import { createRadarRenderer, type RadarRenderer } from './renderer.js';
 import { cleanTheme, type RadarTheme, type RadarThemeInput } from './theme.js';
 import type {
@@ -9,11 +14,164 @@ import type {
   RadarFrameRenderedInfo,
   RadarRenderState,
   RadarStatus,
+  RadarViewFrame,
+  RadarViewSource,
 } from './types.js';
 
 export interface RadarRenderSource {
   getState(now: number, options?: { readonly reducedMotion?: boolean }): RadarRenderState | null;
   subscribe?(listener: () => void): () => void;
+}
+
+export interface UseRealtimeRadarSourceOptions {
+  /** Optional host RadarViewSource (getSnapshot + subscribe). */
+  readonly source?: RadarViewSource | null;
+  /** Optional direct frame input when not using a RadarViewSource. */
+  readonly frame?: RadarViewFrame | null;
+  /** Enable automatic viewport zoom in RealtimePresenter (default: false). */
+  readonly autoZoom?: boolean;
+  /** Freeze presentation time while paused (default: false). */
+  readonly paused?: boolean;
+  /** Changing revision resets RealtimePresenter history and re-ingests current snapshot if present. */
+  readonly revision?: string | number | null;
+  readonly eventAuthority?: RealtimePresenterEventAuthority;
+  readonly resolveMap?: RadarMapResolver;
+  /** Optional clock function for frame ingestion timestamps (defaults to performance.now / Date.now). */
+  readonly now?: () => number;
+}
+
+function defaultNow(): number {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+/**
+ * Bridges a host RadarViewSource (or direct RadarViewFrame) through a component-scoped
+ * RealtimePresenter into a stable RadarRenderSource consumable by <RadarView source={...} />.
+ */
+export function useRealtimeRadarSource(
+  options: UseRealtimeRadarSourceOptions = {},
+): RadarRenderSource {
+  const presenterRef = useRef<RealtimePresenter | null>(null);
+  if (!presenterRef.current) {
+    presenterRef.current = new RealtimePresenter({
+      eventAuthority: options.eventAuthority,
+      resolveMap: options.resolveMap,
+    });
+  }
+
+  const listenersRef = useRef<Set<() => void> | null>(null);
+  if (!listenersRef.current) {
+    listenersRef.current = new Set();
+  }
+
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  const frozenAtRef = useRef<number | null>(null);
+  const prevRevisionRef = useRef(options.revision);
+  const prevPausedRef = useRef(options.paused);
+
+  const notify = () => {
+    const listeners = listenersRef.current;
+    if (!listeners) return;
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  const renderSourceRef = useRef<RadarRenderSource | null>(null);
+  if (!renderSourceRef.current) {
+    renderSourceRef.current = {
+      getState(
+        now: number,
+        stateOptions?: { readonly reducedMotion?: boolean },
+      ): RadarRenderState | null {
+        const presenter = presenterRef.current;
+        if (!presenter || (!presenter.snapshot && !presenter.diagnostic)) {
+          return null;
+        }
+        const currentOptions = optionsRef.current;
+        const paused = currentOptions.paused ?? false;
+        const autoZoom = currentOptions.autoZoom ?? false;
+        const reducedMotion = stateOptions?.reducedMotion ?? false;
+        if (paused) {
+          frozenAtRef.current ??= now;
+        } else {
+          frozenAtRef.current = null;
+        }
+        const effectiveNow = frozenAtRef.current ?? now;
+        presenter.tick(effectiveNow, autoZoom, reducedMotion);
+        return presenter.getRenderState(effectiveNow, reducedMotion);
+      },
+      subscribe(listener: () => void): () => void {
+        const listeners = listenersRef.current!;
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    };
+  }
+
+  useEffect(() => {
+    if (prevRevisionRef.current !== options.revision) {
+      prevRevisionRef.current = options.revision;
+      frozenAtRef.current = null;
+      presenterRef.current?.reset(null);
+      const currentOptions = optionsRef.current;
+      const snap =
+        currentOptions.frame !== undefined
+          ? currentOptions.frame
+          : (currentOptions.source?.getSnapshot() ?? null);
+      if (snap) {
+        const now = (currentOptions.now ?? defaultNow)();
+        presenterRef.current?.accept(snap, now, true);
+      }
+      notify();
+    }
+  }, [options.revision]);
+
+  useEffect(() => {
+    if (prevPausedRef.current !== options.paused) {
+      prevPausedRef.current = options.paused;
+      if (!options.paused) {
+        frozenAtRef.current = null;
+      }
+      notify();
+    }
+  }, [options.paused]);
+
+  useEffect(() => {
+    const source = options.source;
+    if (!source) return;
+    const ingest = (reconnect = false) => {
+      const now = (optionsRef.current.now ?? defaultNow)();
+      presenterRef.current?.accept(source.getSnapshot(), now, reconnect);
+      notify();
+    };
+    ingest(false);
+    const unsubscribe = source.subscribe(() => ingest(false));
+    return () => {
+      unsubscribe();
+    };
+  }, [options.source]);
+
+  useEffect(() => {
+    if (options.source || options.frame === undefined) return;
+    const now = (optionsRef.current.now ?? defaultNow)();
+    presenterRef.current?.accept(options.frame, now, false);
+    notify();
+  }, [options.source, options.frame]);
+
+  useEffect(() => {
+    return () => {
+      frozenAtRef.current = null;
+      presenterRef.current?.reset(null);
+      listenersRef.current?.clear();
+    };
+  }, []);
+
+  return renderSourceRef.current;
 }
 
 export interface RadarViewProps {

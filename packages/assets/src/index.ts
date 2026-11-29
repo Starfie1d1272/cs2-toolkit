@@ -7,6 +7,7 @@ export {
   type CreateAssetProviderOptions,
   type IconAssetOverride,
   type ImageLoadFunction,
+  type LoadAssetProviderOptions,
   type MapAssetCompatibilityResult,
   type MapAssetCompatibilityStatus,
   type MapAssetOverride,
@@ -24,7 +25,7 @@ export {
 } from './types.js';
 
 export { checkMapAssetCompatibility } from './compatibility.js';
-export { createAssetProvider, preloadMapAssets } from './provider.js';
+export { createAssetProvider, loadAssetProvider, preloadMapAssets } from './provider.js';
 export {
   BUILD_ID,
   COMPETITIVE_ASSETS_MANIFEST,

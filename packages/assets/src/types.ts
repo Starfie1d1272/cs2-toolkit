@@ -151,6 +151,16 @@ export interface CreateAssetProviderOptions {
   readonly imageLoader?: ImageLoadFunction;
 }
 
+export interface LoadAssetProviderOptions extends Omit<
+  CreateAssetProviderOptions,
+  'baseUrl' | 'manifest'
+> {
+  /** Base URL for synced asset files (e.g. '/assets/cs2'). */
+  readonly baseUrl: string;
+  /** Optional custom fetch implementation (defaults to globalThis.fetch). */
+  readonly fetch?: typeof fetch;
+}
+
 export interface PreloadMapAssetsOptions {
   /** Explicit floors to preload; defaults to all floors required by `gameDataMap`. */
   readonly floors?: readonly RadarAssetFloor[];

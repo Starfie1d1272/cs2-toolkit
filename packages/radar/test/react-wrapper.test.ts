@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { RadarRenderState } from '../src/types.js';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import {
+  createRadarMapInfo,
+  type RadarRenderState,
+  type RadarViewFrame,
+  type RadarViewSource,
+} from '../src/types.js';
 import { cleanTheme, broadcastTheme } from '../src/theme.js';
 
 const mockRender = vi.fn();
@@ -168,5 +174,119 @@ describe('RadarView React wrapper scheduling & lifecycle', () => {
     // 5. Unmount -> disposes renderer
     for (const cleanupFn of effectCleanups) cleanupFn?.();
     expect(mockDispose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useRealtimeRadarSource hook', () => {
+  afterEach(() => {
+    refSlots.length = 0;
+    effectCleanups.length = 0;
+    effectDeps.length = 0;
+    refIdx = 0;
+    effectIdx = 0;
+    vi.clearAllMocks();
+  });
+
+  it('advances frames, freezes on pause, resets on revision change, and cleans up listeners on unmount', async () => {
+    const { useRealtimeRadarSource } = await import('../src/react.js');
+    const ancientInfo = createRadarMapInfo(getMap(getLatestSnapshot(), 'de_ancient')!);
+
+    const makeFrame = (sequence: number, x: number): RadarViewFrame => ({
+      boundary: 'round-1',
+      sequence,
+      sampleSequence: sequence,
+      sourceTimeMs: sequence * 100,
+      mapId: 'de_ancient',
+      mapInfo: ancientInfo,
+      layers: ['single'],
+      activeLayer: 'single',
+      payload: {
+        players: [
+          {
+            sourcePlayerId: 'p1',
+            side: 'CT',
+            lifeState: 'alive',
+            position: { x, y: 0.5, layer: 'single' },
+            facing: { x: 1, y: 0 },
+            label: 'P1',
+          },
+        ],
+        grenades: [],
+        bomb: null,
+      },
+    });
+
+    let currentSnapshot: RadarViewFrame | null = makeFrame(1, 0.2);
+    const hostListeners = new Set<() => void>();
+    const hostUnsubscribe = vi.fn((listener: () => void) => {
+      hostListeners.delete(listener);
+    });
+    const hostSource: RadarViewSource = {
+      getSnapshot: () => currentSnapshot,
+      subscribe: (listener) => {
+        hostListeners.add(listener);
+        return () => hostUnsubscribe(listener);
+      },
+    };
+
+    let clockNow = 1000;
+    const renderHook = (props: Parameters<typeof useRealtimeRadarSource>[0]) => {
+      refIdx = 0;
+      effectIdx = 0;
+      return useRealtimeRadarSource(props);
+    };
+
+    const renderSource = renderHook({
+      source: hostSource,
+      revision: 1,
+      paused: false,
+      now: () => clockNow,
+    });
+    const listener = vi.fn();
+    const unsubscribe = renderSource.subscribe!(listener);
+    expect(hostListeners.size).toBe(1);
+
+    // 1. Initial frame & frame advancement
+    const s1 = renderSource.getState(1000);
+    expect(s1?.sequence).toBe(1);
+    expect(s1?.players[0]?.position.x).toBeCloseTo(0.2, 5);
+
+    clockNow = 1100;
+    currentSnapshot = makeFrame(2, 0.22);
+    for (const l of hostListeners) l();
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    // Halfway through 100ms interpolation interval -> x ~ 0.21
+    const s2 = renderSource.getState(1150);
+    expect(s2?.sequence).toBe(2);
+    expect(s2?.presentationTimeMs).toBe(1150);
+    expect(s2?.players[0]?.position.x).toBeCloseTo(0.21, 5);
+
+    // 2. Pause freezes presentationTimeMs and interpolated position
+    renderHook({ source: hostSource, revision: 1, paused: true, now: () => clockNow });
+    const paused1 = renderSource.getState(1160);
+    const paused2 = renderSource.getState(1900);
+    expect(paused1?.presentationTimeMs).toBe(1160);
+    expect(paused2?.presentationTimeMs).toBe(1160);
+    expect(paused2?.players[0]?.position.x).toBeCloseTo(paused1!.players[0]!.position.x, 6);
+
+    // Unpausing resumes advancement
+    renderHook({ source: hostSource, revision: 1, paused: false, now: () => clockNow });
+    const resumed = renderSource.getState(1200);
+    expect(resumed?.presentationTimeMs).toBe(1200);
+    expect(resumed?.players[0]?.position.x).toBeCloseTo(0.22, 5);
+
+    // 3. Revision change resets presenter and notifies subscribers
+    const callsBeforeReset = listener.mock.calls.length;
+    currentSnapshot = null;
+    renderHook({ source: hostSource, revision: 2, paused: false, now: () => clockNow });
+    expect(listener.mock.calls.length).toBeGreaterThan(callsBeforeReset);
+    expect(renderSource.getState(1300)).toBeNull();
+
+    // 4. Unmount cleans up host subscription and internal listeners without leaks
+    for (const cleanupFn of effectCleanups) cleanupFn?.();
+    expect(hostUnsubscribe).toHaveBeenCalledTimes(1);
+    expect(hostListeners.size).toBe(0);
+    unsubscribe();
   });
 });
