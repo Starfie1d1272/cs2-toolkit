@@ -1,0 +1,39 @@
+{
+  "provider": {
+    "name": "Counter-Strike Global Offensive",
+    "appid": 730,
+    "version": 14174,
+    "steamid": "76561198000000099",
+    "timestamp": 1732900005
+  },
+  "player": {
+    "steamid": "309",
+    "name": "BOT Albert",
+    "observer_slot": 4,
+    "team": "CT",
+    "activity": "playing",
+    "state": {
+      "health": 100,
+      "armor": 100,
+      "helmet": true,
+      "defusekit": true,
+      "money": 3200,
+      "equip_value": 4100
+    }
+  },
+  "allplayers": {
+    "309": {
+      "name": "BOT Albert",
+      "observer_slot": 4,
+      "team": "CT",
+      "state": {
+        "health": 100,
+        "armor": 100,
+        "helmet": true,
+        "defusekit": true,
+        "money": 3200,
+        "equip_value": 4100
+      }
+    }
+  }
+}

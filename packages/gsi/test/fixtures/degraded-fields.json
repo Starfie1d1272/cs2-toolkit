@@ -1,0 +1,28 @@
+{
+  "provider": {
+    "name": 123,
+    "appid": 730,
+    "steamid": "76561198000000001"
+  },
+  "map": {
+    "name": "de_inferno",
+    "phase": "sudden_death",
+    "round": 3
+  },
+  "round": {
+    "phase": "live",
+    "win_team": "SPECTATOR"
+  },
+  "player": {
+    "steamid": "76561198000000001",
+    "name": "PlayerOne",
+    "state": {
+      "health": "invalid",
+      "armor": 100
+    }
+  },
+  "bomb": {
+    "state": "planted",
+    "countdown": "20.0"
+  }
+}

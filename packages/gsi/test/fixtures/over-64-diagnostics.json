@@ -1,0 +1,430 @@
+{
+  "provider": {
+    "name": "Counter-Strike Global Offensive",
+    "appid": 730
+  },
+  "allplayers": {
+    "1": {
+      "name": 1,
+      "state": {
+        "health": 100
+      }
+    },
+    "2": {
+      "name": 2,
+      "state": {
+        "health": 100
+      }
+    },
+    "3": {
+      "name": 3,
+      "state": {
+        "health": 100
+      }
+    },
+    "4": {
+      "name": 4,
+      "state": {
+        "health": 100
+      }
+    },
+    "5": {
+      "name": 5,
+      "state": {
+        "health": 100
+      }
+    },
+    "6": {
+      "name": 6,
+      "state": {
+        "health": 100
+      }
+    },
+    "7": {
+      "name": 7,
+      "state": {
+        "health": 100
+      }
+    },
+    "8": {
+      "name": 8,
+      "state": {
+        "health": 100
+      }
+    },
+    "9": {
+      "name": 9,
+      "state": {
+        "health": 100
+      }
+    },
+    "10": {
+      "name": 10,
+      "state": {
+        "health": 100
+      }
+    },
+    "11": {
+      "name": 11,
+      "state": {
+        "health": 100
+      }
+    },
+    "12": {
+      "name": 12,
+      "state": {
+        "health": 100
+      }
+    },
+    "13": {
+      "name": 13,
+      "state": {
+        "health": 100
+      }
+    },
+    "14": {
+      "name": 14,
+      "state": {
+        "health": 100
+      }
+    },
+    "15": {
+      "name": 15,
+      "state": {
+        "health": 100
+      }
+    },
+    "16": {
+      "name": 16,
+      "state": {
+        "health": 100
+      }
+    },
+    "17": {
+      "name": 17,
+      "state": {
+        "health": 100
+      }
+    },
+    "18": {
+      "name": 18,
+      "state": {
+        "health": 100
+      }
+    },
+    "19": {
+      "name": 19,
+      "state": {
+        "health": 100
+      }
+    },
+    "20": {
+      "name": 20,
+      "state": {
+        "health": 100
+      }
+    },
+    "21": {
+      "name": 21,
+      "state": {
+        "health": 100
+      }
+    },
+    "22": {
+      "name": 22,
+      "state": {
+        "health": 100
+      }
+    },
+    "23": {
+      "name": 23,
+      "state": {
+        "health": 100
+      }
+    },
+    "24": {
+      "name": 24,
+      "state": {
+        "health": 100
+      }
+    },
+    "25": {
+      "name": 25,
+      "state": {
+        "health": 100
+      }
+    },
+    "26": {
+      "name": 26,
+      "state": {
+        "health": 100
+      }
+    },
+    "27": {
+      "name": 27,
+      "state": {
+        "health": 100
+      }
+    },
+    "28": {
+      "name": 28,
+      "state": {
+        "health": 100
+      }
+    },
+    "29": {
+      "name": 29,
+      "state": {
+        "health": 100
+      }
+    },
+    "30": {
+      "name": 30,
+      "state": {
+        "health": 100
+      }
+    },
+    "31": {
+      "name": 31,
+      "state": {
+        "health": 100
+      }
+    },
+    "32": {
+      "name": 32,
+      "state": {
+        "health": 100
+      }
+    },
+    "33": {
+      "name": 33,
+      "state": {
+        "health": 100
+      }
+    },
+    "34": {
+      "name": 34,
+      "state": {
+        "health": 100
+      }
+    },
+    "35": {
+      "name": 35,
+      "state": {
+        "health": 100
+      }
+    },
+    "36": {
+      "name": 36,
+      "state": {
+        "health": 100
+      }
+    },
+    "37": {
+      "name": 37,
+      "state": {
+        "health": 100
+      }
+    },
+    "38": {
+      "name": 38,
+      "state": {
+        "health": 100
+      }
+    },
+    "39": {
+      "name": 39,
+      "state": {
+        "health": 100
+      }
+    },
+    "40": {
+      "name": 40,
+      "state": {
+        "health": 100
+      }
+    },
+    "41": {
+      "name": 41,
+      "state": {
+        "health": 100
+      }
+    },
+    "42": {
+      "name": 42,
+      "state": {
+        "health": 100
+      }
+    },
+    "43": {
+      "name": 43,
+      "state": {
+        "health": 100
+      }
+    },
+    "44": {
+      "name": 44,
+      "state": {
+        "health": 100
+      }
+    },
+    "45": {
+      "name": 45,
+      "state": {
+        "health": 100
+      }
+    },
+    "46": {
+      "name": 46,
+      "state": {
+        "health": 100
+      }
+    },
+    "47": {
+      "name": 47,
+      "state": {
+        "health": 100
+      }
+    },
+    "48": {
+      "name": 48,
+      "state": {
+        "health": 100
+      }
+    },
+    "49": {
+      "name": 49,
+      "state": {
+        "health": 100
+      }
+    },
+    "50": {
+      "name": 50,
+      "state": {
+        "health": 100
+      }
+    },
+    "51": {
+      "name": 51,
+      "state": {
+        "health": 100
+      }
+    },
+    "52": {
+      "name": 52,
+      "state": {
+        "health": 100
+      }
+    },
+    "53": {
+      "name": 53,
+      "state": {
+        "health": 100
+      }
+    },
+    "54": {
+      "name": 54,
+      "state": {
+        "health": 100
+      }
+    },
+    "55": {
+      "name": 55,
+      "state": {
+        "health": 100
+      }
+    },
+    "56": {
+      "name": 56,
+      "state": {
+        "health": 100
+      }
+    },
+    "57": {
+      "name": 57,
+      "state": {
+        "health": 100
+      }
+    },
+    "58": {
+      "name": 58,
+      "state": {
+        "health": 100
+      }
+    },
+    "59": {
+      "name": 59,
+      "state": {
+        "health": 100
+      }
+    },
+    "60": {
+      "name": 60,
+      "state": {
+        "health": 100
+      }
+    },
+    "61": {
+      "name": 61,
+      "state": {
+        "health": 100
+      }
+    },
+    "62": {
+      "name": 62,
+      "state": {
+        "health": 100
+      }
+    },
+    "63": {
+      "name": 63,
+      "state": {
+        "health": 100
+      }
+    },
+    "64": {
+      "name": 64,
+      "state": {
+        "health": 100
+      }
+    },
+    "65": {
+      "name": 65,
+      "state": {
+        "health": 100
+      }
+    },
+    "66": {
+      "name": 66,
+      "state": {
+        "health": 100
+      }
+    },
+    "67": {
+      "name": 67,
+      "state": {
+        "health": 100
+      }
+    },
+    "68": {
+      "name": 68,
+      "state": {
+        "health": 100
+      }
+    },
+    "69": {
+      "name": 69,
+      "state": {
+        "health": 100
+      }
+    },
+    "70": {
+      "name": 70,
+      "state": {
+        "health": 100
+      }
+    }
+  },
+  "grenades": "not-an-object",
+  "previously": 42
+}

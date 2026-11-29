@@ -1,0 +1,145 @@
+{
+  "provider": {
+    "name": "Counter-Strike Global Offensive",
+    "appid": 730,
+    "version": 14174,
+    "steamid": "76561198000000099",
+    "timestamp": 1732900000
+  },
+  "map": {
+    "mode": "competitive",
+    "name": "de_mirage",
+    "phase": "live",
+    "round": 12,
+    "team_ct": {
+      "name": "Team Alpha",
+      "score": 7,
+      "consecutive_round_losses": 1,
+      "timeouts_remaining": 2,
+      "timeouts_used": 1,
+      "matches_won_this_series": 0
+    },
+    "team_t": {
+      "name": "Team Beta",
+      "score": 5,
+      "consecutive_round_losses": 0,
+      "timeouts_remaining": 3,
+      "timeouts_used": 0,
+      "matches_won_this_series": 0
+    },
+    "num_matches_to_win_series": 1,
+    "current_spectators": 42,
+    "souvenirs_total": 0,
+    "round_wins": {
+      "1": "ct_win_elimination",
+      "2": "t_win_bomb"
+    }
+  },
+  "round": {
+    "phase": "live",
+    "bomb": "planted"
+  },
+  "player": {
+    "steamid": "76561198000000001",
+    "name": "EntryFragger",
+    "observer_slot": 1,
+    "team": "T",
+    "activity": "playing",
+    "position": "-120.5, 450.2, -160.0",
+    "forward": "0.990, 0.141, 0.000",
+    "spectarget": "76561198000000001",
+    "state": {
+      "health": 84,
+      "armor": 100,
+      "helmet": true,
+      "flashed": 0,
+      "smoked": 0,
+      "burning": 0,
+      "money": 1250,
+      "round_kills": 2,
+      "round_killhs": 1,
+      "round_totaldmg": 185,
+      "equip_value": 4700
+    },
+    "weapons": {
+      "weapon_0": {
+        "name": "weapon_ak47",
+        "paintkit": "default",
+        "type": "Rifle",
+        "ammo_clip": 22,
+        "ammo_clip_max": 30,
+        "ammo_reserve": 90,
+        "state": "active"
+      }
+    },
+    "match_stats": {
+      "kills": 15,
+      "assists": 3,
+      "deaths": 8,
+      "mvps": 2,
+      "score": 34
+    }
+  },
+  "bomb": {
+    "state": "planted",
+    "position": "-512.0, -780.4, -168.0",
+    "player": "76561198000000001",
+    "countdown": "31.4"
+  },
+  "phase_countdowns": {
+    "phase": "bomb",
+    "phase_ends_in": "31.4"
+  },
+  "allplayers": {
+    "76561198000000001": {
+      "name": "EntryFragger",
+      "observer_slot": 1,
+      "team": "T",
+      "position": "-120.5, 450.2, -160.0",
+      "forward": "0.990, 0.141, 0.000",
+      "state": {
+        "health": 84,
+        "armor": 100,
+        "helmet": true,
+        "money": 1250,
+        "round_kills": 2,
+        "round_killhs": 1,
+        "round_totaldmg": 185,
+        "equip_value": 4700
+      },
+      "match_stats": {
+        "kills": 15,
+        "assists": 3,
+        "deaths": 8,
+        "mvps": 2,
+        "score": 34
+      },
+      "weapons": {
+        "weapon_0": {
+          "name": "weapon_ak47",
+          "type": "Rifle",
+          "ammo_clip": 22,
+          "ammo_clip_max": 30,
+          "ammo_reserve": 90,
+          "state": "active"
+        }
+      }
+    }
+  },
+  "grenades": {
+    "412": {
+      "owner": "76561198000000001",
+      "position": "-400.0, -600.0, -160.0",
+      "velocity": "0.0, 0.0, 0.0",
+      "lifetime": "12.5",
+      "type": "smoke",
+      "effecttime": "10.2"
+    }
+  },
+  "previously": {
+    "bomb": {
+      "countdown": "31.9"
+    }
+  },
+  "added": true
+}
