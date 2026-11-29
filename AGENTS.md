@@ -1,35 +1,22 @@
 # AGENTS.md
 
-Engineering constraints for `cs2-toolkit`. Canonical architecture, data contracts, and migration rules are defined in [SPEC.md](./SPEC.md).
+本仓库唯一的架构、数据契约与迁移规范事实来源为 [SPEC.md](./SPEC.md)。本文件仅约定工程执行约束：
 
-## 1. Anti-Overengineering Red Lines
+1. **不可突破的红线**
+   - 严禁反向依赖下游产品包（如 `@cs2dak/*`、`@mizar/*`），严禁把产品业务逻辑、策略阈值或数据库模型迁入 `cs2-toolkit`。
+   - 按需生长，严禁提前创建空包、空 `crates/`、空 `data/`/`schemas/` 目录或大而全的通用 `utils` 包。
+   - 自有代码仅使用 `MIT OR Apache-2.0`；未核清来源的第三方代码或素材（以及赛事品牌资产）严禁迁入。
 
-- **Grow on demand**: Do not create empty packages, empty Rust crates, empty `data/` or `schemas/` directories, or unused language bindings ahead of actual consumers.
-- **No product business logic**: Never absorb product-specific orchestration, databases, tournament rules, or purchasing policies from `Mizar`, `cs2-demo-analysis-kit`, `cs2-roundsense`, or `RivalHub`.
-- **No reverse dependencies**: `cs2-toolkit` must never depend on `@cs2dak/*`, `@mizar/*`, or any downstream product package.
-- **No cross-product React UI monoliths**: Share pure data models and ViewModels, not opinionated product UI components.
-- **Respect domain boundaries**: Keep visibility domains (spectator vs. player) and time domains (demo tick, GOTV time, GSI receive time, broadcast time) strictly separated.
+2. **Mac 本地轻量检查**
+   - 本地默认只跑格式与轻量校验（`pnpm format`、`pnpm check`），以及当前改动相关的定向单测。
+   - 全量构建、完整测试矩阵与跨平台校验交给 PR CI（[ci.yml](./.github/workflows/ci.yml) 的 `Gatekeeper` 作业，不加 `paths` 过滤）。
 
-## 2. License & Asset Compliance
+3. **分支与 Squash PR 流程**
+   - 所有改动通过短生命周期分支（如 `chore/...`、`feat/...`）发起单个 PR 合入 `main`，采用 **Squash merge** 并在合并后删除源分支。
+   - 合并前必须等待 `Gatekeeper` 通过，严禁跳过必需检查。
 
-- **Code license**: All original code in this repository is dual-licensed under `MIT OR Apache-2.0`.
-- **Pre-migration check**: Before extracting code from `AGPL-3.0` repositories (e.g., `Mizar`), verify sole authorship or permissive-license provenance, and record any third-party permissive attributions in [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
-- **Asset isolation**: Valve-extracted assets (radar maps, `vsvg_c` icons) are never covered by `MIT OR Apache-2.0` and must record `buildId` and SHA-256 provenance in [ASSETS-NOTICE.md](./ASSETS-NOTICE.md). Tournament brand assets and unclear-rights third-party assets are strictly prohibited.
+4. **包独立可用性要求**
+   - 每个后续落地的包必须可独立安装与树摇消费，正确声明 `exports`、`files`、`types`，且通过 `pnpm pack` tarball 独立消费者冒烟测试。
 
-## 3. 7-Step Cross-Repository Migration Loop
-
-A shared module is not complete until it closes the loop in real downstream consumers ([SPEC.md §7.3](./SPEC.md)):
-
-1. Audit original implementation behavior, edge cases, and license/asset provenance.
-2. Implement in `cs2-toolkit` with Golden Fixtures.
-3. Build candidate artifacts (`pnpm pack` tarball / local crate) and run standalone consumer smoke tests.
-4. Integrate and verify in real downstream repositories (`Mizar` / `DAK` / `RoundSense` / `RivalHub`).
-5. Publish release and pin exact versions in downstream repositories.
-6. **Delete** legacy duplicate implementations, stale assets, and redundant unit tests in downstream repositories while keeping product-level integration and regression tests.
-7. Freeze or provide thin forwarding shims for superseded public npm packages without deleting historical versions.
-
-## 4. Local Verification & CI Policy
-
-- **Local (macOS)**: Run only lightweight formatting, lint, and structure checks (`pnpm format:check`, `pnpm check:structure`). Leave full builds, full test suites, and cross-platform checks to PR CI.
-- **CI**: [ci.yml](./.github/workflows/ci.yml) is a single-entry gatekeeper. Do not add workflow-level `paths` filters that leave required checks stuck in `Pending`.
-- **Toolchain**: Latest stable Node.js (CI runs Node 26 LTS; `engines.node >= 24.0.0`), `pnpm@12.23.0`, Prettier.
+5. **7 步跨仓库迁移闭环**
+   - 公共模块不以“仓库内测试通过”为终点，须走完 [SPEC.md](./SPEC.md) §7.3 的 7 步闭环：核对原行为与许可 → 沉淀 Golden Fixtures → `pnpm pack` 冒烟 → 下游真实集成 → 发版并锁定版本 → **删除下游旧重复实现（但保留产品级集成与行为回归测试）** → 冻结或薄转发旧公开包。

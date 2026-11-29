@@ -8,9 +8,9 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "format": "prettier --write \"*.{md,json,yml,yaml}\" \".github/**/*.{yml,yaml}\" \"!pnpm-lock.yaml\" \"!SPEC.md\" --ignore-unknown",
-    "format:check": "prettier --check \"*.{md,json,yml,yaml}\" \".github/**/*.{yml,yaml}\" \"!pnpm-lock.yaml\" \"!SPEC.md\" --ignore-unknown",
-    "check:structure": "node -e \"import('node:fs').then(fs => { const req = ['README.md','SPEC.md','AGENTS.md','LICENSE-MIT','LICENSE-APACHE','ASSETS-NOTICE.md','THIRD-PARTY-NOTICES.md','.gitignore','package.json','pnpm-workspace.yaml','.github/workflows/ci.yml']; const missing = req.filter(f => !fs.existsSync(f)); if (missing.length) { console.error('Missing required files:', missing); process.exit(1); } console.log('Structure OK (' + req.length + ' required files present)'); })\""
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check"
   },
   "devDependencies": {
     "prettier": "^3.10.1"
