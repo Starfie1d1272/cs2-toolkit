@@ -14,7 +14,8 @@
         "de_vertigo"
       ]
     },
-    "premierSeasonFive": {
+    "premier": {
+      "season": 5,
       "sourceRef": "valve-patch-notes",
       "status": "inferred-from-patch-notes",
       "asOf": "2026-11-29",
@@ -27,19 +28,7 @@
         "de_mirage",
         "de_nuke"
       ]
-    },
-    "coreMaps": [
-      "de_ancient",
-      "de_anubis",
-      "de_cache",
-      "de_dust2",
-      "de_inferno",
-      "de_mirage",
-      "de_nuke",
-      "de_overpass",
-      "de_train",
-      "de_vertigo"
-    ]
+    }
   },
   "maps": {
     "ar_baggage": {
@@ -47,7 +36,6 @@
       "name": "Baggage",
       "aliases": ["baggage", "ar_baggage"],
       "mode": "arms-race",
-      "core": false,
       "calibration": {
         "posX": -1316,
         "posY": 1288,
@@ -85,7 +73,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "ar_pool_day": {
@@ -93,7 +82,6 @@
       "name": "Pool Day",
       "aliases": ["pool_day", "poolday", "ar_pool_day"],
       "mode": "arms-race",
-      "core": false,
       "calibration": {
         "posX": -1088,
         "posY": 1600,
@@ -117,7 +105,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "ar_shoots": {
@@ -125,7 +114,6 @@
       "name": "Shoots",
       "aliases": ["shoots", "ar_shoots"],
       "mode": "arms-race",
-      "core": false,
       "calibration": {
         "posX": -1368,
         "posY": 1952,
@@ -149,7 +137,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "ar_shoots_night": {
@@ -157,7 +146,6 @@
       "name": "Shoots (Night)",
       "aliases": ["shoots_night", "ar_shoots_night"],
       "mode": "arms-race",
-      "core": false,
       "calibration": {
         "posX": -1368,
         "posY": 1952,
@@ -181,7 +169,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "cs_italy": {
@@ -189,7 +178,6 @@
       "name": "Italy",
       "aliases": ["italy", "cs_italy"],
       "mode": "hostage",
-      "core": false,
       "calibration": {
         "posX": -2647,
         "posY": 2592,
@@ -213,7 +201,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "cs_office": {
@@ -221,7 +210,6 @@
       "name": "Office",
       "aliases": ["office", "cs_office"],
       "mode": "hostage",
-      "core": false,
       "calibration": {
         "posX": -1838,
         "posY": 1858,
@@ -245,7 +233,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_ancient": {
@@ -253,7 +242,6 @@
       "name": "Ancient",
       "aliases": ["ancient", "de_ancient"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -2953,
         "posY": 2164,
@@ -277,7 +265,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_ancient_night": {
@@ -285,7 +274,6 @@
       "name": "Ancient (Night)",
       "aliases": ["ancient_night", "de_ancient_night"],
       "mode": "defusal",
-      "core": false,
       "calibration": {
         "posX": -2953,
         "posY": 2164,
@@ -309,55 +297,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_ancient_v1": {
-      "id": "de_ancient_v1",
-      "name": "Ancient (v1)",
-      "aliases": ["ancient_v1", "de_ancient_v1"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -2953,
-        "posY": 2164,
-        "scale": 5,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": null,
-        "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
-      },
-      "radarAssets": null,
-      "compatibilitySha256": "979ab78b34f79bdab3c038e5db5546c6bb9faaa91dccf8cabd30b6531c95c05a",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_ancient_v2": {
-      "id": "de_ancient_v2",
-      "name": "Ancient (v2)",
-      "aliases": ["ancient_v2", "de_ancient_v2"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -2953,
-        "posY": 2164,
-        "scale": 5,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": null,
-        "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
-      },
-      "radarAssets": null,
-      "compatibilitySha256": "979ab78b34f79bdab3c038e5db5546c6bb9faaa91dccf8cabd30b6531c95c05a",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_anubis": {
@@ -365,7 +306,6 @@
       "name": "Anubis",
       "aliases": ["anubis", "de_anubis"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -2796,
         "posY": 3328,
@@ -389,7 +329,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_cache": {
@@ -397,7 +338,6 @@
       "name": "Cache",
       "aliases": ["cache", "de_cache"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -2000,
         "posY": 3250,
@@ -421,7 +361,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_cbble": {
@@ -429,7 +370,6 @@
       "name": "Cobblestone",
       "aliases": ["cbble", "cobble", "cobblestone", "de_cbble"],
       "mode": "defusal",
-      "core": false,
       "calibration": {
         "posX": -3615,
         "posY": 2712,
@@ -453,68 +393,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_debris": {
-      "id": "de_debris",
-      "name": "Debris",
-      "aliases": ["debris", "de_debris"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -3015.2393,
-        "posY": 2919.2393,
-        "scale": 1.9445695,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": {
-          "default": {
-            "altitudeMin": -16384,
-            "altitudeMax": 16384
-          }
-        },
-        "calibrationSha256": "31a2de12ddc00478b0b70ac07794ae26f6b7a327d29fb79f027804e44406071b"
-      },
-      "radarAssets": {
-        "default": {
-          "width": 2048,
-          "height": 2048,
-          "pngSha256": "2757109df30dd46c79c5523d8aef52c32bd3c68bb6a091f30b23144808a1b31b",
-          "vtexSha256": "1f11dfaa6052f0dda9748d24b7d394f49c39404a9831dd38f47983c9102828ad"
-        },
-        "lower": null
-      },
-      "compatibilitySha256": "4390b2171d62c3a6297cc8dbddcbdf87f7193eb5da347467713d67c966a9b3d3",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_dust": {
-      "id": "de_dust",
-      "name": "Dust",
-      "aliases": ["dust", "de_dust"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -2850,
-        "posY": 4073,
-        "scale": 6,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": null,
-        "calibrationSha256": "34877d2a8a24c9b33bbc70806f9ed4e03215dd3ac586199f339907b216f513a0"
-      },
-      "radarAssets": null,
-      "compatibilitySha256": "0b297d51dafba54d59193b91ac1b9c14bf649a20680c493c282e0947ad4203b3",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_dust2": {
@@ -522,7 +402,6 @@
       "name": "Dust II",
       "aliases": ["dust2", "dust 2", "d2", "de_dust2"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -2476,
         "posY": 3239,
@@ -546,44 +425,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_eldorado": {
-      "id": "de_eldorado",
-      "name": "El Dorado",
-      "aliases": ["eldorado", "el dorado", "de_eldorado"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -3548.6814,
-        "posY": 2571.1816,
-        "scale": 2.0656068,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": {
-          "default": {
-            "altitudeMin": -16384,
-            "altitudeMax": 16384
-          }
-        },
-        "calibrationSha256": "30042ddc0438e8c011b05a79125fbe4ece3b47f3e8daf4f4bf920759cf8e08fd"
-      },
-      "radarAssets": {
-        "default": {
-          "width": 2048,
-          "height": 2048,
-          "pngSha256": "b3691a3f9a1bd0dfee7f6df80a345bfb335cb6b427f1f433b02bcd9495b58f83",
-          "vtexSha256": "c7f047937be8c9da8cf91fd08092013f9ed4d329903db5f0af9fef01432aad73"
-        },
-        "lower": null
-      },
-      "compatibilitySha256": "dd3bbf34b8b38ab9ff3b0d2a014004a96b1bf1c400e7863f0ff829135541e30a",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_inferno": {
@@ -591,7 +434,6 @@
       "name": "Inferno",
       "aliases": ["inferno", "de_inferno"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -2087,
         "posY": 3870,
@@ -615,31 +457,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_inferno_s2": {
-      "id": "de_inferno_s2",
-      "name": "Inferno (S2)",
-      "aliases": ["inferno_s2", "de_inferno_s2"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -2087,
-        "posY": 3870,
-        "scale": 4.9,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": null,
-        "calibrationSha256": "08379a8388a914ca0fae18a2524550d8d72ff0fd88a14f5481571344098759b8"
-      },
-      "radarAssets": null,
-      "compatibilitySha256": "4473a91fcb44afabb46991e6ca1c1f801b3002ab652d127e9cd23fa8e99b77f0",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_mirage": {
@@ -647,7 +466,6 @@
       "name": "Mirage",
       "aliases": ["mirage", "de_mirage"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -3230,
         "posY": 1713,
@@ -671,7 +489,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_nuke": {
@@ -679,7 +498,6 @@
       "name": "Nuke",
       "aliases": ["nuke", "de_nuke"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -3453,
         "posY": 2887,
@@ -717,7 +535,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_overpass": {
@@ -725,7 +544,6 @@
       "name": "Overpass",
       "aliases": ["overpass", "de_overpass"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -4831,
         "posY": 1781,
@@ -749,31 +567,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "de_overpass_2v2": {
-      "id": "de_overpass_2v2",
-      "name": "Overpass (2v2)",
-      "aliases": ["overpass_2v2", "de_overpass_2v2"],
-      "mode": "defusal",
-      "core": false,
-      "calibration": {
-        "posX": -4831,
-        "posY": 1781,
-        "scale": 5.2,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": null,
-        "calibrationSha256": "e15400e37bc89b24f4b6586601a848f059c1effa7de253f5b69203e518a01725"
-      },
-      "radarAssets": null,
-      "compatibilitySha256": "35a1eb797b38bcb8106be3cc2171eaf142c548686610191b675bb5e0caa0507b",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_poseidon": {
@@ -781,7 +576,6 @@
       "name": "Poseidon",
       "aliases": ["poseidon", "de_poseidon"],
       "mode": "defusal",
-      "core": false,
       "calibration": {
         "posX": -1046.3943,
         "posY": 1166.3942,
@@ -810,7 +604,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_train": {
@@ -818,7 +613,6 @@
       "name": "Train",
       "aliases": ["train", "de_train"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -2308,
         "posY": 2078,
@@ -856,7 +650,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     },
     "de_vertigo": {
@@ -864,7 +659,6 @@
       "name": "Vertigo",
       "aliases": ["vertigo", "de_vertigo"],
       "mode": "defusal",
-      "core": true,
       "calibration": {
         "posX": -3168,
         "posY": 1762,
@@ -902,39 +696,8 @@
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
-        "mode": "community-aliases"
-      }
-    },
-    "rush_001": {
-      "id": "rush_001",
-      "name": "Rush 001",
-      "aliases": ["rush_001"],
-      "mode": "rush",
-      "core": false,
-      "calibration": {
-        "posX": -11240,
-        "posY": 9944,
-        "scale": 18.910156,
-        "referenceSize": 1024,
-        "splitZ": null,
-        "verticalSections": null,
-        "calibrationSha256": "50a20877c55166652e652a8f83ab052f40e681690eb2f2a0cf5b85e84ba42ce9"
-      },
-      "radarAssets": {
-        "default": {
-          "width": 1024,
-          "height": 1024,
-          "pngSha256": "17ecb491bae2482753851b390344a0d5b8165cbe69ae732a42a047dd5a73c087",
-          "vtexSha256": "10314b1fe2bdcb5115b38d45763cc4a38068156cafcc6f8afcfd5668159de5f7"
-        },
-        "lower": null
-      },
-      "compatibilitySha256": "254afa6cd33773840317bc4d89db253ed66a5b51a0a84e3921dd0e2688ec503e",
-      "sourceRef": "valve-vpk-overviews",
-      "fieldSources": {
-        "name": "community-aliases",
-        "aliases": "community-aliases",
-        "mode": "community-aliases"
+        "mode": "community-aliases",
+        "radarAssets": "assets-manifest"
       }
     }
   }

@@ -42,3 +42,10 @@ jobs:
 
       - name: Validate pnpm workspace
         run: pnpm -r list --depth -1
+
+      - name: Upload verified @cs2-toolkit/game-data tarball
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cs2-toolkit-game-data-tarball
+          path: dist/cs2-toolkit-game-data-*.tgz
+          if-no-files-found: error

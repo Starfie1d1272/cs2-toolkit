@@ -1,44 +1,57 @@
 import { GAME_DATA_INDEX, GAME_DATA_SNAPSHOTS } from './generated-data.js';
-import type { GameDataSnapshot, SnapshotRegistry } from './types.js';
+import type { GameDataIndex, GameDataSnapshot } from './types.js';
+
+export interface SnapshotRegistry {
+  readonly index: GameDataIndex;
+  readonly snapshots: Readonly<Record<string, GameDataSnapshot>>;
+}
 
 export interface ResolveSnapshotContext {
-  mode: 'realtime' | 'historical';
-  revision?: string;
-  gameBuild?: string;
-  patchVersion?: string;
-  allowRealtimeFallback?: boolean;
+  readonly mode: 'realtime' | 'historical';
+  readonly revision?: string;
+  readonly gameBuild?: string;
+  /**
+   * Retained as pass-through metadata only.
+   * Snapshot matching is performed strictly by `revision` and `gameBuild`.
+   */
+  readonly patchVersion?: string;
+  /**
+   * Whether realtime mode may fall back to the latest snapshot when `gameBuild`
+   * is missing or omitted. Defaults to `false`.
+   */
+  readonly allowRealtimeFallback?: boolean;
 }
 
 export type ResolveSnapshotResult =
   | {
-      status: 'exact';
-      matchedBy: 'revision' | 'gameBuild';
-      revision: string;
-      snapshot: GameDataSnapshot;
-      requestedBuild?: string;
-      requestedPatchVersion?: string;
+      readonly status: 'exact';
+      readonly matchedBy: 'revision' | 'gameBuild';
+      readonly revision: string;
+      readonly snapshot: GameDataSnapshot;
+      readonly requestedBuild?: string;
+      readonly requestedPatchVersion?: string;
     }
   | {
-      status: 'known-build-missing';
-      revision: null;
-      snapshot: null;
-      requestedBuild: string;
-      requestedPatchVersion?: string;
+      readonly status: 'known-build-missing';
+      readonly revision: null;
+      readonly snapshot: null;
+      readonly requestedBuild: string;
+      readonly requestedPatchVersion?: string;
     }
   | {
-      status: 'realtime-fallback';
-      reason: 'known-build-missing' | 'missing-version' | 'revision-not-found';
-      revision: string;
-      snapshot: GameDataSnapshot;
-      requestedBuild: string | null;
-      requestedPatchVersion?: string;
+      readonly status: 'realtime-fallback';
+      readonly reason: 'known-build-missing' | 'missing-version';
+      readonly revision: string;
+      readonly snapshot: GameDataSnapshot;
+      readonly requestedBuild: string | null;
+      readonly requestedPatchVersion?: string;
     }
   | {
-      status: 'unknown';
-      reason: 'missing-version' | 'revision-not-found' | 'patch-version-only';
-      revision: null;
-      snapshot: null;
-      requestedPatchVersion?: string;
+      readonly status: 'unknown';
+      readonly reason: 'missing-version' | 'patch-version-only';
+      readonly revision: null;
+      readonly snapshot: null;
+      readonly requestedPatchVersion?: string;
     };
 
 export class SnapshotConflictError extends Error {
@@ -48,20 +61,37 @@ export class SnapshotConflictError extends Error {
   }
 }
 
-const DEFAULT_REGISTRY: SnapshotRegistry = {
-  index: GAME_DATA_INDEX,
-  snapshots: GAME_DATA_SNAPSHOTS,
-};
-
-export function getLatestSnapshot(registry: SnapshotRegistry = DEFAULT_REGISTRY): GameDataSnapshot {
-  const snap = registry.snapshots[registry.index.latestRevision];
-  if (!snap) {
-    throw new Error(`Latest snapshot "${registry.index.latestRevision}" is missing from registry`);
+export class SnapshotNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SnapshotNotFoundError';
   }
-  return snap;
 }
 
-export function getSnapshotIndex(registry: SnapshotRegistry = DEFAULT_REGISTRY) {
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const key of Object.keys(value)) {
+      deepFreeze((value as Record<string, unknown>)[key]);
+    }
+  }
+  return value;
+}
+
+const DEFAULT_REGISTRY: SnapshotRegistry = deepFreeze({
+  index: GAME_DATA_INDEX,
+  snapshots: GAME_DATA_SNAPSHOTS,
+});
+
+export function getLatestSnapshot(registry: SnapshotRegistry = DEFAULT_REGISTRY): GameDataSnapshot {
+  const latestRev = registry.index.latestRevision;
+  if (!Object.hasOwn(registry.snapshots, latestRev)) {
+    throw new SnapshotNotFoundError(`Latest snapshot "${latestRev}" is missing from registry`);
+  }
+  return registry.snapshots[latestRev]!;
+}
+
+export function getSnapshotIndex(registry: SnapshotRegistry = DEFAULT_REGISTRY): GameDataIndex {
   return registry.index;
 }
 
@@ -69,11 +99,16 @@ export function resolveSnapshot(
   context: ResolveSnapshotContext,
   registry: SnapshotRegistry = DEFAULT_REGISTRY,
 ): ResolveSnapshotResult {
-  const { mode, revision, gameBuild, patchVersion, allowRealtimeFallback = true } = context;
+  const { mode, revision, gameBuild, patchVersion, allowRealtimeFallback = false } = context;
 
-  // Reject conflicting revision & gameBuild selectors explicitly
+  if (revision !== undefined && !Object.hasOwn(registry.snapshots, revision)) {
+    throw new SnapshotNotFoundError(`Unknown snapshot revision "${revision}"`);
+  }
+
   if (revision !== undefined && gameBuild !== undefined) {
-    const mappedRevision = registry.index.buildMap[gameBuild];
+    const mappedRevision = Object.hasOwn(registry.index.buildMap, gameBuild)
+      ? registry.index.buildMap[gameBuild]
+      : undefined;
     if (mappedRevision !== revision) {
       throw new SnapshotConflictError(
         `Conflicting snapshot selectors: revision "${revision}" does not match gameBuild "${gameBuild}" (mapped to ${mappedRevision ?? 'none'}).`,
@@ -82,50 +117,29 @@ export function resolveSnapshot(
   }
 
   if (revision !== undefined) {
-    const snap = registry.snapshots[revision];
-    if (snap) {
-      return {
-        status: 'exact',
-        matchedBy: 'revision',
-        revision,
-        snapshot: snap,
-        ...(gameBuild !== undefined ? { requestedBuild: gameBuild } : {}),
-        ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
-      };
-    }
-    if (mode === 'realtime' && allowRealtimeFallback) {
-      return {
-        status: 'realtime-fallback',
-        reason: 'revision-not-found',
-        revision: registry.index.latestRevision,
-        snapshot: getLatestSnapshot(registry),
-        requestedBuild: gameBuild ?? null,
-        ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
-      };
-    }
     return {
-      status: 'unknown',
-      reason: 'revision-not-found',
-      revision: null,
-      snapshot: null,
+      status: 'exact',
+      matchedBy: 'revision',
+      revision,
+      snapshot: registry.snapshots[revision]!,
+      ...(gameBuild !== undefined ? { requestedBuild: gameBuild } : {}),
       ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
     };
   }
 
   if (gameBuild !== undefined) {
-    const mappedRevision = registry.index.buildMap[gameBuild];
-    if (mappedRevision) {
-      const snap = registry.snapshots[mappedRevision];
-      if (snap) {
-        return {
-          status: 'exact',
-          matchedBy: 'gameBuild',
-          revision: mappedRevision,
-          snapshot: snap,
-          requestedBuild: gameBuild,
-          ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
-        };
-      }
+    const mappedRevision = Object.hasOwn(registry.index.buildMap, gameBuild)
+      ? registry.index.buildMap[gameBuild]
+      : undefined;
+    if (mappedRevision !== undefined && Object.hasOwn(registry.snapshots, mappedRevision)) {
+      return {
+        status: 'exact',
+        matchedBy: 'gameBuild',
+        revision: mappedRevision,
+        snapshot: registry.snapshots[mappedRevision]!,
+        requestedBuild: gameBuild,
+        ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
+      };
     }
 
     if (mode === 'realtime' && allowRealtimeFallback) {
@@ -148,7 +162,6 @@ export function resolveSnapshot(
     };
   }
 
-  // Neither revision nor gameBuild was provided
   if (mode === 'realtime' && allowRealtimeFallback) {
     return {
       status: 'realtime-fallback',

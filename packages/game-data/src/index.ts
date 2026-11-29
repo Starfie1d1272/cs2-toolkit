@@ -12,22 +12,21 @@ export type {
   MapDefinition,
   MapLayer,
   MapMode,
+  MapPools,
   MapsSnapshot,
   Point2D,
   ProvenanceSource,
   RadarAssetInfo,
   SnapshotManifest,
-  SnapshotRegistry,
   SnapshotRevisionSummary,
   SourceTier,
   TeamSide,
   VerticalSection,
 } from './types.js';
 
-export { GAME_DATA_INDEX, GAME_DATA_SNAPSHOTS } from './generated-data.js';
-
 export {
   SnapshotConflictError,
+  SnapshotNotFoundError,
   getLatestSnapshot,
   getSnapshotIndex,
   resolveSnapshot,

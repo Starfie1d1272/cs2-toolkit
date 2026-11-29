@@ -1,39 +1,27 @@
 #!/usr/bin/env node
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import prettier from 'prettier';
+import { REPO_ROOT, formatWithRootPrettier, sha256Hex } from './lib/canonical.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+const DEFAULT_REVISION = '2026-11-23-build-26879581';
 
-const REVISION = '2026-11-23-build-26879581';
-
-function sha256Hex(value) {
-  const input = typeof value === 'string' ? value : canonicalJson(value);
-  return crypto.createHash('sha256').update(input, 'utf8').digest('hex');
-}
-
-function sortKeysDeep(val) {
-  if (Array.isArray(val)) return val.map(sortKeysDeep);
-  if (val !== null && typeof val === 'object') {
-    const out = {};
-    for (const k of Object.keys(val).sort()) {
-      out[k] = sortKeysDeep(val[k]);
-    }
-    return out;
-  }
-  return val;
-}
-
-function canonicalJson(val) {
-  return JSON.stringify(sortKeysDeep(val));
-}
-
-function readJson(relPath) {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, relPath), 'utf8'));
-}
+// Maps excluded from first official snapshot (kept in docs/evidence/ pending calibration/asset verification):
+// - workshop_preview (internal editor template)
+// - de_debris, de_eldorado (2048x2048 community maps pending calibration verification)
+// - rush_001 (incomplete room-level Volumes)
+// - de_ancient_v1, de_ancient_v2, de_dust, de_inferno_s2, de_overpass_2v2 (no matching radar PNGs)
+const EXCLUDED_FROM_OFFICIAL_SNAPSHOT = new Set([
+  'workshop_preview',
+  'de_debris',
+  'de_eldorado',
+  'rush_001',
+  'de_ancient_v1',
+  'de_ancient_v2',
+  'de_dust',
+  'de_inferno_s2',
+  'de_overpass_2v2',
+]);
 
 const MAP_CURATION = {
   ar_baggage: { name: 'Baggage', mode: 'arms-race', aliases: ['baggage', 'ar_baggage'] },
@@ -56,16 +44,6 @@ const MAP_CURATION = {
     mode: 'defusal',
     aliases: ['ancient_night', 'de_ancient_night'],
   },
-  de_ancient_v1: {
-    name: 'Ancient (v1)',
-    mode: 'defusal',
-    aliases: ['ancient_v1', 'de_ancient_v1'],
-  },
-  de_ancient_v2: {
-    name: 'Ancient (v2)',
-    mode: 'defusal',
-    aliases: ['ancient_v2', 'de_ancient_v2'],
-  },
   de_anubis: { name: 'Anubis', mode: 'defusal', aliases: ['anubis', 'de_anubis'] },
   de_cache: { name: 'Cache', mode: 'defusal', aliases: ['cache', 'de_cache'] },
   de_cbble: {
@@ -73,32 +51,14 @@ const MAP_CURATION = {
     mode: 'defusal',
     aliases: ['cbble', 'cobble', 'cobblestone', 'de_cbble'],
   },
-  de_debris: { name: 'Debris', mode: 'defusal', aliases: ['debris', 'de_debris'] },
-  de_dust: { name: 'Dust', mode: 'defusal', aliases: ['dust', 'de_dust'] },
   de_dust2: { name: 'Dust II', mode: 'defusal', aliases: ['dust2', 'dust 2', 'd2', 'de_dust2'] },
-  de_eldorado: {
-    name: 'El Dorado',
-    mode: 'defusal',
-    aliases: ['eldorado', 'el dorado', 'de_eldorado'],
-  },
   de_inferno: { name: 'Inferno', mode: 'defusal', aliases: ['inferno', 'de_inferno'] },
-  de_inferno_s2: {
-    name: 'Inferno (S2)',
-    mode: 'defusal',
-    aliases: ['inferno_s2', 'de_inferno_s2'],
-  },
   de_mirage: { name: 'Mirage', mode: 'defusal', aliases: ['mirage', 'de_mirage'] },
   de_nuke: { name: 'Nuke', mode: 'defusal', aliases: ['nuke', 'de_nuke'] },
   de_overpass: { name: 'Overpass', mode: 'defusal', aliases: ['overpass', 'de_overpass'] },
-  de_overpass_2v2: {
-    name: 'Overpass (2v2)',
-    mode: 'defusal',
-    aliases: ['overpass_2v2', 'de_overpass_2v2'],
-  },
   de_poseidon: { name: 'Poseidon', mode: 'defusal', aliases: ['poseidon', 'de_poseidon'] },
   de_train: { name: 'Train', mode: 'defusal', aliases: ['train', 'de_train'] },
   de_vertigo: { name: 'Vertigo', mode: 'defusal', aliases: ['vertigo', 'de_vertigo'] },
-  rush_001: { name: 'Rush 001', mode: 'rush', aliases: ['rush_001'] },
 };
 
 const WEAPON_TYPE_TO_CATEGORY = {
@@ -147,10 +107,7 @@ const ITEM_ALIAS_OVERRIDES = {
   weapon_decoy: { demo: ['decoy', 'weapon_decoy'], short: ['decoy'] },
   weapon_elite: { demo: ['elite', 'weapon_elite'], short: ['elite', 'dualies', 'duals'] },
   weapon_famas: { demo: ['famas', 'weapon_famas'], short: ['famas'] },
-  weapon_fiveseven: {
-    demo: ['fiveseven', 'weapon_fiveseven'],
-    short: ['fiveseven', '57', 'five-seven'],
-  },
+  weapon_fiveseven: { demo: ['fiveseven', 'weapon_fiveseven'], short: ['fiveseven', 'five-seven'] },
   weapon_flashbang: { demo: ['flashbang', 'weapon_flashbang'], short: ['flashbang', 'flash'] },
   weapon_g3sg1: { demo: ['g3sg1', 'weapon_g3sg1'], short: ['g3sg1', 'g3'] },
   weapon_galilar: { demo: ['galilar', 'weapon_galilar'], short: ['galilar', 'galil'] },
@@ -160,7 +117,11 @@ const ITEM_ALIAS_OVERRIDES = {
     short: ['healthshot', 'medi-shot'],
   },
   weapon_hegrenade: { demo: ['hegrenade', 'weapon_hegrenade'], short: ['hegrenade', 'he'] },
-  weapon_hkp2000: { demo: ['hkp2000', 'p2000', 'weapon_hkp2000'], short: ['p2000', 'p2k'] },
+  weapon_hkp2000: {
+    gsi: ['weapon_hkp2000', 'weapon_p2000'],
+    demo: ['hkp2000', 'p2000', 'weapon_hkp2000'],
+    short: ['p2000', 'p2k'],
+  },
   weapon_incgrenade: {
     demo: ['incgrenade', 'weapon_incgrenade'],
     short: ['incgrenade', 'inc', 'incendiary'],
@@ -168,6 +129,7 @@ const ITEM_ALIAS_OVERRIDES = {
   weapon_m249: { demo: ['m249', 'weapon_m249'], short: ['m249'] },
   weapon_m4a1: { demo: ['m4a1', 'm4a4', 'weapon_m4a1'], short: ['m4a4', 'm4'] },
   weapon_m4a1_silencer: {
+    gsi: ['weapon_m4a1_silencer', 'weapon_m4a1_silencer_off'],
     demo: ['m4a1_silencer', 'm4a1_silencer_off', 'weapon_m4a1_silencer'],
     short: ['m4a1s', 'm4a1-s'],
   },
@@ -200,26 +162,36 @@ const ITEM_ALIAS_OVERRIDES = {
   weapon_xm1014: { demo: ['xm1014', 'weapon_xm1014'], short: ['xm1014', 'xm'] },
 };
 
-const PRETTIER_OPTIONS = {
-  printWidth: 100,
-  semi: true,
-  singleQuote: true,
-  trailingComma: 'all',
-};
-
-async function formatOutput(relPath, content) {
-  const parser = relPath.endsWith('.ts') ? 'typescript' : 'json';
-  return prettier.format(content, { ...PRETTIER_OPTIONS, parser });
+function readJson(absPath) {
+  return JSON.parse(fs.readFileSync(absPath, 'utf8'));
 }
 
-export async function buildSnapshotOutputs() {
-  const extManifest = readJson('docs/evidence/build-26879581/extraction-manifest.json');
-  const mapsExt = readJson('docs/evidence/build-26879581/parsed/maps.extracted.json');
-  const itemsExt = readJson('docs/evidence/build-26879581/parsed/items.extracted.json');
-  const compExt = readJson('docs/evidence/build-26879581/parsed/competitive.extracted.json');
-  const assetsMan = readJson('assets/cs2/build-26879581/assets-manifest.json');
+export function hasCompleteRadarAssets(calibration, radarAssets) {
+  if (!radarAssets || !radarAssets.default) return false;
+  if (calibration.splitZ !== null && !radarAssets.lower) return false;
+  return true;
+}
 
-  // Index main radar assets by map id and floor
+/**
+ * Step 1: Generate a single snapshot directory's 4 JSON files from extracted build evidence.
+ */
+export async function buildSingleSnapshotFiles({
+  revision = DEFAULT_REVISION,
+  evidenceDir = path.join(REPO_ROOT, 'docs', 'evidence', 'build-26879581'),
+  assetsManifestPath = path.join(
+    REPO_ROOT,
+    'assets',
+    'cs2',
+    'build-26879581',
+    'assets-manifest.json',
+  ),
+} = {}) {
+  const extManifest = readJson(path.join(evidenceDir, 'extraction-manifest.json'));
+  const mapsExt = readJson(path.join(evidenceDir, 'parsed', 'maps.extracted.json'));
+  const itemsExt = readJson(path.join(evidenceDir, 'parsed', 'items.extracted.json'));
+  const compExt = readJson(path.join(evidenceDir, 'parsed', 'competitive.extracted.json'));
+  const assetsMan = readJson(assetsManifestPath);
+
   const mainRadars = new Map();
   for (const asset of assetsMan.assets) {
     if (asset.kind === 'radar' && asset.role === 'main') {
@@ -233,17 +205,14 @@ export async function buildSnapshotOutputs() {
     }
   }
 
-  // Build maps.json
   const maps = {};
-  const coreMaps = [];
   for (const mapId of Object.keys(mapsExt.maps).sort()) {
-    if (mapId === 'workshop_preview') continue;
+    if (EXCLUDED_FROM_OFFICIAL_SNAPSHOT.has(mapId)) continue;
     const raw = mapsExt.maps[mapId];
     const curation = MAP_CURATION[mapId];
     if (!curation) {
       throw new Error(`Missing MAP_CURATION entry for ${mapId}`);
     }
-    if (raw.core) coreMaps.push(mapId);
 
     const vsec = raw.verticalsections
       ? {
@@ -282,14 +251,15 @@ export async function buildSnapshotOutputs() {
         }
       : null;
 
-    const compatibilitySha256 = sha256Hex({ calibrationSha256, radarAssets });
+    const compatibilitySha256 = hasCompleteRadarAssets(calBase, radarAssets)
+      ? sha256Hex({ calibrationSha256, radarAssets })
+      : null;
 
     maps[mapId] = {
       id: mapId,
       name: curation.name,
       aliases: [...curation.aliases],
       mode: curation.mode,
-      core: Boolean(raw.core),
       calibration: {
         ...calBase,
         calibrationSha256,
@@ -301,6 +271,7 @@ export async function buildSnapshotOutputs() {
         name: 'community-aliases',
         aliases: 'community-aliases',
         mode: 'community-aliases',
+        radarAssets: 'assets-manifest',
       },
     };
   }
@@ -313,18 +284,17 @@ export async function buildSnapshotOutputs() {
         keyPath: mapsExt.activeDuty.keyPath,
         maps: [...mapsExt.activeDuty.maps],
       },
-      premierSeasonFive: {
+      premier: {
+        season: 5,
         sourceRef: 'valve-patch-notes',
         status: 'inferred-from-patch-notes',
         asOf: mapsExt.premierActiveDutyFromPatchNotes.asOf,
         maps: [...mapsExt.premierActiveDutyFromPatchNotes.maps],
       },
-      coreMaps: coreMaps.sort(),
     },
     maps,
   };
 
-  // Build items.json
   const items = {};
   for (const itemId of Object.keys(itemsExt.items).sort()) {
     const raw = itemsExt.items[itemId];
@@ -349,14 +319,18 @@ export async function buildSnapshotOutputs() {
     }
 
     const classes = raw.itemsGameFields?.resolvedFields?.used_by_classes ?? null;
-    const teams = [];
+    const buyTeams = [];
     if (classes) {
-      if (classes['counter-terrorists'] === '1') teams.push('CT');
-      if (classes['terrorists'] === '1') teams.push('T');
-      fieldSources.teams = 'valve-vpk-items-game';
+      if (classes['counter-terrorists'] === '1') buyTeams.push('CT');
+      if (classes['terrorists'] === '1') buyTeams.push('T');
+      fieldSources.buyTeams = 'valve-vpk-items-game';
     }
 
-    if (category === 'equipment' || category === 'stackable') {
+    if (itemId === 'weapon_knife_twinblade') {
+      // Deployment & competitive economy status unverified in Build 26879581; keep null
+      killAward = null;
+      fieldSources.killAward = 'verified-mechanic';
+    } else if (category === 'equipment' || category === 'stackable') {
       killAward = null;
       fieldSources.killAward = 'verified-mechanic';
     } else if (itemId === 'weapon_c4') {
@@ -364,13 +338,9 @@ export async function buildSnapshotOutputs() {
       fieldSources.killAward = 'verified-mechanic';
     }
 
-    if (!buyable) {
-      fieldSources.buyable = 'verified-mechanic';
-      if (rawPrice !== null) {
-        fieldSources.price = 'verified-mechanic';
-      }
-    } else {
-      fieldSources.buyable = 'verified-mechanic';
+    fieldSources.buyable = 'verified-mechanic';
+    if (!buyable && rawPrice !== null) {
+      fieldSources.price = 'verified-mechanic';
     }
 
     let carryLimit = null;
@@ -378,8 +348,8 @@ export async function buildSnapshotOutputs() {
       carryLimit = compExt.convars.ammo_grenade_limit_flashbang;
       fieldSources.carryLimit = 'valve-cfg-competitive';
     } else if (category === 'grenade') {
-      carryLimit = 1;
-      fieldSources.carryLimit = 'verified-mechanic';
+      carryLimit = compExt.engineDefaultCorroboration.values.ammo_grenade_limit_default;
+      fieldSources.carryLimit = 'valve-convars-dump';
     } else if (
       itemId === 'item_kevlar' ||
       itemId === 'item_assaultsuit' ||
@@ -398,18 +368,12 @@ export async function buildSnapshotOutputs() {
     } else if (itemId === 'weapon_molotov') {
       mutuallyExclusiveWith = ['weapon_incgrenade'];
       fieldSources.mutuallyExclusiveWith = 'verified-mechanic';
-    } else if (itemId === 'item_kevlar') {
-      mutuallyExclusiveWith = ['item_assaultsuit'];
-      fieldSources.mutuallyExclusiveWith = 'verified-mechanic';
-    } else if (itemId === 'item_assaultsuit') {
-      mutuallyExclusiveWith = ['item_kevlar'];
-      fieldSources.mutuallyExclusiveWith = 'verified-mechanic';
     }
 
     const aliasOverride = ITEM_ALIAS_OVERRIDES[itemId];
     const shortFallback = itemId.replace(/^(weapon|item)_/, '');
     const aliases = {
-      gsi: [itemId],
+      gsi: aliasOverride?.gsi ?? [itemId],
       demo: aliasOverride?.demo ?? [shortFallback, itemId],
       short: aliasOverride?.short ?? [shortFallback],
     };
@@ -427,12 +391,12 @@ export async function buildSnapshotOutputs() {
       buyable,
       price,
       killAward,
-      teams,
+      buyTeams,
       carryLimit,
       mutuallyExclusiveWith,
       aliases,
       sourceRef: baseSourceRef,
-      ...(Object.keys(fieldSources).length > 0 ? { fieldSources } : {}),
+      fieldSources,
     };
   }
 
@@ -441,7 +405,6 @@ export async function buildSnapshotOutputs() {
     items,
   };
 
-  // Build competitive.json
   const cv = compExt.convars;
   const loserBase = cv.cash_team_loser_bonus;
   const loserStep = cv.cash_team_loser_bonus_consecutive_rounds;
@@ -453,9 +416,8 @@ export async function buildSnapshotOutputs() {
     scope: compExt.scope,
     sourceRef: 'valve-cfg-competitive',
     fieldSources: {
-      teamPerDeadEnemy: 'verified-mechanic',
-      grenadeLimitDefault: 'verified-mechanic',
-      helmetUpgradeCostWithFullArmor: 'verified-mechanic',
+      teamPerDeadEnemy: 'valve-convars-dump',
+      grenadeLimitDefault: 'valve-convars-dump',
     },
     constants: {
       startMoney: cv.mp_startmoney,
@@ -465,11 +427,8 @@ export async function buildSnapshotOutputs() {
       teamWinByTimeRunningOutBomb: cv.cash_team_win_by_time_running_out_bomb,
       teamWinByDefusingBomb: cv.cash_team_win_by_defusing_bomb,
       teamTerroristWinBomb: cv.cash_team_terrorist_win_bomb,
-      teamLoserBonusBase: loserBase,
-      teamLoserBonusConsecutive: loserStep,
       startingLosses: cv.mp_starting_losses,
       lossBonusTable,
-      maxLossBonusLevel: 4,
       teamPlantedBombButDefused: cv.cash_team_planted_bomb_but_defused,
       playerBombPlanted: cv.cash_player_bomb_planted,
       playerBombDefused: cv.cash_player_bomb_defused,
@@ -479,7 +438,6 @@ export async function buildSnapshotOutputs() {
       grenadeLimitTotal: cv.ammo_grenade_limit_total,
       grenadeLimitFlashbang: cv.ammo_grenade_limit_flashbang,
       grenadeLimitDefault: compExt.engineDefaultCorroboration.values.ammo_grenade_limit_default,
-      helmetUpgradeCostWithFullArmor: items.item_assaultsuit.price - items.item_kevlar.price,
     },
   };
 
@@ -491,7 +449,7 @@ export async function buildSnapshotOutputs() {
 
   const manifestJson = {
     schemaVersion: 1,
-    revision: REVISION,
+    revision,
     gameBuilds: [extManifest.buildId],
     patchVersions: [extManifest.steamInf.PatchVersion],
     clientVersions: [extManifest.steamInf.ClientVersion],
@@ -508,9 +466,14 @@ export async function buildSnapshotOutputs() {
       sources: {
         'valve-vpk-overviews': {
           tier: 'valve-extracted',
-          description:
-            'Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and community/map VPKs.',
+          description: 'Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and map VPKs.',
           vpkPath: 'game/csgo/pak01_dir.vpk',
+        },
+        'assets-manifest': {
+          tier: 'valve-extracted',
+          description:
+            'Radar PNG & VTex SHA-256 hashes recorded in assets/cs2/build-26879581/assets-manifest.json.',
+          path: 'assets/cs2/build-26879581/assets-manifest.json',
         },
         'valve-vpk-gamemodes': {
           tier: 'valve-extracted',
@@ -554,65 +517,132 @@ export async function buildSnapshotOutputs() {
         'verified-mechanic': {
           tier: 'verified-mechanic',
           description:
-            'Verified Competitive/Premier gameplay mechanics (buyability, equipment/grenade limits, C4 kill award 0, CT $50 team kill award, armor+helmet upgrade cost).',
+            'Verified Competitive/Premier gameplay mechanics (buyability, equipment limits, C4 kill award 0, incendiary mutual exclusion).',
         },
         'community-aliases': {
           tier: 'community-maintained',
           description:
-            'Canonical display names and GSI/Demo/short aliases curated across cs2-toolkit.',
+            'Canonical display names and GSI/Demo/short aliases (including Mizar GSI compatibility aliases weapon_m4a1_silencer_off and weapon_p2000).',
         },
       },
     },
     contentSha256,
   };
 
-  const indexJson = {
-    schemaVersion: 1,
-    latestRevision: REVISION,
-    revisions: [
-      {
-        revision: REVISION,
-        gameBuilds: [extManifest.buildId],
-        patchVersions: [extManifest.steamInf.PatchVersion],
-        clientVersions: [extManifest.steamInf.ClientVersion],
-        effectiveFrom: null,
-        contentSha256,
-      },
-    ],
-    buildMap: {
-      [extManifest.buildId]: REVISION,
-    },
+  const baseRel = path.posix.join('data', 'snapshots', revision);
+  const rawFiles = {
+    [path.posix.join(baseRel, 'manifest.json')]: JSON.stringify(manifestJson, null, 2) + '\n',
+    [path.posix.join(baseRel, 'maps.json')]: JSON.stringify(mapsJson, null, 2) + '\n',
+    [path.posix.join(baseRel, 'items.json')]: JSON.stringify(itemsJson, null, 2) + '\n',
+    [path.posix.join(baseRel, 'competitive.json')]: JSON.stringify(competitiveJson, null, 2) + '\n',
   };
 
-  const snapDir = path.join('data', 'snapshots', REVISION);
-  const files = {
+  const formatted = {};
+  for (const [relPath, content] of Object.entries(rawFiles)) {
+    formatted[relPath] = await formatWithRootPrettier(relPath, content);
+  }
+  return formatted;
+}
+
+/**
+ * Step 2: Scan all snapshots under snapshotsDir and combine with explicit buildMap
+ * to generate data/index.json and packages/game-data/src/generated-data.ts.
+ */
+export async function buildIndexAndEmbeddedOutputs({
+  snapshotsDir = path.join(REPO_ROOT, 'data', 'snapshots'),
+  buildMap,
+  latestRevision,
+} = {}) {
+  const revDirs = fs
+    .readdirSync(snapshotsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+
+  if (revDirs.length === 0) {
+    throw new Error(`No snapshot directories found in ${snapshotsDir}`);
+  }
+
+  const revisions = [];
+  const snapshotsObj = {};
+
+  for (const rev of revDirs) {
+    const dir = path.join(snapshotsDir, rev);
+    const manifest = readJson(path.join(dir, 'manifest.json'));
+    const maps = readJson(path.join(dir, 'maps.json'));
+    const items = readJson(path.join(dir, 'items.json'));
+    const competitive = readJson(path.join(dir, 'competitive.json'));
+
+    revisions.push({
+      revision: manifest.revision,
+      gameBuilds: manifest.gameBuilds,
+      patchVersions: manifest.patchVersions,
+      clientVersions: manifest.clientVersions,
+      effectiveFrom: manifest.effectiveFrom,
+      contentSha256: manifest.contentSha256,
+    });
+
+    snapshotsObj[manifest.revision] = { manifest, maps, items, competitive };
+  }
+
+  const resolvedLatest = latestRevision ?? revisions[revisions.length - 1].revision;
+  let resolvedBuildMap = buildMap;
+  if (!resolvedBuildMap) {
+    const existingIndexPath = path.join(REPO_ROOT, 'data', 'index.json');
+    if (fs.existsSync(existingIndexPath)) {
+      resolvedBuildMap = readJson(existingIndexPath).buildMap;
+    } else {
+      resolvedBuildMap = {};
+      for (const r of revisions) {
+        for (const b of r.gameBuilds) {
+          resolvedBuildMap[b] = r.revision;
+        }
+      }
+    }
+  }
+
+  const indexJson = {
+    schemaVersion: 1,
+    latestRevision: resolvedLatest,
+    revisions,
+    buildMap: Object.fromEntries(
+      Object.entries(resolvedBuildMap).sort(([a], [b]) => a.localeCompare(b)),
+    ),
+  };
+
+  const rawFiles = {
     'data/index.json': JSON.stringify(indexJson, null, 2) + '\n',
-    [path.posix.join('data', 'snapshots', REVISION, 'manifest.json')]:
-      JSON.stringify(manifestJson, null, 2) + '\n',
-    [path.posix.join('data', 'snapshots', REVISION, 'maps.json')]:
-      JSON.stringify(mapsJson, null, 2) + '\n',
-    [path.posix.join('data', 'snapshots', REVISION, 'items.json')]:
-      JSON.stringify(itemsJson, null, 2) + '\n',
-    [path.posix.join('data', 'snapshots', REVISION, 'competitive.json')]:
-      JSON.stringify(competitiveJson, null, 2) + '\n',
     'packages/game-data/src/generated-data.ts':
       '// AUTO-GENERATED BY scripts/generate-game-data.mjs — DO NOT EDIT MANUALLY.\n' +
       "import type { GameDataIndex, GameDataSnapshot } from './types.js';\n\n" +
       `export const GAME_DATA_INDEX: GameDataIndex = ${JSON.stringify(indexJson, null, 2)};\n\n` +
-      `export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {${JSON.stringify(REVISION)}: ${JSON.stringify({ manifest: manifestJson, maps: mapsJson, items: itemsJson, competitive: competitiveJson }, null, 2)}};\n`,
+      `export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = ${JSON.stringify(snapshotsObj, null, 2)};\n`,
   };
 
   const formatted = {};
-  for (const [relPath, content] of Object.entries(files)) {
-    formatted[relPath] = await formatOutput(relPath, content);
+  for (const [relPath, content] of Object.entries(rawFiles)) {
+    formatted[relPath] = await formatWithRootPrettier(relPath, content);
   }
   return formatted;
 }
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
-  const files = await buildSnapshotOutputs();
-  for (const [relPath, content] of Object.entries(files)) {
-    const absPath = path.join(ROOT, relPath);
+  const args = process.argv.slice(2);
+  const onlyIndex = args.includes('--index-only');
+
+  if (!onlyIndex) {
+    const snapFiles = await buildSingleSnapshotFiles();
+    for (const [relPath, content] of Object.entries(snapFiles)) {
+      const absPath = path.join(REPO_ROOT, relPath);
+      fs.mkdirSync(path.dirname(absPath), { recursive: true });
+      fs.writeFileSync(absPath, content, 'utf8');
+      console.log(`Generated ${relPath}`);
+    }
+  }
+
+  const indexFiles = await buildIndexAndEmbeddedOutputs();
+  for (const [relPath, content] of Object.entries(indexFiles)) {
+    const absPath = path.join(REPO_ROOT, relPath);
     fs.mkdirSync(path.dirname(absPath), { recursive: true });
     fs.writeFileSync(absPath, content, 'utf8');
     console.log(`Generated ${relPath}`);

@@ -13,7 +13,7 @@
     "pools": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["localActiveDuty", "premierSeasonFive", "coreMaps"],
+      "required": ["localActiveDuty", "premier"],
       "properties": {
         "localActiveDuty": {
           "type": "object",
@@ -37,11 +37,15 @@
             }
           }
         },
-        "premierSeasonFive": {
+        "premier": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["sourceRef", "status", "asOf", "maps"],
+          "required": ["season", "sourceRef", "status", "asOf", "maps"],
           "properties": {
+            "season": {
+              "type": "integer",
+              "minimum": 1
+            },
             "sourceRef": {
               "type": "string",
               "minLength": 1
@@ -62,14 +66,6 @@
               }
             }
           }
-        },
-        "coreMaps": {
-          "type": "array",
-          "minItems": 10,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
         }
       }
     },
@@ -84,7 +80,6 @@
           "name",
           "aliases",
           "mode",
-          "core",
           "calibration",
           "radarAssets",
           "compatibilitySha256",
@@ -109,9 +104,6 @@
           "mode": {
             "type": "string",
             "enum": ["defusal", "hostage", "arms-race", "rush"]
-          },
-          "core": {
-            "type": "boolean"
           },
           "calibration": {
             "type": "object",
@@ -264,7 +256,7 @@
             ]
           },
           "compatibilitySha256": {
-            "type": "string",
+            "type": ["string", "null"],
             "pattern": "^[a-f0-9]{64}$"
           },
           "sourceRef": {

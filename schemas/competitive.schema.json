@@ -40,11 +40,8 @@
         "teamWinByTimeRunningOutBomb",
         "teamWinByDefusingBomb",
         "teamTerroristWinBomb",
-        "teamLoserBonusBase",
-        "teamLoserBonusConsecutive",
         "startingLosses",
         "lossBonusTable",
-        "maxLossBonusLevel",
         "teamPlantedBombButDefused",
         "playerBombPlanted",
         "playerBombDefused",
@@ -53,8 +50,7 @@
         "teamPerDeadEnemy",
         "grenadeLimitTotal",
         "grenadeLimitFlashbang",
-        "grenadeLimitDefault",
-        "helmetUpgradeCostWithFullArmor"
+        "grenadeLimitDefault"
       ],
       "properties": {
         "startMoney": {
@@ -85,14 +81,6 @@
           "type": "integer",
           "minimum": 0
         },
-        "teamLoserBonusBase": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "teamLoserBonusConsecutive": {
-          "type": "integer",
-          "minimum": 0
-        },
         "startingLosses": {
           "type": "integer",
           "minimum": 0
@@ -105,10 +93,6 @@
             "type": "integer",
             "minimum": 0
           }
-        },
-        "maxLossBonusLevel": {
-          "type": "integer",
-          "minimum": 0
         },
         "teamPlantedBombButDefused": {
           "type": "integer",
@@ -144,10 +128,6 @@
         "grenadeLimitDefault": {
           "type": "integer",
           "minimum": 1
-        },
-        "helmetUpgradeCostWithFullArmor": {
-          "type": "integer",
-          "minimum": 0
         }
       }
     }

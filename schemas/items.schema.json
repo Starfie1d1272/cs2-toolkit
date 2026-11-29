@@ -25,7 +25,7 @@
           "buyable",
           "price",
           "killAward",
-          "teams",
+          "buyTeams",
           "carryLimit",
           "mutuallyExclusiveWith",
           "aliases",
@@ -74,7 +74,7 @@
             "type": ["integer", "null"],
             "minimum": 0
           },
-          "teams": {
+          "buyTeams": {
             "type": "array",
             "items": {
               "type": "string",

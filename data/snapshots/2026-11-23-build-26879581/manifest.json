@@ -17,8 +17,13 @@
     "sources": {
       "valve-vpk-overviews": {
         "tier": "valve-extracted",
-        "description": "Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and community/map VPKs.",
+        "description": "Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and map VPKs.",
         "vpkPath": "game/csgo/pak01_dir.vpk"
+      },
+      "assets-manifest": {
+        "tier": "valve-extracted",
+        "description": "Radar PNG & VTex SHA-256 hashes recorded in assets/cs2/build-26879581/assets-manifest.json.",
+        "path": "assets/cs2/build-26879581/assets-manifest.json"
       },
       "valve-vpk-gamemodes": {
         "tier": "valve-extracted",
@@ -57,13 +62,13 @@
       },
       "verified-mechanic": {
         "tier": "verified-mechanic",
-        "description": "Verified Competitive/Premier gameplay mechanics (buyability, equipment/grenade limits, C4 kill award 0, CT $50 team kill award, armor+helmet upgrade cost)."
+        "description": "Verified Competitive/Premier gameplay mechanics (buyability, equipment limits, C4 kill award 0, incendiary mutual exclusion)."
       },
       "community-aliases": {
         "tier": "community-maintained",
-        "description": "Canonical display names and GSI/Demo/short aliases curated across cs2-toolkit."
+        "description": "Canonical display names and GSI/Demo/short aliases (including Mizar GSI compatibility aliases weapon_m4a1_silencer_off and weapon_p2000)."
       }
     }
   },
-  "contentSha256": "1e4dad37de07c7b5ba897cec40e307176ee871080ced38159aa3cf56cc44d01b"
+  "contentSha256": "2f7d2354c199d19233707c20304b1dbc5c066ab3e1a383dbb5cc2ddab40d7e53"
 }

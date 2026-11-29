@@ -18,8 +18,16 @@ function run(cmd, args, cwd) {
   });
 }
 
-// 1. Build package
-run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], ROOT);
+const args = process.argv.slice(2);
+const skipBuild = args.includes('--skip-build');
+const outTarballIdx = args.indexOf('--out-tarball');
+const outTarballArg = outTarballIdx !== -1 ? args[outTarballIdx + 1] : null;
+
+// 1. Reuse existing build when --skip-build is set and dist/index.js exists
+const distEntry = path.join(PKG_DIR, 'dist', 'index.js');
+if (!skipBuild || !fs.existsSync(distEntry)) {
+  run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], ROOT);
+}
 
 // 2. Pack tarball into isolated temp directory
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-smoke-'));
@@ -32,6 +40,27 @@ try {
   const tgzPath = path.join(tmpRoot, tgzFiles[0]);
   const tgzBytes = fs.readFileSync(tgzPath);
   const tgzSha256 = crypto.createHash('sha256').update(tgzBytes).digest('hex');
+
+  // Verify tarball contents only include dist/, README.md, LICENSE-MIT, LICENSE-APACHE, package.json
+  const tarList = run('tar', ['-tzf', tgzPath], tmpRoot).trim().split('\n').filter(Boolean);
+  for (const entry of tarList) {
+    const rel = entry.replace(/^package\//, '');
+    const allowed =
+      rel === 'package.json' ||
+      rel === 'README.md' ||
+      rel === 'LICENSE-MIT' ||
+      rel === 'LICENSE-APACHE' ||
+      rel.startsWith('dist/');
+    if (!allowed) {
+      throw new Error(`Unexpected file in tarball: ${entry}`);
+    }
+  }
+  if (
+    !tarList.some((e) => e === 'package/LICENSE-MIT') ||
+    !tarList.some((e) => e === 'package/LICENSE-APACHE')
+  ) {
+    throw new Error('Tarball is missing LICENSE-MIT or LICENSE-APACHE');
+  }
 
   // 3. Create isolated consumer project outside monorepo
   const consumerDir = path.join(tmpRoot, 'consumer');
@@ -103,7 +132,7 @@ import {
   type GameDataSnapshot,
 } from '@cs2-toolkit/game-data';
 
-const res = resolveSnapshot({ mode: 'realtime' });
+const res = resolveSnapshot({ mode: 'realtime', allowRealtimeFallback: true });
 if (res.status === 'exact' || res.status === 'realtime-fallback') {
   const snap: GameDataSnapshot = res.snapshot;
   const mirage = getMap(snap, 'de_mirage');
@@ -160,12 +189,21 @@ export {
   );
   const bundleSize = fs.statSync(bundleOutPath).size;
 
+  let persistedTarball = null;
+  if (outTarballArg) {
+    const destPath = path.resolve(ROOT, outTarballArg);
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    fs.copyFileSync(tgzPath, destPath);
+    persistedTarball = path.relative(ROOT, destPath);
+  }
+
   console.log(
     JSON.stringify(
       {
         tarball: tgzFiles[0],
         tarballBytes: tgzBytes.length,
         tarballSha256: tgzSha256,
+        persistedTarball,
         esmCheck: esmOut,
         tsTypecheck: 'passed',
         browserBundleBytes: bundleSize,

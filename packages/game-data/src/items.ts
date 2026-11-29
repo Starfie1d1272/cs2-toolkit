@@ -20,11 +20,21 @@ export function resolveItemId(
 
   const trimmed = id.trim();
   if (!trimmed) return null;
+
+  // In 'auto' mode, pure-digit strings resolve strictly as numeric itemDefinitionId
+  if ((source === 'auto' || source === 'itemDefinitionId') && /^[0-9]+$/.test(trimmed)) {
+    const num = Number(trimmed);
+    for (const item of Object.values(items)) {
+      if (item.itemDefinitionId === num) return item.id;
+    }
+    return null;
+  }
+
   const lower = trimmed.toLowerCase();
 
   if (source === 'valve' || source === 'auto') {
-    if (items[trimmed]) return trimmed;
-    if (items[lower]) return lower;
+    if (Object.hasOwn(items, trimmed)) return trimmed;
+    if (Object.hasOwn(items, lower)) return lower;
     if (source === 'valve') return null;
   }
 
@@ -55,15 +65,6 @@ export function resolveItemId(
     if (source === 'short') return null;
   }
 
-  if (source === 'itemDefinitionId' || source === 'auto') {
-    if (/^[0-9]+$/.test(trimmed)) {
-      const num = Number(trimmed);
-      for (const item of Object.values(items)) {
-        if (item.itemDefinitionId === num) return item.id;
-      }
-    }
-  }
-
   return null;
 }
 
@@ -73,6 +74,6 @@ export function getItem(
   source: ItemAliasSource = 'auto',
 ): ItemDefinition | null {
   const itemId = resolveItemId(snapshot, id, source);
-  if (!itemId) return null;
-  return snapshot.items.items[itemId] ?? null;
+  if (!itemId || !Object.hasOwn(snapshot.items.items, itemId)) return null;
+  return snapshot.items.items[itemId]!;
 }

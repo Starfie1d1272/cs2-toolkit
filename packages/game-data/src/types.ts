@@ -1,111 +1,112 @@
 export type SourceTier = 'valve-extracted' | 'verified-mechanic' | 'community-maintained';
 
 export interface ProvenanceSource {
-  tier: SourceTier;
-  description: string;
-  path?: string;
-  vpkPath?: string;
-  sha256?: string;
-  url?: string;
+  readonly tier: SourceTier;
+  readonly description: string;
+  readonly path?: string;
+  readonly vpkPath?: string;
+  readonly sha256?: string;
+  readonly url?: string;
 }
 
 export interface SnapshotRevisionSummary {
-  revision: string;
-  gameBuilds: string[];
-  patchVersions: string[];
-  clientVersions: string[];
-  effectiveFrom: string | null;
-  contentSha256: string;
+  readonly revision: string;
+  readonly gameBuilds: readonly string[];
+  readonly patchVersions: readonly string[];
+  readonly clientVersions: readonly string[];
+  readonly effectiveFrom: string | null;
+  readonly contentSha256: string;
 }
 
 export interface GameDataIndex {
-  schemaVersion: 1;
-  latestRevision: string;
-  revisions: SnapshotRevisionSummary[];
-  buildMap: Record<string, string>;
+  readonly schemaVersion: 1;
+  readonly latestRevision: string;
+  readonly revisions: readonly SnapshotRevisionSummary[];
+  readonly buildMap: Readonly<Record<string, string>>;
 }
 
 export interface SnapshotManifest {
-  schemaVersion: 1;
-  revision: string;
-  gameBuilds: string[];
-  patchVersions: string[];
-  clientVersions: string[];
-  effectiveFrom: string | null;
-  provenance: {
-    extractedOn: string;
-    platform: string;
-    appid: number;
-    gameTracking: {
-      repository: string;
-      commit: string;
-      url: string;
+  readonly schemaVersion: 1;
+  readonly revision: string;
+  readonly gameBuilds: readonly string[];
+  readonly patchVersions: readonly string[];
+  readonly clientVersions: readonly string[];
+  readonly effectiveFrom: string | null;
+  readonly provenance: {
+    readonly extractedOn: string;
+    readonly platform: string;
+    readonly appid: number;
+    readonly gameTracking: {
+      readonly repository: string;
+      readonly commit: string;
+      readonly url: string;
     };
-    sources: Record<string, ProvenanceSource>;
+    readonly sources: Readonly<Record<string, ProvenanceSource>>;
   };
-  contentSha256: string;
+  readonly contentSha256: string;
 }
 
 export type MapMode = 'defusal' | 'hostage' | 'arms-race' | 'rush';
 
 export interface VerticalSection {
-  altitudeMin: number;
-  altitudeMax: number;
+  readonly altitudeMin: number;
+  readonly altitudeMax: number;
 }
 
 export interface MapCalibration {
-  posX: number;
-  posY: number;
-  scale: number;
-  referenceSize: number;
-  splitZ: number | null;
-  verticalSections: {
-    default: VerticalSection;
-    lower?: VerticalSection;
+  readonly posX: number;
+  readonly posY: number;
+  readonly scale: number;
+  readonly referenceSize: number;
+  readonly splitZ: number | null;
+  readonly verticalSections: {
+    readonly default: VerticalSection;
+    readonly lower?: VerticalSection;
   } | null;
-  calibrationSha256: string;
+  readonly calibrationSha256: string;
 }
 
 export interface RadarAssetInfo {
-  width: number;
-  height: number;
-  pngSha256: string;
-  vtexSha256: string | null;
+  readonly width: number;
+  readonly height: number;
+  readonly pngSha256: string;
+  readonly vtexSha256: string | null;
 }
 
 export interface MapDefinition {
-  id: string;
-  name: string;
-  aliases: string[];
-  mode: MapMode;
-  core: boolean;
-  calibration: MapCalibration;
-  radarAssets: {
-    default: RadarAssetInfo | null;
-    lower: RadarAssetInfo | null;
+  readonly id: string;
+  readonly name: string;
+  readonly aliases: readonly string[];
+  readonly mode: MapMode;
+  readonly calibration: MapCalibration;
+  readonly radarAssets: {
+    readonly default: RadarAssetInfo | null;
+    readonly lower: RadarAssetInfo | null;
   } | null;
-  compatibilitySha256: string;
-  sourceRef: string;
-  fieldSources?: Record<string, string>;
+  readonly compatibilitySha256: string | null;
+  readonly sourceRef: string;
+  readonly fieldSources?: Readonly<Record<string, string>>;
+}
+
+export interface MapPools {
+  readonly localActiveDuty: {
+    readonly sourceRef: string;
+    readonly keyPath: string;
+    readonly maps: readonly string[];
+  };
+  readonly premier: {
+    readonly season: number;
+    readonly sourceRef: string;
+    readonly status: string;
+    readonly asOf: string;
+    readonly maps: readonly string[];
+  };
 }
 
 export interface MapsSnapshot {
-  schemaVersion: 1;
-  pools: {
-    localActiveDuty: {
-      sourceRef: string;
-      keyPath: string;
-      maps: string[];
-    };
-    premierSeasonFive: {
-      sourceRef: string;
-      status: string;
-      asOf: string;
-      maps: string[];
-    };
-    coreMaps: string[];
-  };
-  maps: Record<string, MapDefinition>;
+  readonly schemaVersion: 1;
+  readonly pools: MapPools;
+  readonly maps: Readonly<Record<string, MapDefinition>>;
 }
 
 export type ItemCategory =
@@ -125,82 +126,73 @@ export type ItemCategory =
 export type TeamSide = 'CT' | 'T';
 
 export interface ItemAliases {
-  gsi: string[];
-  demo: string[];
-  short: string[];
+  readonly gsi: readonly string[];
+  readonly demo: readonly string[];
+  readonly short: readonly string[];
 }
 
 export interface ItemDefinition {
-  id: string;
-  itemDefinitionId: number | null;
-  category: ItemCategory;
-  rawWeaponType: string | null;
-  gearSlot: string | null;
-  buyable: boolean;
-  price: number | null;
-  killAward: number | null;
-  teams: TeamSide[];
-  carryLimit: number | null;
-  mutuallyExclusiveWith: string[];
-  aliases: ItemAliases;
-  sourceRef: string;
-  fieldSources?: Record<string, string>;
+  readonly id: string;
+  readonly itemDefinitionId: number | null;
+  readonly category: ItemCategory;
+  readonly rawWeaponType: string | null;
+  readonly gearSlot: string | null;
+  readonly buyable: boolean;
+  readonly price: number | null;
+  readonly killAward: number | null;
+  readonly buyTeams: readonly TeamSide[];
+  readonly carryLimit: number | null;
+  readonly mutuallyExclusiveWith: readonly string[];
+  readonly aliases: ItemAliases;
+  readonly sourceRef: string;
+  readonly fieldSources?: Readonly<Record<string, string>>;
 }
 
 export interface ItemsSnapshot {
-  schemaVersion: 1;
-  items: Record<string, ItemDefinition>;
+  readonly schemaVersion: 1;
+  readonly items: Readonly<Record<string, ItemDefinition>>;
 }
 
 export interface CompetitiveConstants {
-  startMoney: number;
-  maxMoney: number;
-  afterRoundMoney: number;
-  teamEliminationBombMap: number;
-  teamWinByTimeRunningOutBomb: number;
-  teamWinByDefusingBomb: number;
-  teamTerroristWinBomb: number;
-  teamLoserBonusBase: number;
-  teamLoserBonusConsecutive: number;
-  startingLosses: number;
-  lossBonusTable: number[];
-  maxLossBonusLevel: number;
-  teamPlantedBombButDefused: number;
-  playerBombPlanted: number;
-  playerBombDefused: number;
-  playerKilledTeammate: number;
-  teamBonusShorthanded: number;
-  teamPerDeadEnemy: number;
-  grenadeLimitTotal: number;
-  grenadeLimitFlashbang: number;
-  grenadeLimitDefault: number;
-  helmetUpgradeCostWithFullArmor: number;
+  readonly startMoney: number;
+  readonly maxMoney: number;
+  readonly afterRoundMoney: number;
+  readonly teamEliminationBombMap: number;
+  readonly teamWinByTimeRunningOutBomb: number;
+  readonly teamWinByDefusingBomb: number;
+  readonly teamTerroristWinBomb: number;
+  readonly startingLosses: number;
+  readonly lossBonusTable: readonly number[];
+  readonly teamPlantedBombButDefused: number;
+  readonly playerBombPlanted: number;
+  readonly playerBombDefused: number;
+  readonly playerKilledTeammate: number;
+  readonly teamBonusShorthanded: number;
+  readonly teamPerDeadEnemy: number;
+  readonly grenadeLimitTotal: number;
+  readonly grenadeLimitFlashbang: number;
+  readonly grenadeLimitDefault: number;
 }
 
 export interface CompetitiveSnapshot {
-  schemaVersion: 1;
-  mode: 'competitive';
-  scope: string;
-  sourceRef: string;
-  fieldSources?: Record<string, string>;
-  constants: CompetitiveConstants;
+  readonly schemaVersion: 1;
+  readonly mode: 'competitive';
+  readonly scope: string;
+  readonly sourceRef: string;
+  readonly fieldSources?: Readonly<Record<string, string>>;
+  readonly constants: CompetitiveConstants;
 }
 
 export interface GameDataSnapshot {
-  manifest: SnapshotManifest;
-  maps: MapsSnapshot;
-  items: ItemsSnapshot;
-  competitive: CompetitiveSnapshot;
-}
-
-export interface SnapshotRegistry {
-  index: GameDataIndex;
-  snapshots: Readonly<Record<string, GameDataSnapshot>>;
+  readonly manifest: SnapshotManifest;
+  readonly maps: MapsSnapshot;
+  readonly items: ItemsSnapshot;
+  readonly competitive: CompetitiveSnapshot;
 }
 
 export interface Point2D {
-  x: number;
-  y: number;
+  readonly x: number;
+  readonly y: number;
 }
 
 export type MapLayer = 'default' | 'lower' | 'single' | 'unknown';

@@ -1,11 +1,11 @@
-import type { GameDataSnapshot, MapDefinition, MapLayer, Point2D } from './types.js';
+import type { GameDataSnapshot, MapDefinition, MapLayer, MapPools, Point2D } from './types.js';
 
 export function resolveMapId(snapshot: GameDataSnapshot, name: string): string | null {
   const normalized = name.trim().toLowerCase();
   if (!normalized) return null;
 
   const maps = snapshot.maps.maps;
-  if (maps[normalized]) {
+  if (Object.hasOwn(maps, normalized)) {
     return normalized;
   }
 
@@ -22,11 +22,11 @@ export function resolveMapId(snapshot: GameDataSnapshot, name: string): string |
 
 export function getMap(snapshot: GameDataSnapshot, idOrName: string): MapDefinition | null {
   const mapId = resolveMapId(snapshot, idOrName);
-  if (!mapId) return null;
-  return snapshot.maps.maps[mapId] ?? null;
+  if (!mapId || !Object.hasOwn(snapshot.maps.maps, mapId)) return null;
+  return snapshot.maps.maps[mapId]!;
 }
 
-export function getMapPools(snapshot: GameDataSnapshot) {
+export function getMapPools(snapshot: GameDataSnapshot): MapPools {
   return snapshot.maps.pools;
 }
 
@@ -66,9 +66,26 @@ export function classifyMapLayer(z: number | null | undefined, map: MapDefinitio
   return z < splitZ ? 'lower' : 'default';
 }
 
+function hasRequiredRadarAssets(map: MapDefinition): boolean {
+  if (!map.radarAssets || !map.radarAssets.default) {
+    return false;
+  }
+  if (map.calibration.splitZ !== null && !map.radarAssets.lower) {
+    return false;
+  }
+  return true;
+}
+
 /**
- * Checks whether two map definitions share identical radar compatibility (calibration + radar asset hashes).
+ * Checks whether two map definitions have complete required radar assets and
+ * share identical non-null radar compatibility hashes.
  */
 export function isMapRadarCompatible(mapA: MapDefinition, mapB: MapDefinition): boolean {
+  if (!hasRequiredRadarAssets(mapA) || !hasRequiredRadarAssets(mapB)) {
+    return false;
+  }
+  if (mapA.compatibilitySha256 === null || mapB.compatibilitySha256 === null) {
+    return false;
+  }
   return mapA.compatibilitySha256 === mapB.compatibilitySha256;
 }

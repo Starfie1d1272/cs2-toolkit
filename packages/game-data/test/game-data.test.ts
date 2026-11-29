@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SnapshotConflictError,
+  SnapshotNotFoundError,
   classifyMapLayer,
   getCompetitiveRules,
   getItem,
@@ -21,81 +22,174 @@ describe('@cs2-toolkit/game-data', () => {
   const index = getSnapshotIndex();
   const latest = getLatestSnapshot();
 
-  it('exposes Build 26879581 as latest snapshot with schemaVersion 1', () => {
+  it('exposes Build 26879581 as latest snapshot and enforces deep Object.freeze immutability', () => {
     expect(index.schemaVersion).toBe(1);
     expect(latest.manifest.schemaVersion).toBe(1);
     expect(latest.manifest.gameBuilds).toContain('26879581');
     expect(latest.manifest.patchVersions).toContain('1.42.0.1');
     expect(latest.manifest.clientVersions).toContain('2000950');
     expect(latest.manifest.effectiveFrom).toBeNull();
+
+    expect(Object.isFrozen(index)).toBe(true);
+    expect(Object.isFrozen(latest)).toBe(true);
+    expect(Object.isFrozen(latest.maps.maps.de_nuke!.calibration)).toBe(true);
+    expect(Object.isFrozen(latest.items.items.weapon_ak47!.aliases.short)).toBe(true);
+    expect(Object.isFrozen(latest.competitive.constants.lossBonusTable)).toBe(true);
+
+    expect(() => {
+      (latest.items.items.weapon_ak47 as { price: number | null }).price = 100;
+    }).toThrow(TypeError);
+    expect(() => {
+      (latest.competitive.constants.lossBonusTable as number[]).push(9999);
+    }).toThrow(TypeError);
   });
 
-  describe('maps, calibrations, and layer classification', () => {
-    const coreMaps = [
-      'de_ancient',
-      'de_anubis',
-      'de_cache',
-      'de_dust2',
-      'de_inferno',
-      'de_mirage',
-      'de_nuke',
-      'de_overpass',
-      'de_train',
-      'de_vertigo',
+  describe('10 core maps golden fixtures, calibrations, and layer boundaries', () => {
+    const coreFixtures: Array<{
+      id: string;
+      posX: number;
+      posY: number;
+      scale: number;
+      splitZ: number | null;
+      sampleWorld: { x: number; y: number };
+      expectedNorm: { x: number; y: number };
+    }> = [
+      {
+        id: 'de_ancient',
+        posX: -2953,
+        posY: 2164,
+        scale: 5,
+        splitZ: null,
+        sampleWorld: { x: -393, y: -396 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_anubis',
+        posX: -2796,
+        posY: 3328,
+        scale: 5.22,
+        splitZ: null,
+        sampleWorld: { x: -123.36, y: 655.36 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_cache',
+        posX: -2000,
+        posY: 3250,
+        scale: 5.5,
+        splitZ: null,
+        sampleWorld: { x: 816, y: 434 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_dust2',
+        posX: -2476,
+        posY: 3239,
+        scale: 4.4,
+        splitZ: null,
+        sampleWorld: { x: -223.2, y: 986.2 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_inferno',
+        posX: -2087,
+        posY: 3870,
+        scale: 4.9,
+        splitZ: null,
+        sampleWorld: { x: 421.8, y: 1361.2 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_mirage',
+        posX: -3230,
+        posY: 1713,
+        scale: 5,
+        splitZ: null,
+        sampleWorld: { x: -670, y: -847 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_nuke',
+        posX: -3453,
+        posY: 2887,
+        scale: 7,
+        splitZ: -495,
+        sampleWorld: { x: 131, y: -697 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_overpass',
+        posX: -4831,
+        posY: 1781,
+        scale: 5.2,
+        splitZ: null,
+        sampleWorld: { x: -2168.6, y: -881.4 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_train',
+        posX: -2308,
+        posY: 2078,
+        scale: 4.082077,
+        splitZ: -50,
+        sampleWorld: { x: -217.976576, y: -12.023424 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
+      {
+        id: 'de_vertigo',
+        posX: -3168,
+        posY: 1762,
+        scale: 4,
+        splitZ: 11700,
+        sampleWorld: { x: -1120, y: -286 },
+        expectedNorm: { x: 0.5, y: 0.5 },
+      },
     ];
 
-    it('includes all 10 core maps and de_cbble', () => {
-      for (const mapId of [...coreMaps, 'de_cbble']) {
-        const map = getMap(latest, mapId);
-        expect(map, `Expected map ${mapId}`).not.toBeNull();
-        expect(map?.calibration.referenceSize).toBe(1024);
+    it('verifies all 10 core maps calibrations, real projections, and de_cbble', () => {
+      for (const fx of coreFixtures) {
+        const map = getMap(latest, fx.id)!;
+        expect(map, `Expected ${fx.id}`).not.toBeNull();
+        expect(map.calibration.posX).toBe(fx.posX);
+        expect(map.calibration.posY).toBe(fx.posY);
+        expect(map.calibration.scale).toBe(fx.scale);
+        expect(map.calibration.referenceSize).toBe(1024);
+        expect(map.calibration.splitZ).toBe(fx.splitZ);
+
+        const norm = worldToNormalized(fx.sampleWorld, map);
+        expect(norm.x).toBeCloseTo(fx.expectedNorm.x, 6);
+        expect(norm.y).toBeCloseTo(fx.expectedNorm.y, 6);
+        expect(normalizedToReferencePixel(norm, map).x).toBeCloseTo(512, 4);
+        expect(normalizedToReferencePixel(norm, map).y).toBeCloseTo(512, 4);
       }
-      expect(getMapPools(latest).coreMaps).toEqual(coreMaps);
+
+      const cbble = getMap(latest, 'de_cbble')!;
+      expect(cbble.calibration.posX).toBe(-3615);
+      expect(cbble.calibration.posY).toBe(2712);
+      expect(cbble.calibration.scale).toBe(4.724792);
+      expect(Object.keys(latest.maps.maps).length).toBe(19);
     });
 
-    it('keeps local mg_active separate from Season Five Premier pool', () => {
+    it('keeps local mg_active separate from premier Season 5 pool', () => {
       const pools = getMapPools(latest);
       expect(pools.localActiveDuty.maps).toContain('de_vertigo');
       expect(pools.localActiveDuty.maps).not.toContain('de_cache');
-      expect(pools.premierSeasonFive.maps).toContain('de_cache');
-      expect(pools.premierSeasonFive.maps).toContain('de_anubis');
+      expect(pools.premier.season).toBe(5);
+      expect(pools.premier.maps).toContain('de_cache');
+      expect(pools.premier.maps).toContain('de_anubis');
     });
 
-    it('distinguishes calibration referenceSize (1024) from 2048 radar assets', () => {
-      const debris = getMap(latest, 'de_debris');
-      expect(debris?.calibration.referenceSize).toBe(1024);
-      expect(debris?.radarAssets?.default?.width).toBe(2048);
-      expect(debris?.radarAssets?.default?.height).toBe(2048);
-    });
-
-    it('resolves map aliases case-insensitively and returns null for unknown maps', () => {
+    it('resolves map aliases case-insensitively and handles prototype keys safely', () => {
       expect(resolveMapId(latest, 'Mirage')).toBe('de_mirage');
       expect(resolveMapId(latest, 'cobblestone')).toBe('de_cbble');
       expect(resolveMapId(latest, 'd2')).toBe('de_dust2');
       expect(resolveMapId(latest, 'de_nonexistent_xyz')).toBeNull();
+      expect(resolveMapId(latest, 'constructor')).toBeNull();
+      expect(resolveMapId(latest, 'toString')).toBeNull();
     });
 
-    it('projects world coordinates to unclamped 0-1 normalized and reference pixels', () => {
+    it('does not clamp out-of-bounds world coordinates', () => {
       const dust2 = getMap(latest, 'de_dust2')!;
-      // Origin (posX, posY) -> (0, 0)
-      expect(
-        worldToNormalized({ x: dust2.calibration.posX, y: dust2.calibration.posY }, dust2),
-      ).toEqual({
-        x: 0,
-        y: 0,
-      });
-
-      // Center (512, 512) in reference pixels
-      const centerWorld = {
-        x: dust2.calibration.posX + dust2.calibration.scale * 512,
-        y: dust2.calibration.posY - dust2.calibration.scale * 512,
-      };
-      const norm = worldToNormalized(centerWorld, dust2);
-      expect(norm.x).toBeCloseTo(0.5, 10);
-      expect(norm.y).toBeCloseTo(0.5, 10);
-      expect(normalizedToReferencePixel(norm, dust2)).toEqual({ x: 512, y: 512 });
-
-      // Out-of-bounds is NOT clamped
       const oob = worldToNormalized(
         {
           x: dust2.calibration.posX - dust2.calibration.scale * 100,
@@ -107,30 +201,46 @@ describe('@cs2-toolkit/game-data', () => {
       expect(oob.y).toBeGreaterThan(1);
     });
 
-    it('classifies dual-layer, single-layer, and unknown Z coordinates', () => {
-      const nuke = getMap(latest, 'de_nuke')!;
-      const train = getMap(latest, 'de_train')!;
-      const vertigo = getMap(latest, 'de_vertigo')!;
+    it('classifies all 4 dual-layer maps boundaries, single-layer, and unknown Z', () => {
+      const dualMaps: Array<[string, number]> = [
+        ['de_nuke', -495],
+        ['de_train', -50],
+        ['de_vertigo', 11700],
+        ['ar_baggage', -5],
+      ];
+      for (const [id, splitZ] of dualMaps) {
+        const m = getMap(latest, id)!;
+        expect(m.calibration.splitZ).toBe(splitZ);
+        expect(classifyMapLayer(splitZ, m)).toBe('default');
+        expect(classifyMapLayer(splitZ - 1, m)).toBe('lower');
+        expect(classifyMapLayer(null, m)).toBe('unknown');
+      }
+
       const dust2 = getMap(latest, 'de_dust2')!;
-
-      expect(nuke.calibration.splitZ).toBe(-495);
-      expect(train.calibration.splitZ).toBe(-50);
-      expect(vertigo.calibration.splitZ).toBe(11700);
-
-      expect(classifyMapLayer(-495, nuke)).toBe('default');
-      expect(classifyMapLayer(-496, nuke)).toBe('lower');
       expect(classifyMapLayer(100, dust2)).toBe('single');
-      expect(classifyMapLayer(null, nuke)).toBe('unknown');
       expect(classifyMapLayer(undefined, dust2)).toBe('unknown');
-      expect(classifyMapLayer(Number.NaN, nuke)).toBe('unknown');
+      expect(classifyMapLayer(Number.NaN, dust2)).toBe('unknown');
     });
 
-    it('checks radar compatibility by content hash rather than global revision', () => {
-      const mirageA = getMap(latest, 'de_mirage')!;
-      const mirageB = structuredClone(mirageA);
-      expect(isMapRadarCompatible(mirageA, mirageB)).toBe(true);
-      mirageB.compatibilitySha256 = '0'.repeat(64);
-      expect(isMapRadarCompatible(mirageA, mirageB)).toBe(false);
+    it('requires complete radar assets and non-null matching hash for isMapRadarCompatible', () => {
+      const nukeA = getMap(latest, 'de_nuke')!;
+      const nukeB = structuredClone(nukeA);
+      expect(isMapRadarCompatible(nukeA, nukeB)).toBe(true);
+
+      // Missing lower radar asset on dual-layer map -> incompatible
+      const nukeNoLower = {
+        ...nukeA,
+        radarAssets: { default: nukeA.radarAssets!.default, lower: null },
+      };
+      expect(isMapRadarCompatible(nukeA, nukeNoLower)).toBe(false);
+
+      // Missing radarAssets altogether / null compatibilitySha256 -> incompatible
+      const nukeNull = {
+        ...nukeA,
+        radarAssets: null,
+        compatibilitySha256: null,
+      };
+      expect(isMapRadarCompatible(nukeNull, nukeNull)).toBe(false);
     });
   });
 
@@ -167,7 +277,7 @@ describe('@cs2-toolkit/game-data', () => {
       }
     });
 
-    it('strictly distinguishes 0 vs null for special items', () => {
+    it('strictly distinguishes 0 vs null for special items including weapon_knife_twinblade', () => {
       const c4 = getItem(latest, 'weapon_c4')!;
       expect(c4.buyable).toBe(false);
       expect(c4.price).toBeNull();
@@ -182,7 +292,8 @@ describe('@cs2-toolkit/game-data', () => {
       expect(twinblade.itemDefinitionId).toBeNull();
       expect(twinblade.buyable).toBe(false);
       expect(twinblade.price).toBeNull();
-      expect(twinblade.killAward).toBe(1500);
+      expect(twinblade.killAward).toBeNull();
+      expect(twinblade.carryLimit).toBeNull();
 
       const knifegg = getItem(latest, 'weapon_knifegg')!;
       expect(knifegg.itemDefinitionId).toBe(41);
@@ -191,20 +302,28 @@ describe('@cs2-toolkit/game-data', () => {
       expect(knifegg.killAward).toBeNull();
     });
 
-    it('resolves items across valve, gsi, demo, short, and itemDefinitionId without false aliases', () => {
+    it('resolves numeric string "57" and 57 consistently as itemDefinitionId and supports Mizar GSI aliases', () => {
+      expect(resolveItemId(latest, 57)).toBe('weapon_healthshot');
+      expect(resolveItemId(latest, '57')).toBe('weapon_healthshot');
+      expect(resolveItemId(latest, '57', 'short')).toBeNull();
+
       expect(resolveItemId(latest, 7, 'itemDefinitionId')).toBe('weapon_ak47');
-      expect(resolveItemId(latest, 'weapon_m4a1_silencer', 'gsi')).toBe('weapon_m4a1_silencer');
+      expect(resolveItemId(latest, 'weapon_m4a1_silencer_off', 'gsi')).toBe('weapon_m4a1_silencer');
+      expect(resolveItemId(latest, 'weapon_p2000', 'gsi')).toBe('weapon_hkp2000');
       expect(resolveItemId(latest, 'm4a1_silencer_off', 'demo')).toBe('weapon_m4a1_silencer');
       expect(resolveItemId(latest, 'zeus', 'short')).toBe('weapon_taser');
       expect(resolveItemId(latest, 'ak')).toBe('weapon_ak47');
 
-      // Never conflate fire entity 'inferno' or 'planted_c4' or unknown strings
+      // Prototype keys & non-items never match
       expect(resolveItemId(latest, 'inferno')).toBeNull();
       expect(resolveItemId(latest, 'planted_c4')).toBeNull();
+      expect(resolveItemId(latest, 'constructor')).toBeNull();
       expect(resolveItemId(latest, 'nonexistent_weapon_999')).toBeNull();
     });
 
-    it('encodes grenade limits and mutual exclusions', () => {
+    it('uses buyTeams and limits mutuallyExclusiveWith to verified incendiary pair', () => {
+      expect(getItem(latest, 'weapon_ak47')?.buyTeams).toEqual(['T']);
+      expect(getItem(latest, 'weapon_m4a1')?.buyTeams).toEqual(['CT']);
       expect(getItem(latest, 'weapon_flashbang')?.carryLimit).toBe(2);
       expect(getItem(latest, 'weapon_hegrenade')?.carryLimit).toBe(1);
       expect(getItem(latest, 'weapon_incgrenade')?.mutuallyExclusiveWith).toEqual([
@@ -213,18 +332,18 @@ describe('@cs2-toolkit/game-data', () => {
       expect(getItem(latest, 'weapon_molotov')?.mutuallyExclusiveWith).toEqual([
         'weapon_incgrenade',
       ]);
-      expect(getItem(latest, 'item_kevlar')?.mutuallyExclusiveWith).toEqual(['item_assaultsuit']);
+      expect(getItem(latest, 'item_kevlar')?.mutuallyExclusiveWith).toEqual([]);
     });
   });
 
   describe('competitive constants and getLossBonus', () => {
-    it('returns objective constants and pure loss bonus lookup', () => {
+    it('returns objective constants and validates integer consecutiveLosses', () => {
       const rules = getCompetitiveRules(latest);
       expect(rules.constants.startMoney).toBe(800);
       expect(rules.constants.maxMoney).toBe(16000);
       expect(rules.constants.teamPerDeadEnemy).toBe(50);
       expect(rules.constants.grenadeLimitDefault).toBe(1);
-      expect(rules.constants.helmetUpgradeCostWithFullArmor).toBe(350);
+      expect(rules.constants.lossBonusTable).toEqual([1400, 1900, 2400, 2900, 3400]);
 
       expect(getLossBonus(latest, -1)).toBe(1400);
       expect(getLossBonus(latest, 0)).toBe(1400);
@@ -233,6 +352,7 @@ describe('@cs2-toolkit/game-data', () => {
       expect(getLossBonus(latest, 3)).toBe(2900);
       expect(getLossBonus(latest, 4)).toBe(3400);
       expect(getLossBonus(latest, 10)).toBe(3400);
+      expect(() => getLossBonus(latest, 1.5)).toThrow(RangeError);
       expect(() => getLossBonus(latest, Number.NaN)).toThrow(RangeError);
     });
   });
@@ -253,6 +373,19 @@ describe('@cs2-toolkit/game-data', () => {
       }
     });
 
+    it('throws SnapshotNotFoundError when explicit revision does not exist', () => {
+      expect(() => resolveSnapshot({ mode: 'historical', revision: 'nonexistent-rev' })).toThrow(
+        SnapshotNotFoundError,
+      );
+      expect(() =>
+        resolveSnapshot({
+          mode: 'realtime',
+          revision: 'nonexistent-rev',
+          allowRealtimeFallback: true,
+        }),
+      ).toThrow(SnapshotNotFoundError);
+    });
+
     it('throws SnapshotConflictError when revision and gameBuild conflict', () => {
       expect(() =>
         resolveSnapshot({
@@ -263,26 +396,30 @@ describe('@cs2-toolkit/game-data', () => {
       ).toThrow(SnapshotConflictError);
     });
 
-    it('returns known-build-missing in historical mode or when fallback is disabled', () => {
-      const hist = resolveSnapshot({ mode: 'historical', gameBuild: '99999999' });
-      expect(hist).toEqual({
+    it('defaults allowRealtimeFallback to false in realtime mode', () => {
+      const missingBuild = resolveSnapshot({ mode: 'realtime', gameBuild: '99999999' });
+      expect(missingBuild).toEqual({
         status: 'known-build-missing',
         revision: null,
         snapshot: null,
         requestedBuild: '99999999',
       });
 
-      const rtNoFallback = resolveSnapshot({
-        mode: 'realtime',
-        gameBuild: '99999999',
-        allowRealtimeFallback: false,
+      const missingVer = resolveSnapshot({ mode: 'realtime' });
+      expect(missingVer).toEqual({
+        status: 'unknown',
+        reason: 'missing-version',
+        revision: null,
+        snapshot: null,
       });
-      expect(rtNoFallback.status).toBe('known-build-missing');
-      expect(rtNoFallback.snapshot).toBeNull();
     });
 
-    it('returns realtime-fallback in realtime mode when build is missing or omitted', () => {
-      const missingBuild = resolveSnapshot({ mode: 'realtime', gameBuild: '99999999' });
+    it('returns realtime-fallback only when allowRealtimeFallback is explicitly true', () => {
+      const missingBuild = resolveSnapshot({
+        mode: 'realtime',
+        gameBuild: '99999999',
+        allowRealtimeFallback: true,
+      });
       expect(missingBuild.status).toBe('realtime-fallback');
       if (missingBuild.status === 'realtime-fallback') {
         expect(missingBuild.reason).toBe('known-build-missing');
@@ -290,7 +427,7 @@ describe('@cs2-toolkit/game-data', () => {
         expect(missingBuild.snapshot).toBe(latest);
       }
 
-      const missingVer = resolveSnapshot({ mode: 'realtime' });
+      const missingVer = resolveSnapshot({ mode: 'realtime', allowRealtimeFallback: true });
       expect(missingVer.status).toBe('realtime-fallback');
       if (missingVer.status === 'realtime-fallback') {
         expect(missingVer.reason).toBe('missing-version');
