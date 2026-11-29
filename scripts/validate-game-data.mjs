@@ -58,6 +58,14 @@ function resolveBaselineCommit() {
         return runGit(['rev-parse', 'HEAD^']);
       }
     }
+    if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+      if (refExists('origin/main')) {
+        return runGit(['merge-base', 'HEAD', 'origin/main']);
+      }
+      if (refExists('HEAD^')) {
+        return runGit(['rev-parse', 'HEAD^']);
+      }
+    }
     throw new Error('CI baseline resolution failed: unable to determine trusted base commit.');
   }
 

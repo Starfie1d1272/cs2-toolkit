@@ -53,6 +53,6 @@ const layer = classifyMapLayer(-500, { splitZ: -495 });
 
 `MapDefinition` exposes two distinct radar asset hashes plus a combined compatibility hash:
 
-- `radarAssets.<layer>.vtexSha256` (**源纹理来源一致**): SHA-256 of the compiled Valve `.vtex_c` source texture. Use this when you need to confirm two radar assets originate from the same Valve texture regardless of PNG re-encoding.
-- `radarAssets.<layer>.pngSha256` (**编码后 PNG 文件字节一致**): SHA-256 of the encoded PNG file bytes. This changes if the PNG is re-encoded or recompressed with different encoder settings.
+- `radarAssets.<layer>.vtexSha256` (**source texture identity**): SHA-256 of the compiled Valve `.vtex_c` source texture. Use this when you need to confirm two radar assets originate from the same Valve texture regardless of PNG re-encoding.
+- `radarAssets.<layer>.pngSha256` (**encoded PNG byte identity**): SHA-256 of the encoded PNG file bytes. This changes if the PNG is re-encoded or recompressed with different encoder settings.
 - `compatibilitySha256` / `isMapRadarCompatible(mapA, mapB)`: Hashes `calibrationSha256` together with `radarAssets` metadata (dimensions, `pngSha256`, and `vtexSha256`), and requires all required radar layers (`default`, plus `lower` when `splitZ !== null`) to be present.

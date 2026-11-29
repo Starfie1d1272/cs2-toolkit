@@ -1,0 +1,140 @@
+name: Release @cs2-toolkit/game-data
+
+on:
+  push:
+    tags:
+      - 'game-data-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing game-data-v* tag to release
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release @cs2-toolkit/game-data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Determine release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          case "$TAG" in
+            game-data-v*) ;;
+            *)
+              echo "Tag must start with 'game-data-v', got: $TAG" >&2
+              exit 1
+              ;;
+          esac
+          VERSION="${TAG#game-data-v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify tag version and main ancestry
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          PKG_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync('packages/game-data/package.json', 'utf8')).version")"
+          if [ "$PKG_VERSION" != "$VERSION" ]; then
+            echo "Tag version ($VERSION) does not match packages/game-data/package.json ($PKG_VERSION)" >&2
+            exit 1
+          fi
+          git fetch origin main --depth=0
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Tag $TAG ($(git rev-parse HEAD)) is not an ancestor of origin/main" >&2
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run repository checks and build verified tarball
+        run: pnpm check
+
+      - name: Locate verified tarball and compute SHA-256
+        id: artifact
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          TARBALL="dist/cs2-toolkit-game-data-${VERSION}.tgz"
+          if [ ! -f "$TARBALL" ]; then
+            echo "Expected verified tarball not found: $TARBALL" >&2
+            exit 1
+          fi
+          SHA256="$(sha256sum "$TARBALL" | awk '{print $1}')"
+          printf '%s  %s\n' "$SHA256" "$(basename "$TARBALL")" > "${TARBALL}.sha256"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Check npm registry for existing version
+        id: npm_check
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          if npm view "@cs2-toolkit/game-data@${VERSION}" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "@cs2-toolkit/game-data@${VERSION} already exists on npm; skipping publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        if: steps.npm_check.outputs.exists == 'false'
+        env:
+          TARBALL: ${{ steps.artifact.outputs.tarball }}
+        run: npm publish "$TARBALL" --access public
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          TARBALL: ${{ steps.artifact.outputs.tarball }}
+          SHA256: ${{ steps.artifact.outputs.sha256 }}
+        run: |
+          NOTES="Release `@cs2-toolkit/game-data@${VERSION}`
+
+          - Tarball: `$(basename "$TARBALL")`
+          - SHA-256: `${SHA256}`"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$TARBALL" "${TARBALL}.sha256" --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$TARBALL" "${TARBALL}.sha256"               --title "@cs2-toolkit/game-data@${VERSION}"               --notes "$NOTES"
+          fi
