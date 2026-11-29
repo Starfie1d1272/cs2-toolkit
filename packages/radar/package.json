@@ -1,0 +1,79 @@
+{
+  "name": "@cs2-toolkit/radar",
+  "version": "0.1.0",
+  "description": "Framework-agnostic WebGL 2 Counter-Strike 2 radar renderer, realtime presenter, deterministic replay sampler, and coordinate geometry.",
+  "keywords": [
+    "cs2",
+    "counter-strike",
+    "counter-strike-2",
+    "radar",
+    "webgl2",
+    "gsi",
+    "demo-analysis",
+    "replay",
+    "esports"
+  ],
+  "homepage": "https://github.com/Starfie1d1272/cs2-toolkit/tree/main/packages/radar#readme",
+  "bugs": {
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit/issues"
+  },
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit.git",
+    "directory": "packages/radar"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/geometry.d.ts",
+      "import": "./dist/geometry.js",
+      "default": "./dist/geometry.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@cs2-toolkit/game-data": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "react": "^19.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

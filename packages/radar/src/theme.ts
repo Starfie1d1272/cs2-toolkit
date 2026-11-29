@@ -1,0 +1,131 @@
+import type { RadarCustomPlacements, RadarLayoutPreset } from './geometry.js';
+
+export interface RadarThemeColors {
+  readonly ct: string;
+  readonly t: string;
+  readonly unknownSide: string;
+  readonly bombCarrier: string;
+  readonly bombPlanted: string;
+  readonly observedRing: string;
+  readonly playerOutline: string;
+  readonly playerStroke: string;
+  readonly labelDark: string;
+  readonly labelFlash: string;
+  readonly damageArc: string;
+  readonly muzzleFlash: string;
+  readonly flashOverlay: string;
+  readonly flameGlow: string;
+  readonly flameMid: string;
+  readonly flameCore: string;
+  readonly smokeStroke: string;
+  readonly siteBadgeBg: string;
+  readonly siteBadgeText: string;
+  readonly fallbackProjectile: string;
+}
+
+export interface RadarThemeTypography {
+  readonly playerFont: string;
+  readonly siteBadgeFont: string;
+}
+
+export interface RadarThemeArtwork {
+  readonly filter: 'clean' | 'broadcast' | 'none';
+  readonly singleAlpha: number;
+  readonly activeFloorAlpha: number;
+  readonly inactiveFloorAlpha: number;
+  readonly unknownFloorAlpha: number;
+}
+
+export interface RadarTheme {
+  readonly id: string;
+  readonly layout: RadarLayoutPreset;
+  readonly customPlacements?: RadarCustomPlacements;
+  readonly siteBadges: boolean;
+  readonly colors: RadarThemeColors;
+  readonly typography: RadarThemeTypography;
+  readonly artwork: RadarThemeArtwork;
+}
+
+export interface RadarThemeInput {
+  readonly id?: string;
+  readonly layout?: RadarLayoutPreset;
+  readonly customPlacements?: RadarCustomPlacements;
+  readonly siteBadges?: boolean;
+  readonly colors?: Partial<RadarThemeColors>;
+  readonly typography?: Partial<RadarThemeTypography>;
+  readonly artwork?: Partial<RadarThemeArtwork>;
+}
+
+const DEFAULT_COLORS: RadarThemeColors = Object.freeze({
+  ct: '#6aa8ff',
+  t: '#f2bd4f',
+  unknownSide: '#aab4c0',
+  bombCarrier: '#f06f6f',
+  bombPlanted: '#f06f6f',
+  observedRing: '#ffffff',
+  playerOutline: '#f3f6fa',
+  playerStroke: '#0b1119',
+  labelDark: '#0b1119',
+  labelFlash: '#5d6670',
+  damageArc: '#ff6c69',
+  muzzleFlash: '#fff4b0',
+  flashOverlay: '#ffffff',
+  flameGlow: '#e85f2f',
+  flameMid: '#f49b3d',
+  flameCore: '#ffd16a',
+  smokeStroke: '#f7f8f8',
+  siteBadgeBg: '#f3ce22',
+  siteBadgeText: '#0b1119',
+  fallbackProjectile: '#ecedef',
+});
+
+const DEFAULT_TYPOGRAPHY: RadarThemeTypography = Object.freeze({
+  playerFont: '800 56px Inter, sans-serif',
+  siteBadgeFont: '900 64px Inter, sans-serif',
+});
+
+export const cleanTheme: RadarTheme = Object.freeze({
+  id: 'clean',
+  layout: 'clean',
+  siteBadges: true,
+  colors: DEFAULT_COLORS,
+  typography: DEFAULT_TYPOGRAPHY,
+  artwork: Object.freeze({
+    filter: 'clean',
+    singleAlpha: 0.84,
+    activeFloorAlpha: 0.86,
+    inactiveFloorAlpha: 0.5,
+    unknownFloorAlpha: 0.72,
+  }),
+});
+
+export const broadcastTheme: RadarTheme = Object.freeze({
+  id: 'broadcast',
+  layout: 'broadcast',
+  siteBadges: true,
+  colors: DEFAULT_COLORS,
+  typography: DEFAULT_TYPOGRAPHY,
+  artwork: Object.freeze({
+    filter: 'broadcast',
+    singleAlpha: 0.84,
+    activeFloorAlpha: 0.86,
+    inactiveFloorAlpha: 0.5,
+    unknownFloorAlpha: 0.72,
+  }),
+});
+
+export function resolveTheme(
+  input?: RadarTheme | RadarThemeInput | null,
+  base: RadarTheme = cleanTheme,
+): RadarTheme {
+  if (!input) return base;
+  return {
+    id: input.id ?? base.id,
+    layout: input.layout ?? base.layout,
+    customPlacements: input.customPlacements ?? base.customPlacements,
+    siteBadges: input.siteBadges ?? base.siteBadges,
+    colors: input.colors ? { ...base.colors, ...input.colors } : base.colors,
+    typography: input.typography ? { ...base.typography, ...input.typography } : base.typography,
+    artwork: input.artwork ? { ...base.artwork, ...input.artwork } : base.artwork,
+  };
+}

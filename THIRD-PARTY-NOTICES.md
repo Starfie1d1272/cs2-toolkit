@@ -6,7 +6,11 @@ This file records attributions and license notices for permissively licensed thi
 
 ## Third-Party Open Source Code
 
-_(None yet. Add entries when migrating or incorporating permissively licensed third-party code.)_
+### M3MONs/CS2-HUD (via Mizar radar-view)
+
+- **Source**: https://github.com/M3MONs/CS2-HUD (re-licensed from `Mizar/packages/radar-view` under `MIT OR Apache-2.0`)
+- **License**: MIT
+- **Copyright / Notice**: Copyright (c) M3MONs/CS2-HUD contributors. Portions of radar presentation and geometry behavior in `@cs2-toolkit/radar` originate from M3MONs/CS2-HUD under the MIT License.
 
 <!--
 Template:

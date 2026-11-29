@@ -16,7 +16,8 @@
     "assets:generate": "node scripts/generate-assets.mjs",
     "assets:validate": "node scripts/validate-assets.mjs",
     "assets:smoke": "node scripts/smoke-assets.mjs --skip-build --out-dir dist",
-    "check": "pnpm format:check && pnpm game-data:validate && pnpm assets:validate && pnpm --filter @cs2-toolkit/game-data build && pnpm --filter @cs2-toolkit/assets build && pnpm --filter @cs2-toolkit/game-data test && pnpm --filter @cs2-toolkit/assets test && pnpm game-data:smoke && pnpm assets:smoke"
+    "radar:smoke": "node scripts/smoke-radar.mjs --skip-build --out-dir dist",
+    "check": "pnpm format:check && pnpm game-data:validate && pnpm assets:validate && pnpm --filter @cs2-toolkit/game-data build && pnpm --filter @cs2-toolkit/assets build && pnpm --filter @cs2-toolkit/radar build && pnpm --filter @cs2-toolkit/game-data test && pnpm --filter @cs2-toolkit/assets test && pnpm --filter @cs2-toolkit/radar test && pnpm game-data:smoke && pnpm assets:smoke && pnpm radar:smoke"
   },
   "devDependencies": {
     "ajv": "^8.20.0",
