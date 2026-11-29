@@ -1,0 +1,24 @@
+{
+  "buildId": "26879581",
+  "radarCoreIconIds": [
+    "weapon_smokegrenade",
+    "weapon_flashbang",
+    "weapon_hegrenade",
+    "weapon_decoy",
+    "weapon_molotov",
+    "weapon_incgrenade",
+    "weapon_c4"
+  ],
+  "competitiveMapIds": [
+    "de_ancient",
+    "de_anubis",
+    "de_cache",
+    "de_dust2",
+    "de_inferno",
+    "de_mirage",
+    "de_nuke",
+    "de_overpass",
+    "de_train",
+    "de_vertigo"
+  ]
+}

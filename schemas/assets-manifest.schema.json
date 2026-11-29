@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cs2-toolkit.dev/schemas/assets-manifest.schema.json",
+  "title": "CS2 Toolkit Assets Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "buildId",
+    "sourceTier",
+    "rightsHolder",
+    "coveredByToolkitCodeLicense",
+    "assets",
+    "scope"
+  ],
+  "properties": {
+    "buildId": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "sourceTier": {
+      "type": "string",
+      "const": "valve-extracted"
+    },
+    "rightsHolder": {
+      "type": "string",
+      "const": "Valve Corporation and applicable licensors"
+    },
+    "coveredByToolkitCodeLicense": {
+      "type": "boolean",
+      "const": false
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "buildId",
+              "kind",
+              "id",
+              "role",
+              "source",
+              "outputPath",
+              "outputSha256",
+              "width",
+              "height",
+              "floor",
+              "geometricTransform",
+              "calibrationSha256"
+            ],
+            "properties": {
+              "buildId": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "radar"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "enum": ["main", "alternate", "historical", "spectator", "placeholder", "volume"]
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["vpkPath", "path", "sha256"],
+                "properties": {
+                  "vpkPath": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              },
+              "outputPath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outputSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "floor": {
+                "type": ["string", "null"],
+                "enum": ["default", "lower", null]
+              },
+              "volume": {
+                "type": "string",
+                "minLength": 1
+              },
+              "geometricTransform": {
+                "type": "string",
+                "const": "none"
+              },
+              "calibrationSha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["buildId", "kind", "id", "source", "outputPath", "outputSha256"],
+            "properties": {
+              "buildId": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "icons"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["vpkPath", "path", "sha256"],
+                "properties": {
+                  "vpkPath": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              },
+              "outputPath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outputSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
