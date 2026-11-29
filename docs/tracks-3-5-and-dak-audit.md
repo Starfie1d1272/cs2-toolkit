@@ -1,8 +1,8 @@
 # Track 3–5 跨仓审计收敛与 DAK 专项适配基线
 
-> **状态**：**调研与架构裁决已收敛**——作为 `cs2-toolkit` 下一阶段路线重排、Track 3a 实施、DAK 专项适配及生态其他仓库领域 Issues 规划的正式依据；长期架构红线以 [SPEC.md](../SPEC.md) 为准。  
+> **状态**：**调研与架构裁决已收敛**——作为 `cs2-toolkit` 路线重排、Track 3a 实施与结案、DAK 专项适配及生态其他仓库领域 Issues 规划的正式依据；长期架构红线以 [SPEC.md](../SPEC.md) 为准。  
 > **规范依据**：[SPEC.md](../SPEC.md)、[AGENTS.md](../AGENTS.md)、[track-1-game-data-design.md](./track-1-game-data-design.md)、[track-2-radar-design.md](./track-2-radar-design.md)  
-> **上游已完成状态**：Track 0 退役完成；Track 1（`@cs2-toolkit/game-data@0.1.1`）已闭环；Track 2B/2C（`@cs2-toolkit/assets@0.1.0`、`@cs2-toolkit/radar@0.1.0`）已正式发布。  
+> **上游已完成状态**：Track 0 退役完成；Track 1（`@cs2-toolkit/game-data@0.1.1`）已闭环；Track 2B/2C（`@cs2-toolkit/assets@0.1.0`、`@cs2-toolkit/radar@0.1.0`）已正式发布（2D 已完成）；Track 3a（`@cs2-toolkit/gsi@0.1.0`）已正式发布并完成双仓迁移闭环（Mizar #1072、RoundSense #30 已合并）。  
 > **更新日期**：2026-11-30
 
 ---
@@ -13,7 +13,7 @@
 
 | 轨道 / 专项                            | 最终裁决                      | 核心依据                                                                                                                                                                                         | 下一步归属                                                                                   |
 | -------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| **Track 3a（`@cs2-toolkit/gsi`）**     | **Go（极简版）**              | 存在 Mizar + RoundSense 双真实消费者，零依赖双入口可净删重复代码并统一 Valve GSI 协议演进                                                                                                        | **`cs2-toolkit` 主线优先落地**                                                               |
+| **Track 3a（`@cs2-toolkit/gsi`）**     | **已完成（`0.1.0` 已闭环）**  | 存在 Mizar + RoundSense 双真实消费者，零依赖双入口已净删两仓重复协议/解析代码并统一 Valve GSI 协议演进                                                                                           | **已完成**：toolkit #17/#18 + `gsi-v0.1.0`；Mizar #1072 & RoundSense #30 已合并              |
 | **Track 3b（`@cs2-toolkit/economy`）** | **缩减范围 · 暂缓独立发包**   | `game-data@0.1.1` 已消除 ~80% 重复，当前仅 RoundSense 有可删代码（其他仓减法为 0）；已实证打通连败赢回合降档规则                                                                                 | RoundSense 内部先解耦 `src/mechanics/`；`cs2-toolkit` 留档待第二消费者                       |
 | **Track 4（`crates/spatial`）**        | **No-Go · 改道 DAK 内部优化** | DAK 为唯一消费者且非 Tauri 2 宿主（`pywebview` + Web Worker + Node CLI），无法享零 FFI 红利；现役 TS 有 2 个正确性 Bug 与明显数据结构低效，且尚无耗时/内存基线                                   | **并入 DAK 专项**（修 Bug → B0 基线 → B1 扁平 TypedArray 纯 TS 优化 → 实测裁决）             |
 | **Track 5（`crates/desktop`）**        | **正式取消（No-Go）**         | 两仓 `src-tauri` Rust 代码仅重合 90–150 行，原假设的 Steam 发现与 GSI CFG 在 Rust 侧均为 **0 行**（Mizar 用 PowerShell，RoundSense 用 Node/TS）；引入首个 Rust Workspace + Windows CI 净收益为负 | **取消 Rust crate**；将 Steam/CS2 发现 + 结构化 VDF 解析 + GSI CFG 冲突检测改道 Node/TS 评估 |
@@ -23,12 +23,12 @@
 
 1. **`cs2-toolkit` 本仓库主线（保持纯 pnpm/TS 轻量 Monorepo）**：
    - 短期**不引入** `Cargo.toml`、Rust 工具链或 `windows-latest` CI；
-   - 集中精力落地极简版 **Track 3a（`@cs2-toolkit/gsi`）**；
+   - 已完成极简版 **Track 3a（`@cs2-toolkit/gsi@0.1.0`）**落地与发版闭环；
    - 按 DAK 专项实测反馈条件触发 **`@cs2-toolkit/radar@0.1.1`** 小补丁，以及按需评估 Node/TS Steam 发现与 CFG 冲突检测小能力。
 2. **DAK 专项适配（自洽架构优化 + 反哺 Toolkit）**：
    - 将原分散在 Track 1 尾项、Track 2E 与 Track 4 的工作整合为一个分阶段的 DAK 专项：先完成地图事实/素材/静态几何统一与 WebGL 2 回放雷达迁移，再做空间模块正确性修复、B0 实测基线与 B1 纯 TS 优化，并把真实 Demo Golden Fixtures 与 `radar@0.1.1` 需求反哺 `cs2-toolkit`。
 3. **其他生态仓库按领域整理 Issues，择机小步落地**：
-   - 除配合 Track 3a 闭环的 RoundSense / Mizar 迁移外，其余单仓高性价比改进（RoundSense 经济机制内部解耦与 ≤100 行轻量壳加固、Mizar 恢复防覆盖与减法降阻断、`cs2df` 版本元数据补齐）按领域整理为 Issues，按需推进。
+   - 随着 Track 3a 闭环的 RoundSense #30 / Mizar #1072 合并，其余单仓高性价比改进（RoundSense 经济机制内部解耦与 ≤100 行轻量壳加固、Mizar 恢复防覆盖与减法降阻断、`cs2df` 版本元数据补齐）按领域整理为 Issues，按需推进。
 
 ---
 
@@ -53,15 +53,15 @@
   - Track 4 的 DAK B0 毫秒级耗时拆分与 Windows Studio 4-Worker 内存峰值基线；
   - Track 2E 的 DAK 迁移前后同设备 A/B 回放性能实测与 Python PyInstaller 离线打包实测；
   - Track 5 提及的 Windows 真机焦点/混合 DPI/WebView2 隐藏态功耗实测；
-  - 2026-11-17 更新（`health_c4_preview`）后的普通玩家真实脱敏 GSI 样本（不阻塞 Track 3a `0.1.0`）。
+  - 2026-11-17 更新（`health_c4_preview`）后的普通玩家真实脱敏 GSI 样本（不阻塞 `0.1.0` 发布，可作为后续补丁样本）。
 
 ---
 
-## 3. Track 3a（`@cs2-toolkit/gsi`）极简实施基线（Go）
+## 3. Track 3a（`@cs2-toolkit/gsi`）极简实施基线与闭环结果（已完成）
 
 ### 3.1 定位与反过度防御分级原则
 
-`@cs2-toolkit/gsi` 定位为**零外部运行时依赖、单一协议、仅 2 个导出入口（约 10 个核心导出）**的小而可靠基础包，核心价值是让生态只有一处跟进 Valve GSI 协议变更。全包严格执行四级异常分层：
+`@cs2-toolkit/gsi` 定位为**零外部运行时依赖、单一协议、仅 2 个导出入口（根入口 10 个值导出 + `/node` 7 个运行时导出）**的小而可靠基础包，核心价值是让生态只有一处跟进 Valve GSI 协议变更。全包严格执行四级异常分层：
 
 - **L1（安全边界）**：错误 Token、非法 JSON、非对象根、超大请求体 → 拒绝并返回 4xx；
 - **L2（协议异常）**：单字段坏值、未知枚举 → 块级/字段级局部降级，**保留 HTTP 204**，不因 Valve 新增或异常字段拖垮整包；
@@ -72,21 +72,21 @@
 
 1. **`@cs2-toolkit/gsi`（根入口，纯 JS，浏览器 / Node 通用，严禁 `node:*`）**：
    - **Valve 原始 `snake_case` 协议类型**：不造中间 `camelCase` 领域层；完整覆盖 `health_c4_preview`（`0` 为有效致死值，不得被 falsy 吞掉）、`defusekit`（位于 `player.state`，未购买时缺省）、`round_totaldmg`、`timeouts_remaining` / `timeouts_used`、Bot 短数字字符串 ID（如 `"309"`，不得强校验 17 位 SteamID64 或转 `number`）、`previously`/`added` 可能为布尔 `true` 等真实形态。
-   - **`parseGsiPayload(raw)`**：字段级容错解析，返回三态块级覆盖 `GsiCoverage`（`present` / `absent` / `degraded`）与有界扁平诊断数组（仅 4 个诊断码：`invalid_root`、`invalid_block`、`invalid_field`、`unknown_enum`；固定上限 64 条 + `truncated: true`，超限后仍须正确将受损块标为 `degraded`）。直接 `JSON.parse`，不做正则预处理。
+   - **`parseGsiPayload(raw)`**：字段级容错解析，返回判别联合 `GsiParseResult`、三态块级覆盖 `GsiCoverage`（`present` / `absent` / `degraded`）与有界扁平诊断数组（仅 4 个诊断码：`invalid_root`、`invalid_block`、`invalid_field`、`unknown_enum`；固定上限 64 条、`path` 截断至 64 字符 + 精确 `suppressedCount: number`，超限后仍须正确将受损块标为 `degraded`）。直接 `JSON.parse`，不做正则预处理。
    - **`sanitizeGsiPayload(raw)`**：浅拷贝剥离 `auth` 字段。
    - **`toPlayerView(payload)` & `isLocalPlayer(payload)`**：运行时白名单剥离观战双边块（不搞泛型视角系统，不回流至接收器）；校验 `player.steamid === provider.steamid`。
-   - **`renderGsiCfg(options)` + `PLAYER_COMPONENTS` / `OBSERVER_COMPONENTS`**：无 UTF-8 BOM 输出、基础 VDF 引号/换行/控制字符防注入、`timeout` 默认 `1.1`。
+   - **`renderGsiCfg(options)` + `PLAYER_COMPONENTS` / `OBSERVER_COMPONENTS`**：无 UTF-8 BOM 输出、`timeout` 默认 `1.1`；对引号/反斜杠/控制字符与非法 `uri`、越界时间参数直接抛错而非静默改写。
 2. **`@cs2-toolkit/gsi/node`（Node.js 24+）**：
-   - **`createGsiReceiver(options)`**：原生 `node:http`，默认回环绑定、强制显式配置 token 或显式声明无鉴权、默认 64 KiB body 限流与请求超时、入口即脱敏 `auth`、提供 `/health`、**不做自动去重**、不接受 `perspective` 参数。
+   - **`createGsiReceiver(options)`**：原生 `node:http`，默认回环绑定、强制显式配置 token 或显式声明无鉴权、默认 64 KiB body 限流与请求超时、入口即脱敏 `auth` 并交付 `rawPayload`（录制用）与已校验 `result.payload`（消费用）、默认接受 `POST /` 与 `/gsi`（可用 `path` 覆盖，其余 POST 返回 `404`）、提供 `/health`、同步回调异常经 `onError`（缺省 `console.error`）隔离、**不做自动去重**、不接受 `perspective` 参数。
    - **`verifyGsiToken(provided, expected)` & `generateGsiToken(bytes?)`**：SHA-256 + `timingSafeEqual`（消除长度提前返回侧信道）。
    - **`captureGsiTimestamps()`**：墙钟 ISO + 单调纳秒 `receivedMonotonicNs: bigint`（Mizar 保留本地 4 行 `performance.now()`，因两者原点不同且全仓统一用 `performance.now()`）。
 
-### 3.3 实施顺序与双消费者闭环（先验后发 `0.1.0`）
+### 3.3 实施顺序与双消费者闭环（已完成）
 
-1. **Task 3a-A（`cs2-toolkit`）**：落地 `packages/gsi` + 跨视角 Golden Fixtures（观战全量、Bot 短 ID、`health_c4_preview: 0`、主菜单空包、局部坏字段、普通玩家帧、`rc25-holstered-c4` 原始态），通过 `pnpm check` 与 `pnpm pack` 独立消费者冒烟（验证浏览器打包根入口零 `node:*` 引用），产出候选 tarball。
-2. **Task 3a-B（`cs2-roundsense` 第一验证）**：切换至候选 tarball，**整体删除 `packages/gsi-protocol`**（排查无残留后移除 `zod`）；入口调用 `toPlayerView`，补齐 CLI `engine.ts` 缺失的 `isLocalPlayer` 守卫；更新原 `{ provider: { name: 123 } }` 断言 `400` 的旧 Zod 单测为 L2 局部降级（`204`）；在 `apps/gsi-recorder` 本地修复 `NdjsonWriter`（删误调 `stream.cork()` 的假 `flush()`、补背压）；`onboarding.ts` 切用 `renderGsiCfg`。
-3. **Task 3a-C（`Mizar` 第二验证）**：切换至同一候选 tarball，删除 `packages/telemetry-gsi/src/{parse,blocks,diagnostics}`（15 个重复解析/诊断文件），瘦身为薄 `adapter.ts`（保留 `rc25-holstered-c4` 业务修正）+ `production-config.json`；`gsi-ingress.ts` 切用 `verifyGsiToken` 与 `sanitizeGsiPayload`，保留 Fastify 宿主、`performance.now()`、业务闸门与 `capture-recorder.ts`；`scripts/qualification/build.mjs` 改用 `renderGsiCfg` 生成 `.cfg.template`（核验与现网 SHA-256 指纹兼容性）。
-4. **正式发版**：双仓使用同一候选 tarball 验证通过后发布 `@cs2-toolkit/gsi@0.1.0`，两仓锁定精确版本并合入减法 PR。
+1. **Task 3a-A（`cs2-toolkit` PR #17 & #18）**：落地 `packages/gsi` + 8 组跨视角 Golden Fixtures（观战全量、Bot 短 ID、`health_c4_preview: 0`、主菜单空包、局部坏字段、超 64 条诊断截断、普通玩家帧、`rc25-holstered-c4` 原始态），通过 `pnpm check` 与 `scripts/smoke-gsi.mjs` 独立消费者冒烟（验证浏览器打包根入口零 `node:*` 引用），产出候选 tarball 并补齐 `.github/workflows/release-gsi.yml` 自动化发版工作流。
+2. **正式发版（`gsi-v0.1.0`）**：完成双仓候选 tarball 验证与 `suppressedCount` 收口后，通过 `release-gsi.yml` OIDC Trusted Publishing 正式发布 `@cs2-toolkit/gsi@0.1.0` 至 npm 并生成不可变 GitHub Release。
+3. **Task 3a-B（`cs2-roundsense` PR #30，已合并）**：锁定正式依赖 `@cs2-toolkit/gsi@0.1.0`，**整体删除 `packages/gsi-protocol`** 与 `zod` 依赖；入口调用 `toPlayerView`，补齐 CLI `engine.ts` 缺失的 `isLocalPlayer` 守卫；更新原断言 `400` 的旧 Zod 单测为 L2 局部降级（`204`）；在 `apps/gsi-recorder` 本地修复 `NdjsonWriter`；`onboarding.ts` 切用 `renderGsiCfg`。
+4. **Task 3a-C（`Mizar` PR #1072，已合并）**：锁定正式依赖 `@cs2-toolkit/gsi@0.1.0`，删除 `packages/telemetry-gsi/src/{parse,blocks,diagnostics}` 重复解析/诊断文件，瘦身为薄 `adapter.ts`（保留 `rc25-holstered-c4` 业务修正）+ `production-config.json`；`gsi-ingress.ts` 切用 `verifyGsiToken` 与 `sanitizeGsiPayload`，保留 Fastify 宿主、`performance.now()`、业务闸门与 `capture-recorder.ts`；`scripts/qualification/build.mjs` 改用 `renderGsiCfg` 生成 `.cfg.template`。
 
 > **明确移出 0.1.0**：不建 `./cfg` / `./recording` 子入口；不提供公共 `createJsonlWriter` 与 `createGsiIngress` 状态对象；不在公共解析器中默认改写 `rc25-holstered-c4`；不依赖 `@cs2-toolkit/game-data`；不纳入桌面端落盘与自动修复。
 
@@ -196,7 +196,7 @@
 
 ## 8. 生态其他仓库按领域整理的后续 Issues 清单
 
-除配合 Track 3a 闭环的迁移 PR 外，以下按仓库与领域整理为待办 Issues，择机小步推进：
+随着 Track 3a 双仓迁移 PR（Mizar #1072、RoundSense #30）完成闭环，其余单仓高性价比改进按仓库与领域整理为待办 Issues，择机小步推进：
 
 ### 8.1 `cs2-roundsense`
 
@@ -210,7 +210,7 @@
 ### 8.2 `Mizar`
 
 - **[桌面安全 · P1] `common.ps1` 恢复防覆盖保护（~5 行）**：`Restore-InstalledGsiConfig` 恢复前校验当前 CFG SHA-256，若被外部修改则先归档或保留，与 `Read-GsiConflictJournal` 安全语义对齐。
-- **[桌面减法 · P1] 提升自动发现命中率并降低过度阻断**：补充 `Uninstall\Steam App 730` 注册表源；探索优先按运行中 `cs2.exe` 路径自动决策；随 Track 3a/Node 评估用内置 `node.exe` 共享实现替代 `gsi-discovery.ps1` / `gsi-status.ps1`。
+- **[桌面减法 · P1] 提升自动发现命中率并降低过度阻断**：补充 `Uninstall\Steam App 730` 注册表源；探索优先按运行中 `cs2.exe` 路径自动决策；随后续 Node/TS 共享实现评估，用内置 `node.exe` 方案替代 `gsi-discovery.ps1` / `gsi-status.ps1`。
 - **[经济回放核查 · P1]**：排查历史回放路径是否会触发 `equipment.ts` 模块级实时快照解析，确保回放入口显式使用历史快照或录制事实。
 - **[原生架构清理 · P2]**：评估退役历史 `gamestate_integration_rivalhub_broadcast.cfg` 迁移逻辑；审计非制播空闲态原生轮询与多余 `epoch`/`generation` 门禁；后续修改 Win32 模块时渐进用现有 `windows` crate 替换手写 `extern "system"` 裸 FFI。
 

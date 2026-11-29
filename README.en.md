@@ -18,22 +18,22 @@ For frozen architecture boundaries, versioning rules, and the roadmap, see [SPEC
 
 ## Modules & Installation
 
-> `@cs2-toolkit/game-data`, `@cs2-toolkit/assets`, and `@cs2-toolkit/radar` are published on npm. Remaining modules will be introduced on demand when backed by real consumers.
+> `@cs2-toolkit/game-data`, `@cs2-toolkit/assets`, `@cs2-toolkit/radar`, and `@cs2-toolkit/gsi` are published on npm. Remaining modules will be introduced on demand when backed by real consumers.
 
 ```bash
-npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
+npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar @cs2-toolkit/gsi
 # or
-pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
+pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar @cs2-toolkit/gsi
 ```
 
-| Module                                           | Scope                                                                    | Status                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published `0.1.1` ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data))  |
-| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling              | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/assets))     |
-| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry    | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/radar))      |
-| `@cs2-toolkit/gsi`                               | Zero-dependency GSI parser, receiver, and CFG renderer (`.` / `./node`)  | Design finalized; next up (unpublished)                                          |
-| `@cs2-toolkit/economy`                           | Deterministic economy rule primitives                                    | Scoped down & deferred (awaiting 2nd consumer; decoupled in RoundSense first)    |
-| `crates/spatial`                                 | Candidate Rust spatial crate (Track 4)                                   | Redirected to DAK baseline & TS optimization (Track 5 `crates/desktop` canceled) |
+| Module                                           | Scope                                                                                 | Status                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema)              | Published `0.1.1` ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data))  |
+| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling                           | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/assets))     |
+| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry                 | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/radar))      |
+| [`@cs2-toolkit/gsi`](./packages/gsi)             | Zero-dependency GSI parser, player-view filter, CFG, & Node receiver (`.` / `./node`) | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/gsi))        |
+| `@cs2-toolkit/economy`                           | Deterministic economy rule primitives                                                 | Scoped down & deferred (awaiting 2nd consumer; decoupled in RoundSense first)    |
+| `crates/spatial`                                 | Candidate Rust spatial crate (Track 4)                                                | Redirected to DAK baseline & TS optimization (Track 5 `crates/desktop` canceled) |
 
 ## Quick Start
 
@@ -80,6 +80,7 @@ function LiveRadar({ feed, paused }: { feed: RadarViewSource; paused?: boolean }
 ```
 
 - **Headless / non-React usage**: `@cs2-toolkit/radar` exports `createRadarRenderer`, `RealtimePresenter`, and `ReplaySampler` with zero React dependency. See [packages/radar/README.md](./packages/radar/README.md).
+- **GSI parsing & ingestion**: `@cs2-toolkit/gsi` provides universal pure-JS parsing, `toPlayerView`, and `renderGsiCfg`, while `@cs2-toolkit/gsi/node` provides `createGsiReceiver`, token verification, and dual-clock timestamps. See [packages/gsi/README.md](./packages/gsi/README.md).
 
 ## Development & Lightweight Checks
 
