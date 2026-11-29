@@ -1,7 +1,5 @@
 # @cs2-toolkit/gsi
 
-> **Status**: Pre-release candidate (`0.1.0` pending downstream verification in RoundSense and Mizar).
-
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
 
@@ -20,7 +18,7 @@ pnpm add @cs2-toolkit/gsi
 ## Entry Points
 
 - `@cs2-toolkit/gsi` — Pure JavaScript / TypeScript (browser & Node.js universal, zero `node:*` imports):
-  - `parseGsiPayload(raw)` — Field-level fault-tolerant parser returning Valve `snake_case` types, 3-state block `coverage` (`'present' | 'absent' | 'degraded'`), and bounded `diagnostics` (capped at 64 entries with `truncated`).
+  - `parseGsiPayload(raw)` — Field-level fault-tolerant parser returning Valve `snake_case` types, 3-state block `coverage` (`'present' | 'absent' | 'degraded'`), and bounded `diagnostics` (capped at 64 entries with `suppressedCount`).
   - `parseGsiVector(value)` & `parseGsiDecimal(value)` — Pure parsers for Valve `"x, y, z"` vector strings and decimal strings.
   - `sanitizeGsiPayload(raw)` — Shallow copy stripping top-level `auth`.
   - `toPlayerView(payload)` & `isLocalPlayer(payload)` — Whitelist-based player perspective isolation and `provider.steamid === player.steamid` check.
