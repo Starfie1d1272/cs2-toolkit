@@ -1,0 +1,68 @@
+{
+  "name": "@cs2-toolkit/assets",
+  "version": "0.1.0",
+  "description": "Competitive Counter-Strike 2 radar maps and equipment SVG icons with build provenance, semantic compatibility checks, shared image loader, and sync/extract CLI.",
+  "keywords": [
+    "cs2",
+    "counter-strike",
+    "counter-strike-2",
+    "radar",
+    "assets",
+    "icons",
+    "maps",
+    "esports"
+  ],
+  "homepage": "https://github.com/Starfie1d1272/cs2-toolkit/tree/main/packages/assets#readme",
+  "bugs": {
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit/issues"
+  },
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit.git",
+    "directory": "packages/assets"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "cs2-assets": "./bin/cs2-assets.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "import": "./dist/manifest.js",
+      "default": "./dist/manifest.js"
+    },
+    "./files/*": "./files/*"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "files",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "ASSETS-NOTICE.md"
+  ],
+  "dependencies": {
+    "@cs2-toolkit/game-data": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

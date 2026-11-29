@@ -204,6 +204,12 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vite@8.4.0(esbuild@0.28.2))
 
+  packages/assets:
+    dependencies:
+      '@cs2-toolkit/game-data':
+        specifier: workspace:*
+        version: link:../game-data
+
   packages/game-data: {}
 
 packages:

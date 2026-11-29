@@ -18,7 +18,9 @@
       "outputSha256": "9f51cad686917fe5dd16186fc0f6c9e6ed6ccc2d2e54542959d50631e179305e",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "c83319060e3e882a85ad99bde998eef59f7f6fb963da77c3e7dbd1a21ae4bbd1"
     },
     {
       "buildId": "26879581",
@@ -34,7 +36,9 @@
       "outputSha256": "2e9d278d45305b28194df50e698a5da84858552552ca4aed5162e0ba3434d7e2",
       "width": 1024,
       "height": 1024,
-      "floor": "lower"
+      "floor": "lower",
+      "geometricTransform": "none",
+      "calibrationSha256": "c83319060e3e882a85ad99bde998eef59f7f6fb963da77c3e7dbd1a21ae4bbd1"
     },
     {
       "buildId": "26879581",
@@ -50,7 +54,9 @@
       "outputSha256": "f2823007d24ceb72413e3466c138d80ffea934a98d6b0461e7a80e6e226dadd8",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "9ac2cd47df0702303446001e0e1a36c3deb5f2be787ae0fbf4830af4d159c5c4"
     },
     {
       "buildId": "26879581",
@@ -66,7 +72,9 @@
       "outputSha256": "f2823007d24ceb72413e3466c138d80ffea934a98d6b0461e7a80e6e226dadd8",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -82,7 +90,9 @@
       "outputSha256": "2057f8eb6f8dc73033f36e532b04745250a00ad9a175d55eb2b06fe76d5f6ce2",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "3f87b4d1c690e8091439c4c0d8c87b2bc30ec2ac2b9fcfc86604db2a5bc1b4e9"
     },
     {
       "buildId": "26879581",
@@ -98,7 +108,9 @@
       "outputSha256": "a1d28868c0b0358fe2077e0e68873da1393ed324bc0970864521e20a754c1300",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "3f87b4d1c690e8091439c4c0d8c87b2bc30ec2ac2b9fcfc86604db2a5bc1b4e9"
     },
     {
       "buildId": "26879581",
@@ -114,7 +126,9 @@
       "outputSha256": "f32f77744ef23134bd4e666018404fa7c13aa85ffd6b4518a44460c0cf03d0b6",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "25322ac6c9dcececfe13bb25b74c1684e2008af9a28ade8b73213621dfeb51c0"
     },
     {
       "buildId": "26879581",
@@ -130,7 +144,9 @@
       "outputSha256": "9c973b0a4f995baa42768c96b2e6bf7c8af269da0d1e2dff7b8fb8b7a3ecaa72",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "75e1f6eace34151bee15205c8c857f1590786d974175328778aa7d8ec6e4dd65"
     },
     {
       "buildId": "26879581",
@@ -146,7 +162,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
     },
     {
       "buildId": "26879581",
@@ -162,7 +180,9 @@
       "outputSha256": "acf962f939b0be6865e6af4fab3d2914864ea172b6cac7a63ad454da8b85036e",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
     },
     {
       "buildId": "26879581",
@@ -178,7 +198,9 @@
       "outputSha256": "9d0bf62fa557ab13a0b474b21c13a37d16d9b478b24bff2efb1c0adcef242b36",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -194,7 +216,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "eae358e9246a757ee22a2fee53e7bfef4e4b1ca300753d653b53cb91b6bbe6de"
     },
     {
       "buildId": "26879581",
@@ -210,7 +234,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "dfaef1f28e7f91c63bfcc6707db9ffee76379fe25431c6a63634ad998d5f395b"
     },
     {
       "buildId": "26879581",
@@ -226,7 +252,9 @@
       "outputSha256": "b7df8d792f8cef7aed270e70ec847080ad5fd50fb9387f6297b3453fd22aa4b6",
       "width": 2048,
       "height": 2048,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -242,7 +270,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "316507f2987e81c83d0ef9e60bdb7eb6375766b99359cd39c37b2cc597133ecf"
     },
     {
       "buildId": "26879581",
@@ -258,7 +288,9 @@
       "outputSha256": "94f6eaa37192c2b0532f333254299ff752d05f09f02acc2e13925ef92675ef03",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -274,7 +306,9 @@
       "outputSha256": "2757109df30dd46c79c5523d8aef52c32bd3c68bb6a091f30b23144808a1b31b",
       "width": 2048,
       "height": 2048,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -290,7 +324,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "7df68d99c0f5ea8cb1320a60f765db0a5d7e2a050f2df79dc339991a5b1679d9"
     },
     {
       "buildId": "26879581",
@@ -306,7 +342,9 @@
       "outputSha256": "b3691a3f9a1bd0dfee7f6df80a345bfb335cb6b427f1f433b02bcd9495b58f83",
       "width": 2048,
       "height": 2048,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -322,7 +360,9 @@
       "outputSha256": "7709e355627fdcdbd227e44e97613227826e86bb26ef54fbf0083fd9296518b5",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -338,7 +378,9 @@
       "outputSha256": "b74d999a4980df2da9ee521eb8d103d8eedb8eb9dd2550b5b33b2ce6bfacee13",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -354,7 +396,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "08379a8388a914ca0fae18a2524550d8d72ff0fd88a14f5481571344098759b8"
     },
     {
       "buildId": "26879581",
@@ -370,7 +414,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "81c9d817174d25217fd0019e647dbc8cbe13c724ba85e234ec7f22831f4da464"
     },
     {
       "buildId": "26879581",
@@ -386,7 +432,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "114a54837f1aa2fd5d2b6f12d6f8776bb6cde7efab6c3ad4527ed9970d4db8bf"
     },
     {
       "buildId": "26879581",
@@ -402,7 +450,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "lower",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "114a54837f1aa2fd5d2b6f12d6f8776bb6cde7efab6c3ad4527ed9970d4db8bf"
     },
     {
       "buildId": "26879581",
@@ -418,7 +468,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "e15400e37bc89b24f4b6586601a848f059c1effa7de253f5b69203e518a01725"
     },
     {
       "buildId": "26879581",
@@ -434,7 +486,9 @@
       "outputSha256": "3ffa4c0398e81a3ef17771810d0c43632477a71f276837e6ac89b1448beb9a15",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": "08c3c9c8e86794fe2c357b59aee4d6a4bb9f51b0951859bd70919ce0c0a59546"
     },
     {
       "buildId": "26879581",
@@ -450,7 +504,9 @@
       "outputSha256": "e6977b10366ffce17c7950c83a51ccb1f17c8a1a07946a67dc5f68b7bbf95f62",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -466,7 +522,9 @@
       "outputSha256": "5756c665509e44567f1ff06e8a750cc6612d091569863537f30d231e3443f0c1",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -482,7 +540,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "6bb602efc8a29a8489332755c1d053401d30ebdba1844ff849ceae2dcdfb4fa9"
     },
     {
       "buildId": "26879581",
@@ -498,7 +558,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "lower",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "6bb602efc8a29a8489332755c1d053401d30ebdba1844ff849ceae2dcdfb4fa9"
     },
     {
       "buildId": "26879581",
@@ -514,7 +576,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "default",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "1026a148bb52764a1aef602014d1f91d6b678c9baf188ab240fd10e003c85269"
     },
     {
       "buildId": "26879581",
@@ -530,7 +594,9 @@
       "width": 1024,
       "height": 1024,
       "floor": "lower",
-      "role": "main"
+      "role": "main",
+      "geometricTransform": "none",
+      "calibrationSha256": "1026a148bb52764a1aef602014d1f91d6b678c9baf188ab240fd10e003c85269"
     },
     {
       "buildId": "26879581",
@@ -546,7 +612,9 @@
       "outputSha256": "8b30aecfadb631c1217494f12d2113d923fda95b812f07182851e683eec4ce12",
       "width": 1024,
       "height": 1024,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -562,7 +630,9 @@
       "outputSha256": "17ecb491bae2482753851b390344a0d5b8165cbe69ae732a42a047dd5a73c087",
       "width": 1024,
       "height": 1024,
-      "floor": "default"
+      "floor": "default",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -579,7 +649,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "convoy"
+      "volume": "convoy",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -596,7 +668,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room101"
+      "volume": "room101",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -613,7 +687,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room102"
+      "volume": "room102",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -630,7 +706,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room103"
+      "volume": "room103",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -647,7 +725,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room104"
+      "volume": "room104",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -664,7 +744,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room201"
+      "volume": "room201",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -681,7 +763,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room202"
+      "volume": "room202",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -698,7 +782,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room203"
+      "volume": "room203",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -715,7 +801,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room204"
+      "volume": "room204",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -732,7 +820,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room205"
+      "volume": "room205",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -749,7 +839,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room206"
+      "volume": "room206",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -766,7 +858,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room207"
+      "volume": "room207",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -783,7 +877,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room208"
+      "volume": "room208",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -800,7 +896,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room209"
+      "volume": "room209",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -817,7 +915,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room210"
+      "volume": "room210",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -834,7 +934,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room211"
+      "volume": "room211",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -851,7 +953,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room212"
+      "volume": "room212",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -868,7 +972,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "room301"
+      "volume": "room301",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -885,7 +991,9 @@
       "width": 1024,
       "height": 1025,
       "floor": null,
-      "volume": "room401"
+      "volume": "room401",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -902,7 +1010,9 @@
       "width": 1024,
       "height": 1024,
       "floor": null,
-      "volume": "roomparty"
+      "volume": "roomparty",
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -918,7 +1028,9 @@
       "outputSha256": "6693509dd1c8761672894e06328a0650339b7b16b424573edc9c91df6e2f8111",
       "width": 512,
       "height": 512,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
@@ -934,7 +1046,9 @@
       "outputSha256": "6d66792af44d3d6dd3f8f9c9c7b5227e758bce40540c4588623a7d1d60dfae4f",
       "width": 512,
       "height": 512,
-      "floor": null
+      "floor": null,
+      "geometricTransform": "none",
+      "calibrationSha256": null
     },
     {
       "buildId": "26879581",
