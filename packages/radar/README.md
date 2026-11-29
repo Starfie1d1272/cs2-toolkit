@@ -6,19 +6,15 @@ Framework-agnostic WebGL 2 Counter-Strike 2 radar renderer, real-time presenter,
 
 - `@cs2-toolkit/radar`: `createRadarRenderer`, `RealtimePresenter`, `ReplaySampler` / `sampleReplayState`, `cleanTheme` / `broadcastTheme`, and core types. Zero React dependency, zero binary assets.
 - `@cs2-toolkit/radar/geometry`: Forward world/canvas projection, configurable multi-floor/crop layouts (`clean`, `broadcast`, `canonical`), and inverse pointer picking (`clientPointToNormalized`).
-- `@cs2-toolkit/radar/react`: Optional lightweight `<RadarView>` React wrapper (`react >= 18` optional peer dependency).
+- `@cs2-toolkit/radar/react`: Optional lightweight `<RadarView>` React wrapper and `useRealtimeRadarSource` hook (`react >= 18` optional peer dependency).
 
 ## Quick Start
 
-> For static web deployment, sync radar assets to `public/assets/cs2` first via `npx cs2-assets sync --profile radar --target public/assets/cs2 --clean`. When using the trimmed `radar` profile, fetch the generated `manifest.json` and pass it to `createAssetProvider({ manifest, baseUrl: '/assets/cs2' })`.
+> For static web deployment, sync radar assets to `public/assets/cs2` first via `npx cs2-assets sync --profile radar --target public/assets/cs2 --clean`, then load the deployed `manifest.json` via `loadAssetProvider({ baseUrl: '/assets/cs2' })`.
 
 ```ts
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
-import {
-  checkMapAssetCompatibility,
-  createAssetProvider,
-  type AssetsManifest,
-} from '@cs2-toolkit/assets';
+import { checkMapAssetCompatibility, loadAssetProvider } from '@cs2-toolkit/assets';
 import {
   RealtimePresenter,
   cleanTheme,
@@ -29,8 +25,7 @@ import {
 const snapshot = getLatestSnapshot();
 const nuke = getMap(snapshot, 'de_nuke')!;
 
-const manifest = (await fetch('/assets/cs2/manifest.json').then((r) => r.json())) as AssetsManifest;
-const provider = createAssetProvider({ manifest, baseUrl: '/assets/cs2' });
+const provider = await loadAssetProvider({ baseUrl: '/assets/cs2' });
 const compat = checkMapAssetCompatibility(nuke, provider);
 if (!compat.compatible) {
   throw new Error(`Incompatible radar assets: ${compat.reason}`);
@@ -86,19 +81,35 @@ scheduleDraw();
 // renderer.dispose();
 ```
 
-For React apps, use `<RadarView>` from `@cs2-toolkit/radar/react`:
+For React apps, use `useRealtimeRadarSource` and `<RadarView>` from `@cs2-toolkit/radar/react`:
 
 ```tsx
-import { RadarView } from '@cs2-toolkit/radar/react';
+import { RadarView, useRealtimeRadarSource } from '@cs2-toolkit/radar/react';
+
+const radarSource = useRealtimeRadarSource({
+  source: hostFeed, // or frame: latestFrame
+  paused,
+  revision: matchRevision,
+});
 
 <RadarView
   source={radarSource}
   assetProvider={provider}
   verifiedAssets={compat.verifiedAssets}
   theme={cleanTheme}
+  paused={paused}
   onStatusChange={(status) => console.log(status)}
 />;
 ```
+
+### `useRealtimeRadarSource` Input & Pause Semantics
+
+- **`frame` prop behavior** (when not passing `source`):
+  - `RadarViewFrame`: ingests and advances to the new frame.
+  - `undefined`: preserves the current presenter state and presentation history (useful for brief stream gaps / freeze).
+  - `null`: actively resets `RealtimePresenter` history (useful for prolonged disconnects or match switches).
+- **External subscription (`source: RadarViewSource`) + `paused`**: `paused` only freezes presentation time (`frozenAt`) for rendering; it does **not** block the underlying `source.subscribe` from continuing to ingest incoming business data.
+- **Custom `source` compatibility**: `<RadarView source={...} />` remains fully compatible with any custom `RadarRenderSource` (such as replay/seek sources).
 
 ## License
 

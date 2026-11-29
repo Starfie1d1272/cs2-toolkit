@@ -31,14 +31,15 @@ if (compat.compatible) {
 
 ### Deployed / Trimmed Profile (`sync --profile radar`)
 
-When deploying a trimmed `radar` profile to `public/assets/cs2`, load the synced `manifest.json` so the provider only advertises assets actually present on disk:
+When deploying a trimmed `radar` profile to `public/assets/cs2`, use `loadAssetProvider({ baseUrl })` to fetch and validate `manifest.json` with in-flight Promise deduplication by normalized `baseUrl` (failed fetches or invalid manifests are evicted immediately so subsequent retries succeed):
 
 ```ts
-import { createAssetProvider, type AssetsManifest } from '@cs2-toolkit/assets';
+import { loadAssetProvider } from '@cs2-toolkit/assets';
 
-const manifest = (await fetch('/assets/cs2/manifest.json').then((r) => r.json())) as AssetsManifest;
-const provider = createAssetProvider({ manifest, baseUrl: '/assets/cs2' });
+const provider = await loadAssetProvider({ baseUrl: '/assets/cs2' });
 ```
+
+If you already have a preloaded or custom `AssetsManifest` in memory, you can still instantiate directly via `createAssetProvider({ manifest, baseUrl: '/assets/cs2' })`.
 
 > **Important**: Images returned by `provider.loadImage(url, signal)` are owned by the provider's bounded LRU cache. Renderers only borrow the returned `HTMLImageElement | ImageBitmap` and must **never** destroy or mutate it.
 
