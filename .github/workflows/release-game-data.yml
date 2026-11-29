@@ -220,7 +220,7 @@ jobs:
         if: steps.artifact.outputs.exists == 'false'
         env:
           TARBALL: ${{ steps.artifact.outputs.tarball }}
-        run: npm publish "$TARBALL" --access public
+        run: npm publish "./$TARBALL" --access public
 
       - name: Create or verify immutable GitHub Release
         env:
