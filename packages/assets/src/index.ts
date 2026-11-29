@@ -20,6 +20,7 @@ export {
   type RadarIconAssetDescriptor,
   type RadarImageSource,
   type RadarMapAssetDescriptor,
+  type VerifiedMapAssets,
 } from './types.js';
 
 export { checkMapAssetCompatibility } from './compatibility.js';

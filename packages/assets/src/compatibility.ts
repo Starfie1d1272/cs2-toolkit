@@ -30,25 +30,25 @@ function resolveFloorAsset(
   return record[floor] ?? null;
 }
 
+function fail(status: 'incomplete' | 'mismatch', reason: string): MapAssetCompatibilityResult {
+  return {
+    status,
+    compatible: false,
+    verifiedAssets: null,
+    reason,
+  };
+}
+
 /**
  * 语义兼容校验：保留 `@cs2-toolkit/game-data` 原有 `isMapRadarCompatible()` 不改动，
- * 在此提供 5 态语义兼容判定：
- * - `strict-match`：官方同源且完整元数据 + PNG 字节哈希完全一致
- * - `semantic-match`：官方同源（calibrationSha256 + 全部必需楼层 vtexSha256 + 1024x1024 + geometricTransform === 'none' + 非空 outputSha256），仅 PNG 编码字节不同
- * - `custom-declared`：显式声明 `origin: 'custom'` 且绑定匹配的 `calibrationSha256` 与 1024x1024 尺寸
- * - `incomplete`：缺少必需楼层，或官方素材缺少 vtexSha256 / outputSha256 / calibrationSha256 / 有效宽高 / geometricTransform 依据
- * - `mismatch`：校准哈希、源纹理 `vtexSha256`、尺寸、mapId/floor 或几何变形声明不匹配
+ * 在此提供 5 态语义兼容判定；`compatible === true` 时附带绑定了具体已核验资源的 `verifiedAssets`。
  */
 export function checkMapAssetCompatibility(
   gameDataMap: MapDefinition,
   providerOrAssets: MapAssetsInput,
 ): MapAssetCompatibilityResult {
   if (!gameDataMap.radarAssets) {
-    return {
-      status: 'incomplete',
-      compatible: false,
-      reason: `Map "${gameDataMap.id}" has no radarAssets metadata in game-data.`,
-    };
+    return fail('incomplete', `Map "${gameDataMap.id}" has no radarAssets metadata in game-data.`);
   }
 
   const requiredFloors: RadarAssetFloor[] =
@@ -63,20 +63,18 @@ export function checkMapAssetCompatibility(
   for (const floor of requiredFloors) {
     const expected = gameDataMap.radarAssets[floor];
     if (!expected) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Map "${gameDataMap.id}" is missing game-data radarAssets.${floor} metadata.`,
-      };
+      return fail(
+        'incomplete',
+        `Map "${gameDataMap.id}" is missing game-data radarAssets.${floor} metadata.`,
+      );
     }
 
     const actual = resolveFloorAsset(providerOrAssets, gameDataMap.id, floor);
     if (!actual) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Missing required radar asset for "${gameDataMap.id}" floor "${floor}".`,
-      };
+      return fail(
+        'incomplete',
+        `Missing required radar asset for "${gameDataMap.id}" floor "${floor}".`,
+      );
     }
 
     resolved.push({ floor, expected, actual });
@@ -84,14 +82,14 @@ export function checkMapAssetCompatibility(
 
   let hasCustom = false;
   let hasOutputByteDifference = false;
+  const verifiedFloors: Partial<Record<RadarAssetFloor, RadarMapAssetDescriptor>> = {};
 
   for (const { floor, expected, actual } of resolved) {
     if (actual.mapId !== gameDataMap.id || actual.floor !== floor) {
-      return {
-        status: 'mismatch',
-        compatible: false,
-        reason: `Asset identity mismatch: expected ${gameDataMap.id}/${floor}, got ${actual.mapId}/${actual.floor}.`,
-      };
+      return fail(
+        'mismatch',
+        `Asset identity mismatch: expected ${gameDataMap.id}/${floor}, got ${actual.mapId}/${actual.floor}.`,
+      );
     }
 
     if (
@@ -100,11 +98,7 @@ export function checkMapAssetCompatibility(
       actual.width <= 0 ||
       actual.height <= 0
     ) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Missing valid dimensions on ${gameDataMap.id}/${floor}.`,
-      };
+      return fail('incomplete', `Missing valid dimensions on ${gameDataMap.id}/${floor}.`);
     }
 
     if (
@@ -113,91 +107,86 @@ export function checkMapAssetCompatibility(
       actual.width !== expected.width ||
       actual.height !== expected.height
     ) {
-      return {
-        status: 'mismatch',
-        compatible: false,
-        reason: `Dimension mismatch on ${gameDataMap.id}/${floor}: expected ${expected.width}x${expected.height} (1024x1024), got ${actual.width}x${actual.height}.`,
-      };
+      return fail(
+        'mismatch',
+        `Dimension mismatch on ${gameDataMap.id}/${floor}: expected ${expected.width}x${expected.height} (1024x1024), got ${actual.width}x${actual.height}.`,
+      );
     }
 
     if (!isValidSha256(actual.calibrationSha256)) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Missing or invalid calibrationSha256 on ${gameDataMap.id}/${floor}.`,
-      };
+      return fail(
+        'incomplete',
+        `Missing or invalid calibrationSha256 on ${gameDataMap.id}/${floor}.`,
+      );
     }
 
     if (actual.calibrationSha256 !== gameDataMap.calibration.calibrationSha256) {
-      return {
-        status: 'mismatch',
-        compatible: false,
-        reason: `calibrationSha256 mismatch on ${gameDataMap.id}/${floor}.`,
-      };
+      return fail('mismatch', `calibrationSha256 mismatch on ${gameDataMap.id}/${floor}.`);
     }
 
     if (actual.origin === 'custom') {
       if (actual.geometricTransform !== undefined && actual.geometricTransform !== 'none') {
-        return {
-          status: 'mismatch',
-          compatible: false,
-          reason: `Unsupported geometricTransform "${actual.geometricTransform}" on custom asset ${gameDataMap.id}/${floor}.`,
-        };
+        return fail(
+          'mismatch',
+          `Unsupported geometricTransform "${actual.geometricTransform}" on custom asset ${gameDataMap.id}/${floor}.`,
+        );
       }
       hasCustom = true;
+      verifiedFloors[floor] = actual;
       continue;
     }
 
-    // Official asset: must have complete provenance and geometricTransform === 'none'
     if (actual.geometricTransform === undefined) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Missing geometricTransform declaration on official asset ${gameDataMap.id}/${floor}.`,
-      };
+      return fail(
+        'incomplete',
+        `Missing geometricTransform declaration on official asset ${gameDataMap.id}/${floor}.`,
+      );
     }
 
     if (actual.geometricTransform !== 'none') {
-      return {
-        status: 'mismatch',
-        compatible: false,
-        reason: `Unsupported geometricTransform "${actual.geometricTransform}" on official asset ${gameDataMap.id}/${floor}.`,
-      };
+      return fail(
+        'mismatch',
+        `Unsupported geometricTransform "${actual.geometricTransform}" on official asset ${gameDataMap.id}/${floor}.`,
+      );
     }
 
     if (!isValidSha256(expected.vtexSha256) || !isValidSha256(actual.vtexSha256)) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Missing or invalid vtexSha256 on official asset ${gameDataMap.id}/${floor}.`,
-      };
+      return fail(
+        'incomplete',
+        `Missing or invalid vtexSha256 on official asset ${gameDataMap.id}/${floor}.`,
+      );
     }
 
     if (actual.vtexSha256 !== expected.vtexSha256) {
-      return {
-        status: 'mismatch',
-        compatible: false,
-        reason: `vtexSha256 mismatch on official asset ${gameDataMap.id}/${floor}.`,
-      };
+      return fail('mismatch', `vtexSha256 mismatch on official asset ${gameDataMap.id}/${floor}.`);
     }
 
     if (!isValidSha256(actual.outputSha256)) {
-      return {
-        status: 'incomplete',
-        compatible: false,
-        reason: `Missing or invalid outputSha256 on official asset ${gameDataMap.id}/${floor}.`,
-      };
+      return fail(
+        'incomplete',
+        `Missing or invalid outputSha256 on official asset ${gameDataMap.id}/${floor}.`,
+      );
     }
 
     if (actual.outputSha256 !== expected.pngSha256) {
       hasOutputByteDifference = true;
     }
+
+    verifiedFloors[floor] = actual;
   }
+
+  const verifiedAssets = {
+    mapId: gameDataMap.id,
+    calibrationSha256: gameDataMap.calibration.calibrationSha256,
+    requiredFloors,
+    floors: verifiedFloors,
+  };
 
   if (hasCustom) {
     return {
       status: 'custom-declared',
       compatible: true,
+      verifiedAssets,
     };
   }
 
@@ -205,6 +194,7 @@ export function checkMapAssetCompatibility(
     return {
       status: 'semantic-match',
       compatible: true,
+      verifiedAssets,
       reason:
         'PNG output bytes differ from game-data snapshot, but calibrationSha256, vtexSha256, outputSha256 presence, and geometry match.',
     };
@@ -213,5 +203,6 @@ export function checkMapAssetCompatibility(
   return {
     status: 'strict-match',
     compatible: true,
+    verifiedAssets,
   };
 }

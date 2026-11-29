@@ -66,7 +66,7 @@ export interface AssetsManifestRadarEntry {
   readonly filePath: string;
   readonly outputSha256: string;
   readonly geometricTransform: 'none';
-  readonly calibrationSha256: string;
+  readonly calibrationSha256: string | null;
 }
 
 export interface AssetsManifestIconEntry {
@@ -92,9 +92,17 @@ export interface AssetsManifest {
 export type MapAssetCompatibilityStatus =
   'strict-match' | 'semantic-match' | 'custom-declared' | 'mismatch' | 'incomplete';
 
+export interface VerifiedMapAssets {
+  readonly mapId: string;
+  readonly calibrationSha256: string;
+  readonly requiredFloors: readonly RadarAssetFloor[];
+  readonly floors: Readonly<Partial<Record<RadarAssetFloor, RadarMapAssetDescriptor>>>;
+}
+
 export interface MapAssetCompatibilityResult {
   readonly status: MapAssetCompatibilityStatus;
   readonly compatible: boolean;
+  readonly verifiedAssets: VerifiedMapAssets | null;
   readonly reason?: string;
 }
 

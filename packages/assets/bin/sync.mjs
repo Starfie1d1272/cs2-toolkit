@@ -14,7 +14,26 @@ function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
-function resolveInside(baseDir, relPath, label) {
+function realpathWithNearestAncestor(dirPath) {
+  const abs = path.resolve(dirPath);
+  const missingSegments = [];
+  let probe = abs;
+  while (!fs.existsSync(probe)) {
+    const parent = path.dirname(probe);
+    if (parent === probe) break;
+    missingSegments.unshift(path.basename(probe));
+    probe = parent;
+  }
+  const realBase = fs.existsSync(probe) ? fs.realpathSync(probe) : probe;
+  return path.join(realBase, ...missingSegments);
+}
+
+function isSameOrInside(candidate, parent) {
+  const rel = path.relative(parent, candidate);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function resolveInside(baseDir, relPath, expectedSubdir, label) {
   if (
     typeof relPath !== 'string' ||
     relPath.length === 0 ||
@@ -23,6 +42,9 @@ function resolveInside(baseDir, relPath, label) {
     relPath.split('/').includes('..')
   ) {
     throw new Error(`Invalid ${label} path: "${String(relPath)}"`);
+  }
+  if (!relPath.startsWith(`${expectedSubdir}/`)) {
+    throw new Error(`Invalid ${label} path "${relPath}": must reside under "${expectedSubdir}/".`);
   }
   const resolved = path.resolve(baseDir, relPath);
   const prefix = baseDir.endsWith(path.sep) ? baseDir : baseDir + path.sep;
@@ -52,9 +74,16 @@ export function syncAssets({
   const resolvedSource = path.resolve(filesRoot ?? source);
   const resolvedTarget = path.resolve(target);
 
-  // Step 1: Reject self-sync / self-delete and validate manifest structure & paths
-  if (resolvedSource === resolvedTarget) {
-    throw new Error('Sync --source and --target cannot point to the same directory.');
+  // Step 1: Reject equal or nested/overlapping directories and validate manifest
+  const canonicalSource = realpathWithNearestAncestor(resolvedSource);
+  const canonicalTarget = realpathWithNearestAncestor(resolvedTarget);
+  if (
+    isSameOrInside(canonicalSource, canonicalTarget) ||
+    isSameOrInside(canonicalTarget, canonicalSource)
+  ) {
+    throw new Error(
+      'Sync --source and --target cannot be the same directory or nested inside each other.',
+    );
   }
 
   const manifestPath = path.join(resolvedSource, 'manifest.json');
@@ -80,13 +109,29 @@ export function syncAssets({
       : availableIcons;
   const selectedMaps = sourceManifest.maps;
 
-  // Step 2: Validate all paths and verify all source files & SHA-256 hashes BEFORE any --clean or write
+  // Step 2: Validate all paths, reject escaping symlinks, and verify SHA-256 BEFORE --clean or writes
   const copyPlan = [];
-  for (const entry of [...selectedMaps, ...selectedIcons]) {
-    const src = resolveInside(resolvedSource, entry.filePath, 'source');
-    const dest = resolveInside(resolvedTarget, entry.filePath, 'target');
+  const entriesWithSubdir = [
+    ...selectedMaps.map((entry) => ({ entry, subdir: 'maps' })),
+    ...selectedIcons.map((entry) => ({ entry, subdir: 'icons' })),
+  ];
+
+  for (const { entry, subdir } of entriesWithSubdir) {
+    const src = resolveInside(resolvedSource, entry.filePath, subdir, 'source');
+    const dest = resolveInside(resolvedTarget, entry.filePath, subdir, 'target');
     if (!fs.existsSync(src)) {
       throw new Error(`Missing source asset file: ${src}`);
+    }
+    const stat = fs.lstatSync(src);
+    if (stat.isSymbolicLink()) {
+      const realSrc = fs.realpathSync(src);
+      if (!isSameOrInside(realSrc, canonicalSource)) {
+        throw new Error(`Symlink escapes source directory: ${entry.filePath}`);
+      }
+    }
+    const realSrcFile = fs.realpathSync(src);
+    if (!isSameOrInside(realSrcFile, canonicalSource)) {
+      throw new Error(`Resolved source file escapes source directory: ${entry.filePath}`);
     }
     const actualSha = sha256File(src);
     if (actualSha !== entry.outputSha256) {

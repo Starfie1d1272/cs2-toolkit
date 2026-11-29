@@ -115,11 +115,95 @@ describe('cs2-assets sync CLI', () => {
     expect(fs.existsSync(staleIcon)).toBe(false);
   });
 
-  it('enforces source !== target, blocks path traversal before --clean, and forbids radar -> competitive upgrade', () => {
+  it('enforces non-overlapping source/target, subdir whitelist, symlink boundary, and forbids radar -> competitive upgrade', () => {
     const dir = makeTempDir();
     expect(() => syncAssets({ profile: 'radar', source: dir, target: dir })).toThrow(
-      /same directory/,
+      /same directory or nested/,
     );
+
+    // Nested target inside source and source inside target must both be rejected
+    const outer = makeTempDir();
+    const inner = path.join(outer, 'sub', 'nested');
+    fs.mkdirSync(inner, { recursive: true });
+    expect(() =>
+      syncAssets({ profile: 'radar', source: outer, target: inner, clean: true }),
+    ).toThrow(/same directory or nested/);
+    expect(() =>
+      syncAssets({ profile: 'radar', source: inner, target: outer, clean: true }),
+    ).toThrow(/same directory or nested/);
+
+    // Non-maps/icons filePath must be rejected
+    const wrongSubdirSource = makeTempDir();
+    fs.writeFileSync(
+      path.join(wrongSubdirSource, 'manifest.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        profile: 'radar',
+        buildId: '26879581',
+        sourceTier: 'valve-extracted',
+        rightsHolder: 'Valve Corporation and applicable licensors',
+        coveredByToolkitCodeLicense: false,
+        maps: [
+          {
+            buildId: '26879581',
+            kind: 'radar',
+            id: 'de_mirage',
+            role: 'main',
+            floor: 'default',
+            width: 1024,
+            height: 1024,
+            source: { vpkPath: 'pak01_dir.vpk', path: 'x', sha256: '0'.repeat(64) },
+            filePath: 'other/de_mirage.png',
+            outputSha256: '0'.repeat(64),
+            geometricTransform: 'none',
+            calibrationSha256: '0'.repeat(64),
+          },
+        ],
+        icons: [],
+      }),
+    );
+    expect(() =>
+      syncAssets({ profile: 'radar', source: wrongSubdirSource, target: makeTempDir() }),
+    ).toThrow(/must reside under "maps\/"/);
+
+    // Symlink escaping source directory must be rejected
+    const symSource = makeTempDir();
+    const outsideFile = path.join(makeTempDir(), 'secret.png');
+    fs.writeFileSync(outsideFile, 'outside');
+    const mapsDir = path.join(symSource, 'maps', 'de_mirage');
+    fs.mkdirSync(mapsDir, { recursive: true });
+    fs.symlinkSync(outsideFile, path.join(mapsDir, 'default.000000000000.png'));
+    fs.writeFileSync(
+      path.join(symSource, 'manifest.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        profile: 'radar',
+        buildId: '26879581',
+        sourceTier: 'valve-extracted',
+        rightsHolder: 'Valve Corporation and applicable licensors',
+        coveredByToolkitCodeLicense: false,
+        maps: [
+          {
+            buildId: '26879581',
+            kind: 'radar',
+            id: 'de_mirage',
+            role: 'main',
+            floor: 'default',
+            width: 1024,
+            height: 1024,
+            source: { vpkPath: 'pak01_dir.vpk', path: 'x', sha256: '0'.repeat(64) },
+            filePath: 'maps/de_mirage/default.000000000000.png',
+            outputSha256: '0'.repeat(64),
+            geometricTransform: 'none',
+            calibrationSha256: '0'.repeat(64),
+          },
+        ],
+        icons: [],
+      }),
+    );
+    expect(() =>
+      syncAssets({ profile: 'radar', source: symSource, target: makeTempDir() }),
+    ).toThrow(/Symlink escapes source directory/);
 
     // radar source manifest cannot be upgraded to competitive
     const radarSource = makeTempDir();

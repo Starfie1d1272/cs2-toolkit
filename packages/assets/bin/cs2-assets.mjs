@@ -99,9 +99,27 @@ async function main() {
       maps,
       allowUnpinnedCli: Boolean(flags['allow-unpinned-cli']),
     });
+    const counts = {
+      verified: 0,
+      'unverified-unknown-build': 0,
+      'calibration-mismatch': 0,
+    };
+    const flagged = [];
+    for (const item of result.verificationSummary) {
+      counts[item.verificationStatus] = (counts[item.verificationStatus] ?? 0) + 1;
+      if (item.verificationStatus !== 'verified') {
+        flagged.push(`${item.mapId}/${item.floor} (${item.verificationStatus})`);
+      }
+    }
     console.log(
       `Extracted ${result.count} radar overview PNGs (radar-only) for build ${result.buildId} -> ${result.output}`,
     );
+    console.log(
+      `Calibration verification: verified=${counts.verified}, unverified-unknown-build=${counts['unverified-unknown-build']}, calibration-mismatch=${counts['calibration-mismatch']}`,
+    );
+    if (flagged.length > 0) {
+      console.log(`Unverified or mismatched layers: ${flagged.join(', ')}`);
+    }
     return;
   }
 

@@ -11,11 +11,18 @@ describe('checkMapAssetCompatibility', () => {
   const snapshot = getLatestSnapshot();
   const provider = createAssetProvider({ baseUrl: '/assets/cs2' });
 
-  it('returns strict-match for all 10 competitive maps from default provider', () => {
+  it('returns strict-match with bound verifiedAssets for all 10 competitive maps from default provider', () => {
     for (const mapId of COMPETITIVE_MAP_IDS) {
       const gdMap = getMap(snapshot, mapId)!;
       const res = checkMapAssetCompatibility(gdMap, provider);
-      expect(res).toEqual({ status: 'strict-match', compatible: true });
+      expect(res.status).toBe('strict-match');
+      expect(res.compatible).toBe(true);
+      expect(res.verifiedAssets).not.toBeNull();
+      expect(res.verifiedAssets!.mapId).toBe(mapId);
+      expect(res.verifiedAssets!.calibrationSha256).toBe(gdMap.calibration.calibrationSha256);
+      for (const floor of res.verifiedAssets!.requiredFloors) {
+        expect(res.verifiedAssets!.floors[floor]).toEqual(provider.getMapAsset(mapId, floor));
+      }
     }
   });
 
@@ -117,7 +124,13 @@ describe('checkMapAssetCompatibility', () => {
       },
     });
     const res = checkMapAssetCompatibility(nuke, customProvider);
-    expect(res).toEqual({ status: 'custom-declared', compatible: true });
+    expect(res.status).toBe('custom-declared');
+    expect(res.compatible).toBe(true);
+    expect(res.verifiedAssets).toMatchObject({
+      mapId: 'de_nuke',
+      calibrationSha256: nuke.calibration.calibrationSha256,
+      requiredFloors: ['default', 'lower'],
+    });
   });
 
   it('returns incomplete when a required floor (e.g. de_nuke lower) is missing', () => {
@@ -126,6 +139,7 @@ describe('checkMapAssetCompatibility', () => {
     const res = checkMapAssetCompatibility(nuke, { default: onlyDefault, lower: null });
     expect(res.status).toBe('incomplete');
     expect(res.compatible).toBe(false);
+    expect(res.verifiedAssets).toBeNull();
   });
 
   it('returns mismatch on calibration, vtexSha256, dimension, or geometricTransform discrepancies', () => {
