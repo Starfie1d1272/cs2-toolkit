@@ -35,7 +35,7 @@ describe('createGsiReceiver', () => {
     }
   });
 
-  it('serves /health, enforces token, size limit, JSON/root checks, and delivers sanitized L2 frames', async () => {
+  it('serves /health, enforces token, size limit, paths, JSON/root checks, and delivers sanitized rawPayload + L2 frames', async () => {
     const frames: GsiReceiverFrame[] = [];
     const rejects: GsiRejectInfo[] = [];
     const token = generateGsiToken();
@@ -57,6 +57,18 @@ describe('createGsiReceiver', () => {
 
     const getRootRes = await fetch(baseUrl);
     expect(getRootRes.status).toBe(405);
+
+    const wrongPathRes = await fetch(`${baseUrl}/other`, {
+      method: 'POST',
+      body: JSON.stringify({ auth: { token } }),
+    });
+    expect(wrongPathRes.status).toBe(404);
+
+    const postHealthRes = await fetch(`${baseUrl}/health`, {
+      method: 'POST',
+      body: JSON.stringify({ auth: { token } }),
+    });
+    expect(postHealthRes.status).toBe(404);
 
     const badTokenRes = await fetch(baseUrl, {
       method: 'POST',
@@ -86,53 +98,87 @@ describe('createGsiReceiver', () => {
     });
     expect(tooLargeRes.status).toBe(413);
 
-    // Valid JSON object with single bad field -> L2 degraded, still 204!
-    const degradedRes = await fetch(baseUrl, {
+    // Valid JSON object with single bad field + unknown field -> L2 degraded, still 204, rawPayload keeps unknown field without auth
+    const degradedRes = await fetch(`${baseUrl}/gsi`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ auth: { token }, provider: { name: 123, appid: 730 } }),
+      body: JSON.stringify({
+        auth: { token },
+        provider: { name: 123, appid: 730 },
+        custom_valve_field: 'preserved',
+      }),
     });
     expect(degradedRes.status).toBe(204);
 
-    // Second valid frame -> seq increments to 1
-    const okRes = await fetch(baseUrl, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ auth: { token }, round: { phase: 'live' } }),
-    });
-    expect(okRes.status).toBe(204);
+    // Two identical consecutive heartbeats -> both delivered (no deduplication)
+    const hbPayload = JSON.stringify({ auth: { token }, round: { phase: 'live' } });
+    const hb1 = await fetch(baseUrl, { method: 'POST', body: hbPayload });
+    const hb2 = await fetch(baseUrl, { method: 'POST', body: hbPayload });
+    expect(hb1.status).toBe(204);
+    expect(hb2.status).toBe(204);
 
-    expect(receiver.accepted()).toBe(2);
-    expect(receiver.rejected()).toBe(5);
-    expect(rejects.map((r) => r.statusCode)).toEqual([405, 401, 400, 400, 413]);
+    expect(receiver.accepted()).toBe(3);
+    expect(receiver.rejected()).toBe(7);
+    expect(rejects.map((r) => r.statusCode)).toEqual([405, 404, 404, 401, 400, 400, 413]);
 
-    expect(frames).toHaveLength(2);
+    expect(frames).toHaveLength(3);
     expect(frames[0]!.seq).toBe(0);
     expect(frames[0]!.result.ok).toBe(true);
-    expect(frames[0]!.result.coverage.provider).toBe('degraded');
-    expect(frames[0]!.result.payload?.provider?.appid).toBe(730);
-    expect('auth' in (frames[0]!.result.payload as Record<string, unknown>)).toBe(false);
+    if (frames[0]!.result.ok) {
+      expect(frames[0]!.result.coverage.provider).toBe('degraded');
+      expect(frames[0]!.result.payload.provider?.appid).toBe(730);
+    }
+    expect('auth' in frames[0]!.rawPayload).toBe(false);
+    expect(frames[0]!.rawPayload.custom_valve_field).toBe('preserved');
     expect(typeof frames[0]!.receivedAt).toBe('string');
     expect(typeof frames[0]!.receivedMonotonicNs).toBe('bigint');
 
     expect(frames[1]!.seq).toBe(1);
-    expect(frames[1]!.result.payload?.round?.phase).toBe('live');
+    expect(frames[2]!.seq).toBe(2);
   });
 
-  it('supports explicit { mode: "none" } auth', async () => {
-    const frames: GsiReceiverFrame[] = [];
+  it('isolates synchronous errors thrown in onFrame and onReject via onError', async () => {
+    const errors: Array<{ source: string; message: string }> = [];
+    const seenSeqs: number[] = [];
+
     const receiver = createGsiReceiver({
       auth: { mode: 'none' },
-      onFrame: (frame) => frames.push(frame),
+      path: '/custom',
+      onFrame: (frame) => {
+        seenSeqs.push(frame.seq);
+        if (frame.seq === 0) throw new Error('boom-frame');
+      },
+      onReject: () => {
+        throw new Error('boom-reject');
+      },
+      onError: (err, source) => {
+        errors.push({ source, message: (err as Error).message });
+      },
     });
     receivers.push(receiver);
 
     const { host, port } = await receiver.listen();
-    const res = await fetch(`http://${host}:${port}`, {
+    const baseUrl = `http://${host}:${port}`;
+
+    const r404 = await fetch(baseUrl, { method: 'POST', body: '{}' });
+    expect(r404.status).toBe(404);
+
+    const r1 = await fetch(`${baseUrl}/custom`, {
       method: 'POST',
       body: JSON.stringify({ map: { name: 'de_dust2' } }),
     });
-    expect(res.status).toBe(204);
-    expect(frames[0]!.result.payload?.map?.name).toBe('de_dust2');
+    expect(r1.status).toBe(204);
+
+    const r2 = await fetch(`${baseUrl}/custom`, {
+      method: 'POST',
+      body: JSON.stringify({ map: { name: 'de_mirage' } }),
+    });
+    expect(r2.status).toBe(204);
+
+    expect(seenSeqs).toEqual([0, 1]);
+    expect(errors).toEqual([
+      { source: 'onReject', message: 'boom-reject' },
+      { source: 'onFrame', message: 'boom-frame' },
+    ]);
   });
 });

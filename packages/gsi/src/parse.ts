@@ -21,11 +21,34 @@ import type {
   GsiRoundPhase,
   GsiTeamInfo,
   GsiTeamSide,
+  GsiVector3,
   GsiWeapon,
   GsiWeaponState,
 } from './types.js';
 
 export const MAX_GSI_DIAGNOSTICS = 64;
+
+const DECIMAL_RE = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
+const ROUND_WIN_RE = /^(ct|t)_win_(elimination|bomb|defuse|time)$/i;
+
+export function parseGsiDecimal(value: unknown): number | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!DECIMAL_RE.test(trimmed)) return undefined;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+export function parseGsiVector(value: unknown): GsiVector3 | undefined {
+  if (typeof value !== 'string') return undefined;
+  const parts = value.split(',');
+  if (parts.length !== 3) return undefined;
+  const x = parseGsiDecimal(parts[0]);
+  const y = parseGsiDecimal(parts[1]);
+  const z = parseGsiDecimal(parts[2]);
+  if (x === undefined || y === undefined || z === undefined) return undefined;
+  return { x, y, z };
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -91,6 +114,32 @@ function readString(
   return undefined;
 }
 
+function readVectorString(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  tracker: BlockTracker,
+): string | undefined {
+  if (!Object.hasOwn(record, key) || record[key] === undefined) return undefined;
+  const val = record[key];
+  if (typeof val === 'string' && parseGsiVector(val) !== undefined) return val;
+  tracker.emit('invalid_field', `${path}.${key}`);
+  return undefined;
+}
+
+function readDecimalString(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  tracker: BlockTracker,
+): string | undefined {
+  if (!Object.hasOwn(record, key) || record[key] === undefined) return undefined;
+  const val = record[key];
+  if (typeof val === 'string' && parseGsiDecimal(val) !== undefined) return val;
+  tracker.emit('invalid_field', `${path}.${key}`);
+  return undefined;
+}
+
 function readNumber(
   record: Record<string, unknown>,
   key: string,
@@ -151,6 +200,28 @@ function readEnum<T extends string>(
   return normalized;
 }
 
+function readNullableEnum<T extends string>(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  tracker: BlockTracker,
+  normalize: (raw: string) => T | undefined,
+): T | null | undefined {
+  if (!Object.hasOwn(record, key) || record[key] === undefined) return undefined;
+  const val = record[key];
+  if (val === null) return null;
+  if (typeof val !== 'string') {
+    tracker.emit('invalid_field', `${path}.${key}`);
+    return undefined;
+  }
+  const normalized = normalize(val);
+  if (normalized === undefined) {
+    tracker.emit('unknown_enum', `${path}.${key}`);
+    return undefined;
+  }
+  return normalized;
+}
+
 function normalizeTeamSide(raw: string): GsiTeamSide | undefined {
   const upper = raw.toUpperCase();
   if (upper === 'CT' || upper === 'T') return upper;
@@ -189,10 +260,14 @@ function normalizeRoundBomb(raw: string): GsiRoundBombState | undefined {
   switch (raw.toLowerCase()) {
     case 'planted':
       return 'planted';
+    case 'exploding':
+      return 'exploding';
     case 'exploded':
       return 'exploded';
     case 'defused':
       return 'defused';
+    case 'dropped':
+      return 'dropped';
     default:
       return undefined;
   }
@@ -309,8 +384,6 @@ function parseTeamInfo(raw: unknown, path: string, tracker: BlockTracker): GsiTe
   return out;
 }
 
-const ROUND_WIN_RE = /^(ct|t)_win_(elimination|bomb|defuse|time)$/i;
-
 function parseRoundWins(
   raw: unknown,
   path: string,
@@ -320,7 +393,7 @@ function parseRoundWins(
     tracker.emit('invalid_field', path);
     return undefined;
   }
-  const out: Record<string, string> = {};
+  const out = Object.create(null) as Record<string, string>;
   for (const [key, val] of Object.entries(raw)) {
     if (!/^\d+$/.test(key) || Number(key) <= 0 || typeof val !== 'string') {
       tracker.emit('invalid_field', `${path}.${key}`);
@@ -328,7 +401,6 @@ function parseRoundWins(
     }
     if (!ROUND_WIN_RE.test(val.trim())) {
       tracker.emit('unknown_enum', `${path}.${key}`);
-      continue;
     }
     out[key] = val;
   }
@@ -386,9 +458,9 @@ function parseRoundBlock(
   const out: GsiRound = {};
   const phase = readEnum(raw, 'phase', 'round', tracker, normalizeRoundPhase);
   if (phase !== undefined) out.phase = phase;
-  const bomb = readEnum(raw, 'bomb', 'round', tracker, normalizeRoundBomb);
+  const bomb = readNullableEnum(raw, 'bomb', 'round', tracker, normalizeRoundBomb);
   if (bomb !== undefined) out.bomb = bomb;
-  const winTeam = readEnum(raw, 'win_team', 'round', tracker, normalizeTeamSide);
+  const winTeam = readNullableEnum(raw, 'win_team', 'round', tracker, normalizeTeamSide);
   if (winTeam !== undefined) out.win_team = winTeam;
   return { value: out, status: tracker.hasError ? 'degraded' : 'present' };
 }
@@ -427,7 +499,7 @@ function parsePlayerState(
   if (roundTotaldmg !== undefined) out.round_totaldmg = roundTotaldmg;
   const equipValue = readNumber(raw, 'equip_value', path, tracker);
   if (equipValue !== undefined) out.equip_value = equipValue;
-  const healthC4Preview = readNumber(raw, 'health_c4_preview', path, tracker);
+  const healthC4Preview = readInteger(raw, 'health_c4_preview', path, tracker);
   if (healthC4Preview !== undefined) out.health_c4_preview = healthC4Preview;
   return out;
 }
@@ -466,7 +538,7 @@ function parseWeaponsMap(
     tracker.emit('invalid_field', path);
     return undefined;
   }
-  const out: Record<string, GsiWeapon> = {};
+  const out = Object.create(null) as Record<string, GsiWeapon>;
   for (const [key, val] of Object.entries(raw)) {
     const weapon = parseWeapon(val, `${path}.${key}`, tracker);
     if (weapon !== undefined) out[key] = weapon;
@@ -527,9 +599,9 @@ function parsePlayerFields(
     const matchStats = parseMatchStats(raw.match_stats, `${path}.match_stats`, tracker);
     if (matchStats !== undefined) out.match_stats = matchStats;
   }
-  const position = readString(raw, 'position', path, tracker);
+  const position = readVectorString(raw, 'position', path, tracker);
   if (position !== undefined) out.position = position;
-  const forward = readString(raw, 'forward', path, tracker);
+  const forward = readVectorString(raw, 'forward', path, tracker);
   if (forward !== undefined) out.forward = forward;
   const spectarget = readString(raw, 'spectarget', path, tracker);
   if (spectarget !== undefined) out.spectarget = spectarget;
@@ -558,7 +630,7 @@ function parseAllPlayersBlock(
     tracker.emit('invalid_block', 'allplayers');
     return { status: 'degraded' };
   }
-  const out: Record<string, GsiPlayer> = {};
+  const out = Object.create(null) as Record<string, GsiPlayer>;
   for (const [id, entry] of Object.entries(raw)) {
     if (id.length === 0 || !isPlainObject(entry)) {
       tracker.emit('invalid_field', `allplayers.${id}`);
@@ -581,11 +653,11 @@ function parseBombBlock(
   const out: GsiBomb = {};
   const state = readEnum(raw, 'state', 'bomb', tracker, normalizeBombState);
   if (state !== undefined) out.state = state;
-  const position = readString(raw, 'position', 'bomb', tracker);
+  const position = readVectorString(raw, 'position', 'bomb', tracker);
   if (position !== undefined) out.position = position;
   const player = readString(raw, 'player', 'bomb', tracker);
   if (player !== undefined) out.player = player;
-  const countdown = readString(raw, 'countdown', 'bomb', tracker);
+  const countdown = readDecimalString(raw, 'countdown', 'bomb', tracker);
   if (countdown !== undefined) out.countdown = countdown;
   return { value: out, status: tracker.hasError ? 'degraded' : 'present' };
 }
@@ -602,7 +674,7 @@ function parsePhaseCountdownsBlock(
   const out: GsiPhaseCountdowns = {};
   const phase = readEnum(raw, 'phase', 'phase_countdowns', tracker, normalizeCountdownPhase);
   if (phase !== undefined) out.phase = phase;
-  const phaseEndsIn = readString(raw, 'phase_ends_in', 'phase_countdowns', tracker);
+  const phaseEndsIn = readDecimalString(raw, 'phase_ends_in', 'phase_countdowns', tracker);
   if (phaseEndsIn !== undefined) out.phase_ends_in = phaseEndsIn;
   return { value: out, status: tracker.hasError ? 'degraded' : 'present' };
 }
@@ -616,9 +688,9 @@ function parseFlamesMap(
     tracker.emit('invalid_field', path);
     return undefined;
   }
-  const out: Record<string, string> = {};
+  const out = Object.create(null) as Record<string, string>;
   for (const [id, val] of Object.entries(raw)) {
-    if (typeof val !== 'string') {
+    if (typeof val !== 'string' || parseGsiVector(val) === undefined) {
       tracker.emit('invalid_field', `${path}.${id}`);
       continue;
     }
@@ -636,7 +708,7 @@ function parseGrenadesBlock(
     tracker.emit('invalid_block', 'grenades');
     return { status: 'degraded' };
   }
-  const out: Record<string, GsiGrenade> = {};
+  const out = Object.create(null) as Record<string, GsiGrenade>;
   for (const [id, entry] of Object.entries(raw)) {
     if (id.length === 0 || !isPlainObject(entry)) {
       tracker.emit('invalid_field', `grenades.${id}`);
@@ -646,15 +718,15 @@ function parseGrenadesBlock(
     const grenade: GsiGrenade = {};
     const owner = readString(entry, 'owner', path, tracker);
     if (owner !== undefined) grenade.owner = owner;
-    const position = readString(entry, 'position', path, tracker);
+    const position = readVectorString(entry, 'position', path, tracker);
     if (position !== undefined) grenade.position = position;
-    const velocity = readString(entry, 'velocity', path, tracker);
+    const velocity = readVectorString(entry, 'velocity', path, tracker);
     if (velocity !== undefined) grenade.velocity = velocity;
-    const lifetime = readString(entry, 'lifetime', path, tracker);
+    const lifetime = readDecimalString(entry, 'lifetime', path, tracker);
     if (lifetime !== undefined) grenade.lifetime = lifetime;
     const type = readString(entry, 'type', path, tracker);
     if (type !== undefined) grenade.type = type;
-    const effecttime = readString(entry, 'effecttime', path, tracker);
+    const effecttime = readDecimalString(entry, 'effecttime', path, tracker);
     if (effecttime !== undefined) grenade.effecttime = effecttime;
     if (Object.hasOwn(entry, 'flames') && entry.flames !== undefined) {
       const flames = parseFlamesMap(entry.flames, `${path}.flames`, tracker);

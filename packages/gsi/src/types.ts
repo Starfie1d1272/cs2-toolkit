@@ -4,7 +4,7 @@ export type GsiMapPhase = 'warmup' | 'live' | 'intermission' | 'gameover';
 
 export type GsiRoundPhase = 'freezetime' | 'live' | 'over';
 
-export type GsiRoundBombState = 'planted' | 'exploded' | 'defused';
+export type GsiRoundBombState = 'planted' | 'exploding' | 'exploded' | 'defused' | 'dropped';
 
 export type GsiBombState =
   'carried' | 'dropped' | 'planting' | 'planted' | 'defusing' | 'exploded' | 'defused';
@@ -21,6 +21,12 @@ export type GsiCountdownPhase =
   | 'over';
 
 export type GsiWeaponState = 'active' | 'holstered' | 'reloading';
+
+export interface GsiVector3 {
+  x: number;
+  y: number;
+  z: number;
+}
 
 export interface GsiProvider {
   name?: string;
@@ -55,8 +61,8 @@ export interface GsiMap {
 
 export interface GsiRound {
   phase?: GsiRoundPhase;
-  bomb?: GsiRoundBombState;
-  win_team?: GsiTeamSide;
+  bomb?: GsiRoundBombState | null;
+  win_team?: GsiTeamSide | null;
 }
 
 export interface GsiPlayerState {
@@ -176,10 +182,10 @@ export interface GsiDiagnostic {
   path: string;
 }
 
-export interface GsiParseResult {
-  ok: boolean;
-  payload?: GsiPayload;
+export interface GsiParseMeta {
   coverage: GsiCoverage;
   diagnostics: readonly GsiDiagnostic[];
   truncated: boolean;
 }
+
+export type GsiParseResult = GsiParseMeta & ({ ok: true; payload: GsiPayload } | { ok: false });

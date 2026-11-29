@@ -1,4 +1,10 @@
-export { MAX_GSI_DIAGNOSTICS, parseGsiPayload, sanitizeGsiPayload } from './parse.js';
+export {
+  MAX_GSI_DIAGNOSTICS,
+  parseGsiDecimal,
+  parseGsiPayload,
+  parseGsiVector,
+  sanitizeGsiPayload,
+} from './parse.js';
 export { isLocalPlayer, toPlayerView } from './player-view.js';
 export {
   OBSERVER_COMPONENTS,
@@ -18,6 +24,7 @@ export type {
   GsiMap,
   GsiMapPhase,
   GsiMatchStats,
+  GsiParseMeta,
   GsiParseResult,
   GsiPayload,
   GsiPhaseCountdowns,
@@ -31,6 +38,7 @@ export type {
   GsiRoundPhase,
   GsiTeamInfo,
   GsiTeamSide,
+  GsiVector3,
   GsiWeapon,
   GsiWeaponState,
 } from './types.js';

@@ -19,7 +19,7 @@ describe('renderGsiCfg', () => {
   it('renders auth block and OBSERVER_COMPONENTS when configured', () => {
     const cfg = renderGsiCfg({
       name: 'Mizar',
-      uri: 'http://127.0.0.1:4000/gsi',
+      uri: 'https://127.0.0.1:4000/gsi',
       token: 'abc-123',
       buffer: 0,
       throttle: 0,
@@ -37,14 +37,27 @@ describe('renderGsiCfg', () => {
     }
   });
 
-  it('escapes quotes, backslashes, newlines, and strips control characters', () => {
-    const cfg = renderGsiCfg({
-      name: 'Bad"Name\nLine',
-      uri: 'http://127.0.0.1:3000/gsi\x00\x07',
-      token: 'tok"en\\val',
-    });
-    expect(cfg).toContain('"Bad\\"Name\\nLine"');
-    expect(cfg).toContain('"uri" "http://127.0.0.1:3000/gsi"');
-    expect(cfg).toContain('"token" "tok\\"en\\\\val"');
+  it.each([
+    { name: 'Bad"Name', uri: 'http://127.0.0.1:3000/gsi' },
+    { name: 'Bad\nName', uri: 'http://127.0.0.1:3000/gsi' },
+    { name: 'Bad\\Name', uri: 'http://127.0.0.1:3000/gsi' },
+    { uri: 'http://127.0.0.1:3000/gsi\x00' },
+    { uri: 'http://127.0.0.1:3000/gsi', token: 'tok"en' },
+    { uri: 'http://127.0.0.1:3000/gsi', components: ['bad"comp'] },
+  ])('rejects quotes, backslashes, newlines, and control characters: %j', (opts) => {
+    expect(() => renderGsiCfg(opts)).toThrow();
+  });
+
+  it.each([
+    { uri: 'not-a-url' },
+    { uri: 'ftp://127.0.0.1:3000/gsi' },
+    { uri: 'http://127.0.0.1:3000/gsi', timeout: 0 },
+    { uri: 'http://127.0.0.1:3000/gsi', timeout: -1 },
+    { uri: 'http://127.0.0.1:3000/gsi', heartbeat: 0 },
+    { uri: 'http://127.0.0.1:3000/gsi', buffer: -0.1 },
+    { uri: 'http://127.0.0.1:3000/gsi', throttle: -1 },
+    { uri: 'http://127.0.0.1:3000/gsi', timeout: Number.NaN },
+  ])('rejects invalid URIs and out-of-range timing options: %j', (opts) => {
+    expect(() => renderGsiCfg(opts)).toThrow();
   });
 });

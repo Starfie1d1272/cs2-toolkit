@@ -13,6 +13,7 @@ export type GsiReceiverAuthOptions = { token: string } | { mode: 'none' };
 export interface GsiReceiverFrame {
   seq: number;
   result: GsiParseResult;
+  rawPayload: Record<string, unknown>;
   receivedAt: string;
   receivedMonotonicNs: bigint;
 }
@@ -25,11 +26,13 @@ export interface GsiRejectInfo {
 export interface CreateGsiReceiverOptions {
   host?: string;
   port?: number;
+  path?: string;
   auth: GsiReceiverAuthOptions;
   maxBodyBytes?: number;
   requestTimeoutMs?: number;
   onFrame: (frame: GsiReceiverFrame) => void;
   onReject?: (info: GsiRejectInfo) => void;
+  onError?: (error: unknown, source: 'onFrame' | 'onReject') => void;
 }
 
 export interface GsiReceiver {
@@ -61,12 +64,32 @@ function validateAuthOptions(auth: GsiReceiverAuthOptions): string | null {
   throw new TypeError('GSI receiver auth must be { token: "<non-empty>" } or { mode: "none" }');
 }
 
+function invokeCallback(
+  fn: (() => void) | undefined,
+  source: 'onFrame' | 'onReject',
+  onError?: (error: unknown, source: 'onFrame' | 'onReject') => void,
+): void {
+  if (!fn) return;
+  try {
+    fn();
+  } catch (err) {
+    if (onError) {
+      try {
+        onError(err, source);
+      } catch {
+        // Never allow onError itself to crash the receiver
+      }
+    }
+  }
+}
+
 export function createGsiReceiver(options: CreateGsiReceiverOptions): GsiReceiver {
   const expectedToken = validateAuthOptions(options.auth);
   const host = options.host ?? DEFAULT_GSI_HOST;
   const requestedPort = options.port ?? 0;
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_GSI_MAX_BODY_BYTES;
   const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_GSI_REQUEST_TIMEOUT_MS;
+  const targetPaths = options.path !== undefined ? [options.path] : ['/', '/gsi'];
 
   if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) {
     throw new RangeError(`maxBodyBytes must be a positive integer, got ${maxBodyBytes}`);
@@ -81,13 +104,17 @@ export function createGsiReceiver(options: CreateGsiReceiverOptions): GsiReceive
   const server = createServer((req, res) => {
     const reject = (statusCode: number, reason: string) => {
       rejectedCount += 1;
-      options.onReject?.({ statusCode, reason });
       if (!res.headersSent && !res.writableEnded) {
         res.writeHead(statusCode).end();
       }
+      invokeCallback(
+        options.onReject ? () => options.onReject!({ statusCode, reason }) : undefined,
+        'onReject',
+        options.onError,
+      );
     };
 
-    const urlPath = (req.url ?? '/').split('?')[0];
+    const urlPath = (req.url ?? '/').split('?')[0] ?? '/';
     if (req.method === 'GET' && urlPath === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ ok: true, accepted: acceptedCount, rejected: rejectedCount }));
@@ -96,6 +123,11 @@ export function createGsiReceiver(options: CreateGsiReceiverOptions): GsiReceive
 
     if (req.method !== 'POST') {
       reject(405, 'method_not_allowed');
+      return;
+    }
+
+    if (!targetPaths.includes(urlPath)) {
+      reject(404, 'not_found');
       return;
     }
 
@@ -114,6 +146,8 @@ export function createGsiReceiver(options: CreateGsiReceiverOptions): GsiReceive
     const cleanup = () => {
       clearTimeout(timer);
     };
+
+    req.on('close', cleanup);
 
     req.on('error', () => {
       if (finished) return;
@@ -164,19 +198,25 @@ export function createGsiReceiver(options: CreateGsiReceiverOptions): GsiReceive
         }
       }
 
-      const sanitized = sanitizeGsiPayload(raw);
-      const result = parseGsiPayload(sanitized);
+      const rawPayload = sanitizeGsiPayload(raw);
+      const result = parseGsiPayload(rawPayload);
       const { receivedAt, receivedMonotonicNs } = captureGsiTimestamps();
       const seq = acceptedCount;
       acceptedCount += 1;
 
       res.writeHead(204).end();
-      options.onFrame({
-        seq,
-        result,
-        receivedAt,
-        receivedMonotonicNs,
-      });
+      invokeCallback(
+        () =>
+          options.onFrame({
+            seq,
+            result,
+            rawPayload,
+            receivedAt,
+            receivedMonotonicNs,
+          }),
+        'onFrame',
+        options.onError,
+      );
     });
   });
 

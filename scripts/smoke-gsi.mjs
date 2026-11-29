@@ -200,7 +200,7 @@ const parsed: GsiParseResult = parseGsiPayload({
   provider: { steamid: '309' },
   player: { steamid: '309', state: { health_c4_preview: 0 } },
 });
-if (parsed.ok && parsed.payload) {
+if (parsed.ok) {
   const local: boolean = isLocalPlayer(parsed.payload);
   const view: GsiPlayerPayload = toPlayerView(parsed.payload);
   void local;
@@ -224,7 +224,7 @@ type _Check = [GsiCoverage, GsiDiagnostic, GsiPayload];
         types: [],
         strict: true,
         noEmit: true,
-        skipLibCheck: true,
+        skipLibCheck: false,
       },
       include: ['smoke.ts'],
     }),

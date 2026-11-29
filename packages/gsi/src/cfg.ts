@@ -10,14 +10,7 @@ export const PLAYER_COMPONENTS = [
 ] as const;
 
 export const OBSERVER_COMPONENTS = [
-  'provider',
-  'map',
-  'map_round_wins',
-  'round',
-  'player_id',
-  'player_state',
-  'player_weapons',
-  'player_match_stats',
+  ...PLAYER_COMPONENTS,
   'player_position',
   'phase_countdowns',
   'allplayers_id',
@@ -43,83 +36,94 @@ export interface RenderGsiCfgOptions {
   components?: readonly string[];
 }
 
-function escapeVdfString(value: string): string {
-  let out = '';
-  for (let i = 0; i < value.length; i++) {
-    const ch = value[i]!;
-    const code = value.charCodeAt(i);
-    if (ch === '\\') {
-      out += '\\\\';
-    } else if (ch === '"') {
-      out += '\\"';
-    } else if (ch === '\n') {
-      out += '\\n';
-    } else if (ch === '\r') {
-      out += '\\r';
-    } else if (ch === '\t') {
-      out += '\\t';
-    } else if (code < 0x20 || code === 0x7f) {
-      // Strip other ASCII control characters to prevent VDF injection
-      continue;
-    } else {
-      out += ch;
-    }
+const UNSAFE_VDF_RE = /["\\\x00-\x1f\x7f]/;
+
+function assertSafeVdfString(value: string, field: string): string {
+  if (UNSAFE_VDF_RE.test(value)) {
+    throw new Error(
+      `Invalid GSI CFG ${field}: must not contain quotes, backslashes, or control characters`,
+    );
   }
-  return out;
+  return value;
 }
 
-function formatFloat(value: number): string {
-  if (!Number.isFinite(value)) {
-    throw new RangeError(`Expected finite number for GSI CFG option, got ${value}`);
+function assertValidUri(uri: string): string {
+  assertSafeVdfString(uri, 'uri');
+  let parsed: URL;
+  try {
+    parsed = new URL(uri);
+  } catch {
+    throw new Error(`Invalid GSI CFG uri: "${uri}" is not a valid URL`);
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(
+      `Invalid GSI CFG uri: protocol must be http: or https:, got ${parsed.protocol}`,
+    );
+  }
+  return uri;
+}
+
+function formatPositiveFloat(value: number, field: string): string {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new RangeError(`Expected finite number > 0 for GSI CFG ${field}, got ${value}`);
   }
   return Number.isInteger(value) ? value.toFixed(1) : String(value);
 }
 
-function formatInt(value: number): string {
+function formatNonNegativeFloat(value: number, field: string): string {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError(`Expected finite number >= 0 for GSI CFG ${field}, got ${value}`);
+  }
+  return Number.isInteger(value) ? value.toFixed(1) : String(value);
+}
+
+function formatInt(value: number, field: string): string {
   if (!Number.isSafeInteger(value) || value < 0) {
-    throw new RangeError(`Expected non-negative safe integer for GSI CFG precision, got ${value}`);
+    throw new RangeError(`Expected non-negative safe integer for GSI CFG ${field}, got ${value}`);
   }
   return String(value);
 }
 
 export function renderGsiCfg(options: RenderGsiCfgOptions): string {
-  const name = options.name ?? 'cs2-toolkit';
-  const timeout = options.timeout ?? 1.1;
-  const buffer = options.buffer ?? 0.1;
-  const throttle = options.throttle ?? 1.0;
-  const heartbeat = options.heartbeat ?? 60.0;
-  const precisionTime = options.precisionTime ?? 3;
-  const precisionPosition = options.precisionPosition ?? 1;
-  const precisionVector = options.precisionVector ?? 3;
+  const name = assertSafeVdfString(options.name ?? 'cs2-toolkit', 'name');
+  const uri = assertValidUri(options.uri);
+  const timeout = formatPositiveFloat(options.timeout ?? 1.1, 'timeout');
+  const buffer = formatNonNegativeFloat(options.buffer ?? 0.1, 'buffer');
+  const throttle = formatNonNegativeFloat(options.throttle ?? 1.0, 'throttle');
+  const heartbeat = formatPositiveFloat(options.heartbeat ?? 60.0, 'heartbeat');
+  const precisionTime = formatInt(options.precisionTime ?? 3, 'precisionTime');
+  const precisionPosition = formatInt(options.precisionPosition ?? 1, 'precisionPosition');
+  const precisionVector = formatInt(options.precisionVector ?? 3, 'precisionVector');
   const components = options.components ?? PLAYER_COMPONENTS;
 
   const lines: string[] = [
-    `"${escapeVdfString(name)}"`,
+    `"${name}"`,
     '{',
-    `  "uri" "${escapeVdfString(options.uri)}"`,
-    `  "timeout" "${formatFloat(timeout)}"`,
-    `  "buffer" "${formatFloat(buffer)}"`,
-    `  "throttle" "${formatFloat(throttle)}"`,
-    `  "heartbeat" "${formatFloat(heartbeat)}"`,
+    `  "uri" "${uri}"`,
+    `  "timeout" "${timeout}"`,
+    `  "buffer" "${buffer}"`,
+    `  "throttle" "${throttle}"`,
+    `  "heartbeat" "${heartbeat}"`,
   ];
 
   if (options.token !== undefined && options.token.length > 0) {
-    lines.push('  "auth"', '  {', `    "token" "${escapeVdfString(options.token)}"`, '  }');
+    const token = assertSafeVdfString(options.token, 'token');
+    lines.push('  "auth"', '  {', `    "token" "${token}"`, '  }');
   }
 
   lines.push(
     '  "output"',
     '  {',
-    `    "precision_time" "${formatInt(precisionTime)}"`,
-    `    "precision_position" "${formatInt(precisionPosition)}"`,
-    `    "precision_vector" "${formatInt(precisionVector)}"`,
+    `    "precision_time" "${precisionTime}"`,
+    `    "precision_position" "${precisionPosition}"`,
+    `    "precision_vector" "${precisionVector}"`,
     '  }',
     '  "data"',
     '  {',
   );
 
   for (const component of components) {
-    lines.push(`    "${escapeVdfString(component)}" "1"`);
+    lines.push(`    "${assertSafeVdfString(component, 'component')}" "1"`);
   }
 
   lines.push('  }', '}');
