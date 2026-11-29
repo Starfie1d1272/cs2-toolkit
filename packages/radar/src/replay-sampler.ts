@@ -146,7 +146,7 @@ export function sampleReplayState(
       requiredFloors: [],
       calibrationSha256: null,
       expectedVtexSha256: null,
-      hostVerified: false,
+      verifiedAssets: null,
       layers: [],
       activeLayer: 'unknown',
       unitRadius: 1,
@@ -177,7 +177,7 @@ export function sampleReplayState(
       requiredFloors: mapInfo.requiredFloors,
       calibrationSha256: mapInfo.calibrationSha256,
       expectedVtexSha256: mapInfo.expectedVtexSha256 ?? null,
-      hostVerified: mapInfo.hostVerified ?? false,
+      verifiedAssets: mapInfo.verifiedAssets ?? null,
       layers: mapInfo.layers,
       activeLayer: mapInfo.layers[0] ?? 'unknown',
       unitRadius: mapInfo.unitRadius,
@@ -228,11 +228,13 @@ export function sampleReplayState(
   const minEventMs = presentationTimeMs - maxWindowMs;
   const startEventIdx = findFirstEventIndexAtOrAfter(events, minEventMs);
 
+  const isMultiBoundary = timeline.boundary === undefined;
   for (let i = startEventIdx; i < events.length; i += 1) {
     const ev = events[i]!;
     const atMs = ev.atMs;
     if (atMs === undefined) continue;
     if (atMs > presentationTimeMs) break;
+    if (isMultiBoundary && ev.boundary === undefined) continue;
     if (ev.boundary !== undefined && ev.boundary !== activeBoundary) continue;
     const ageMs = presentationTimeMs - atMs;
     if (ageMs < 0 || ageMs > maxWindowMs) continue;
@@ -398,8 +400,14 @@ export function sampleReplayState(
 
       if (alpha > 0) {
         const ng = nextGrenadeMap.get(g.sourceEntityId);
+        const lifetimeOk =
+          ng !== undefined &&
+          (ng.lifetimeSeconds === null ||
+            g.lifetimeSeconds === null ||
+            ng.lifetimeSeconds >= g.lifetimeSeconds);
         if (
           ng &&
+          lifetimeOk &&
           ng.kind === g.kind &&
           ng.ownerSourceId === g.ownerSourceId &&
           radarUtilityPhase(ng) === 'projectile' &&
@@ -419,13 +427,15 @@ export function sampleReplayState(
         }
       }
       compressTrail(trail);
+    } else if (g.kind === 'smoke' && phase === 'terminal') {
+      continue;
     } else if (phase === 'effect' && g.kind === 'smoke') {
       const baseEffectTime = g.effectTimeSeconds ?? 0;
       const elapsedExtraSec = next !== null ? (presentationTimeMs - prev.sourceTimeMs) / 1000 : 0;
-      const effectiveTimeSec = Math.min(
-        SMOKE_PRESENTATION_DURATION_SECONDS,
-        baseEffectTime + Math.max(0, elapsedExtraSec),
-      );
+      const effectiveTimeSec = baseEffectTime + Math.max(0, elapsedExtraSec);
+      if (effectiveTimeSec >= SMOKE_PRESENTATION_DURATION_SECONDS) {
+        continue;
+      }
       const remaining = Math.max(0, SMOKE_PRESENTATION_DURATION_SECONDS - effectiveTimeSec);
       smokeRemainingRatio = remaining / SMOKE_PRESENTATION_DURATION_SECONDS;
       enterAlpha = options.reducedMotion
@@ -488,7 +498,7 @@ export function sampleReplayState(
     requiredFloors: mapInfo.requiredFloors,
     calibrationSha256: mapInfo.calibrationSha256,
     expectedVtexSha256: mapInfo.expectedVtexSha256 ?? null,
-    hostVerified: mapInfo.hostVerified ?? false,
+    verifiedAssets: mapInfo.verifiedAssets ?? null,
     layers: mapInfo.layers,
     activeLayer: prev.activeLayer ?? mapInfo.layers[0] ?? 'unknown',
     unitRadius: mapInfo.unitRadius,

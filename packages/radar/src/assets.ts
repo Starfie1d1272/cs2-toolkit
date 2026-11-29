@@ -22,6 +22,7 @@ export interface RadarMapAssetDescriptor {
   readonly vtexSha256: string | null;
   readonly outputSha256: string | null;
   readonly calibrationSha256: string | null;
+  readonly geometricTransform?: 'none' | string;
 }
 
 export interface RadarIconAssetDescriptor {
@@ -38,4 +39,15 @@ export interface RadarAssetProvider {
   getMapAsset(mapId: string, floor: RadarAssetFloor): RadarMapAssetDescriptor | null;
   getItemIconAsset(itemId: string): RadarIconAssetDescriptor | null;
   loadImage?(url: string, signal?: AbortSignal): Promise<RadarImageSource>;
+}
+
+/**
+ * Verified map asset binding structurally compatible with
+ * @cs2-toolkit/assets checkMapAssetCompatibility().verifiedAssets.
+ */
+export interface RadarVerifiedMapAssets {
+  readonly mapId: string;
+  readonly calibrationSha256: string;
+  readonly requiredFloors: readonly RadarAssetFloor[];
+  readonly floors: Readonly<Partial<Record<RadarAssetFloor, RadarMapAssetDescriptor>>>;
 }

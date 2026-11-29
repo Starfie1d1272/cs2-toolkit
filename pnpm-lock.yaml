@@ -218,6 +218,9 @@ importers:
         specifier: workspace:*
         version: link:../game-data
     devDependencies:
+      '@cs2-toolkit/assets':
+        specifier: workspace:*
+        version: link:../assets
       '@types/react':
         specifier: ^19.1.0
         version: 19.3.3

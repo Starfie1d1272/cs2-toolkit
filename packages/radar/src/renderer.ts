@@ -4,6 +4,7 @@ import type {
   RadarAssetProvider,
   RadarImageSource,
   RadarMapAssetDescriptor,
+  RadarVerifiedMapAssets,
 } from './assets.js';
 import {
   RADAR_CANVAS_GEOMETRY,
@@ -30,6 +31,7 @@ import { WebGL2RadarRenderer } from './webgl-renderer.js';
 
 export interface RadarRendererOptions {
   readonly assetProvider?: RadarAssetProvider | null;
+  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
   readonly theme?: RadarTheme | RadarThemeInput | null;
   readonly devicePixelRatioCap?: number;
   readonly onStatusChange?: (status: RadarStatus) => void;
@@ -90,7 +92,8 @@ function drawProceduralBombFallback(
 
 /**
  * Create a framework-agnostic WebGL 2 radar renderer bound to a single <canvas>.
- * Consumes RadarRenderState snapshots produced by RealtimePresenter or ReplaySampler.
+ * Pure draw executor: setters/resize/async image loads mark dirty state and
+ * notify the host via onNeedsRender() without synchronous double-rendering.
  */
 export function createRadarRenderer(
   canvas: HTMLCanvasElement,
@@ -98,12 +101,13 @@ export function createRadarRenderer(
 ): RadarRenderer {
   let theme: RadarTheme = resolveTheme(options.theme, cleanTheme);
   let assetProvider: RadarAssetProvider | null = options.assetProvider ?? null;
+  let defaultVerifiedAssets: RadarVerifiedMapAssets | null = options.verifiedAssets ?? null;
   const dprCap = Math.max(1, options.devicePixelRatioCap ?? 2);
 
   let status: RadarStatus = 'loading';
   let disposed = false;
   let lastState: RadarRenderState | null = null;
-  let lastMapId: string | null = null;
+  let lastMapIdentity: string | null = null;
   let cacheBoundary: string | null = null;
   let lastEmittedDiagKey: string | null = null;
   let backingSize = Math.max(1, canvas.width || 1);
@@ -166,9 +170,11 @@ export function createRadarRenderer(
       clear: () => {},
       setTheme: (next) => {
         theme = resolveTheme(next, cleanTheme);
+        options.onNeedsRender?.();
       },
       setAssetProvider: (provider) => {
         assetProvider = provider;
+        options.onNeedsRender?.();
       },
       resize: () => {},
       getStatus: () => status,
@@ -191,9 +197,11 @@ export function createRadarRenderer(
       clear: () => {},
       setTheme: (next) => {
         theme = resolveTheme(next, cleanTheme);
+        options.onNeedsRender?.();
       },
       setAssetProvider: (provider) => {
         assetProvider = provider;
+        options.onNeedsRender?.();
       },
       resize: () => {},
       getStatus: () => status,
@@ -214,7 +222,6 @@ export function createRadarRenderer(
     }
   };
   computeBackingSize();
-  // WebGL 2 context is ready, awaiting map assets before transitioning to 'ready'.
   emitStatus('loading');
 
   const clearCanvas = () => {
@@ -232,7 +239,6 @@ export function createRadarRenderer(
   const requestImage = (url: string): { image: RadarImageSource | null; failed: boolean } => {
     const cached = loadedImages.get(url);
     if (cached) {
-      // Touch LRU
       loadedImages.delete(url);
       loadedImages.set(url, cached);
       return { image: cached, failed: false };
@@ -246,7 +252,9 @@ export function createRadarRenderer(
 
     const onLoaded = (img: RadarImageSource) => {
       const entry = pendingLoads.get(url);
-      if (entry && entry.epoch === epoch) pendingLoads.delete(url);
+      if (entry && entry.epoch === epoch && entry.controller === controller) {
+        pendingLoads.delete(url);
+      }
       if (disposed || epoch !== providerEpoch || controller.signal.aborted) return;
       setLoadedImage(url, img);
       options.onNeedsRender?.();
@@ -254,7 +262,9 @@ export function createRadarRenderer(
 
     const onFailed = (err: unknown) => {
       const entry = pendingLoads.get(url);
-      if (entry && entry.epoch === epoch) pendingLoads.delete(url);
+      if (entry && entry.epoch === epoch && entry.controller === controller) {
+        pendingLoads.delete(url);
+      }
       if (disposed || epoch !== providerEpoch || controller.signal.aborted) return;
       failedUrls.add(url);
       emitDiagnostic({
@@ -288,10 +298,67 @@ export function createRadarRenderer(
     return { image: null, failed: false };
   };
 
+  const validateDescriptor = (
+    desc: RadarMapAssetDescriptor,
+    mapId: string,
+    floor: RadarAssetFloor,
+    calibrationSha256: string,
+    expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>> | null,
+  ): boolean => {
+    if (
+      desc.mapId !== mapId ||
+      desc.floor !== floor ||
+      !desc.calibrationSha256 ||
+      desc.calibrationSha256 !== calibrationSha256
+    ) {
+      emitStatus('unavailable');
+      emitDiagnostic({
+        code: 'map-calibration-mismatch',
+        message: `Calibration hash mismatch for "${mapId}" (${floor}).`,
+        mapId,
+        url: desc.url,
+      });
+      return false;
+    }
+
+    if (desc.origin === 'official') {
+      if (desc.geometricTransform !== undefined && desc.geometricTransform !== 'none') {
+        emitStatus('unavailable');
+        emitDiagnostic({
+          code: 'map-calibration-mismatch',
+          message: `Unsupported geometricTransform "${desc.geometricTransform}" on official map "${mapId}" (${floor}).`,
+          mapId,
+          url: desc.url,
+        });
+        return false;
+      }
+      const expectedVtex = expectedVtexSha256?.[floor];
+      if (expectedVtex != null && desc.vtexSha256 !== expectedVtex) {
+        emitStatus('unavailable');
+        emitDiagnostic({
+          code: 'map-calibration-mismatch',
+          message: `Source texture vtexSha256 mismatch for official map "${mapId}" (${floor}).`,
+          mapId,
+          url: desc.url,
+        });
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   const validateAndResolveMapAssets = (
     state: RadarRenderState,
   ):
-    | { ok: true; images: Map<RadarAssetFloor, RadarImageSource>; allLoaded: boolean }
+    | {
+        ok: true;
+        floors: Map<
+          RadarAssetFloor,
+          { descriptor: RadarMapAssetDescriptor; image: RadarImageSource }
+        >;
+        allLoaded: boolean;
+      }
     | { ok: false } => {
     const mapId = state.mapId;
     if (!mapId || state.requiredFloors.length === 0 || !state.calibrationSha256) {
@@ -307,63 +374,102 @@ export function createRadarRenderer(
     }
 
     if (!assetProvider) {
-      clearDiagnosticKey();
-      return { ok: true, images: new Map(), allLoaded: true };
+      emitStatus('unavailable');
+      emitDiagnostic({
+        code: 'unsupported-map',
+        message: `No RadarAssetProvider configured to load map "${mapId}".`,
+        mapId,
+      });
+      return { ok: false };
     }
 
+    const verified =
+      state.verifiedAssets !== undefined ? state.verifiedAssets : defaultVerifiedAssets;
     const resolvedDescriptors = new Map<RadarAssetFloor, RadarMapAssetDescriptor>();
-    for (const floor of state.requiredFloors) {
-      const desc = assetProvider.getMapAsset(mapId, floor);
-      if (!desc) {
+
+    if (verified) {
+      if (verified.mapId !== mapId) {
         emitStatus('unavailable');
         emitDiagnostic({
-          code: 'unsupported-map',
-          message: `Missing required "${floor}" floor asset for map "${mapId}".`,
+          code: 'map-calibration-mismatch',
+          message: `Verified assets mapId "${verified.mapId}" does not match state mapId "${mapId}".`,
           mapId,
         });
         return { ok: false };
       }
-
+      if (verified.calibrationSha256 !== state.calibrationSha256) {
+        emitStatus('unavailable');
+        emitDiagnostic({
+          code: 'map-calibration-mismatch',
+          message: `Verified assets calibrationSha256 mismatch for "${mapId}".`,
+          mapId,
+        });
+        return { ok: false };
+      }
       if (
-        desc.mapId !== mapId ||
-        desc.floor !== floor ||
-        !desc.calibrationSha256 ||
-        desc.calibrationSha256 !== state.calibrationSha256
+        verified.requiredFloors.length !== state.requiredFloors.length ||
+        !state.requiredFloors.every((f) => verified.requiredFloors.includes(f))
       ) {
         emitStatus('unavailable');
         emitDiagnostic({
-          code: 'map-calibration-mismatch',
-          message: `Calibration hash mismatch for "${mapId}" (${floor}).`,
+          code: 'unsupported-map',
+          message: `Verified assets floors do not cover required floors for "${mapId}".`,
           mapId,
-          url: desc.url,
         });
         return { ok: false };
       }
 
-      const expectedVtex = state.expectedVtexSha256?.[floor];
-      if (desc.origin === 'official' && expectedVtex != null && desc.vtexSha256 !== expectedVtex) {
-        emitStatus('unavailable');
-        emitDiagnostic({
-          code: 'map-calibration-mismatch',
-          message: `Source texture vtexSha256 mismatch for official map "${mapId}" (${floor}).`,
-          mapId,
-          url: desc.url,
-        });
-        return { ok: false };
+      for (const floor of state.requiredFloors) {
+        const desc = verified.floors[floor];
+        if (!desc) {
+          emitStatus('unavailable');
+          emitDiagnostic({
+            code: 'unsupported-map',
+            message: `Missing verified "${floor}" floor descriptor for map "${mapId}".`,
+            mapId,
+          });
+          return { ok: false };
+        }
+        if (
+          !validateDescriptor(desc, mapId, floor, state.calibrationSha256, state.expectedVtexSha256)
+        ) {
+          return { ok: false };
+        }
+        resolvedDescriptors.set(floor, desc);
       }
-
-      resolvedDescriptors.set(floor, desc);
+    } else {
+      for (const floor of state.requiredFloors) {
+        const desc = assetProvider.getMapAsset(mapId, floor);
+        if (!desc) {
+          emitStatus('unavailable');
+          emitDiagnostic({
+            code: 'unsupported-map',
+            message: `Missing required "${floor}" floor asset for map "${mapId}".`,
+            mapId,
+          });
+          return { ok: false };
+        }
+        if (
+          !validateDescriptor(desc, mapId, floor, state.calibrationSha256, state.expectedVtexSha256)
+        ) {
+          return { ok: false };
+        }
+        resolvedDescriptors.set(floor, desc);
+      }
     }
 
-    const images = new Map<RadarAssetFloor, RadarImageSource>();
+    const floors = new Map<
+      RadarAssetFloor,
+      { descriptor: RadarMapAssetDescriptor; image: RadarImageSource }
+    >();
     let allLoaded = true;
     let anyFailed = false;
-    for (const [floor, desc] of resolvedDescriptors) {
-      const res = requestImage(desc.url);
+    for (const [floor, descriptor] of resolvedDescriptors) {
+      const res = requestImage(descriptor.url);
       if (res.failed) {
         anyFailed = true;
       } else if (res.image) {
-        images.set(floor, res.image);
+        floors.set(floor, { descriptor, image: res.image });
       } else {
         allLoaded = false;
       }
@@ -375,7 +481,7 @@ export function createRadarRenderer(
     }
 
     clearDiagnosticKey();
-    return { ok: true, images, allLoaded };
+    return { ok: true, floors, allLoaded };
   };
 
   const resolveIconImage = (
@@ -410,7 +516,10 @@ export function createRadarRenderer(
     }
     clearDiagnosticKey();
     if (lastState) {
-      render(lastState);
+      const assetCheck = validateAndResolveMapAssets(lastState);
+      if (assetCheck.ok) {
+        emitStatus('loading');
+      }
     } else {
       emitStatus('loading');
     }
@@ -426,10 +535,11 @@ export function createRadarRenderer(
     if (disposed) return;
     lastState = state;
 
-    if (state.mapId !== lastMapId) {
-      lastMapId = state.mapId;
-      failedUrls.clear();
-      loadedImages.clear();
+    const mapIdentity = `${state.mapId ?? ''}:${state.calibrationSha256 ?? ''}`;
+    if (mapIdentity !== lastMapIdentity) {
+      lastMapIdentity = mapIdentity;
+      clearImageState();
+      clearDiagnosticKey();
     }
 
     if (state.diagnostic) {
@@ -450,7 +560,10 @@ export function createRadarRenderer(
       return;
     }
 
-    emitStatus(assetCheck.allLoaded ? 'ready' : 'loading');
+    if (!assetCheck.allLoaded) {
+      emitStatus('loading');
+      return;
+    }
 
     if (canvas.width !== backingSize || canvas.height !== backingSize) {
       canvas.width = backingSize;
@@ -460,7 +573,7 @@ export function createRadarRenderer(
     const size = backingSize;
     const logicalSize = RADAR_CANVAS_GEOMETRY.logicalSize;
 
-    const nextBoundary = state.boundary ? `${state.boundary}:${state.mapId ?? ''}` : state.mapId;
+    const nextBoundary = `${state.boundary ?? ''}:${state.mapId ?? ''}:${state.calibrationSha256 ?? ''}`;
     if (nextBoundary !== cacheBoundary) {
       cacheBoundary = nextBoundary;
       glRenderer.cache.clear();
@@ -468,8 +581,6 @@ export function createRadarRenderer(
 
     const mapId = state.mapId!;
     const multiLayer = state.layers.length > 1;
-    const defaultImage = assetCheck.images.get('default') ?? null;
-    const lowerImage = multiLayer ? (assetCheck.images.get('lower') ?? null) : null;
 
     const placementFor = (layer: MapLayer | string): RadarCanvasPlacement | null =>
       resolveRadarCanvasPlacement(mapId, layer, theme.layout, theme.customPlacements);
@@ -493,45 +604,41 @@ export function createRadarRenderer(
     glRenderer.beginFrame(size, z.x, z.y, z.scale);
 
     const drawArtwork = (
-      cacheId: string,
-      image: RadarImageSource,
+      floor: RadarAssetFloor,
       placement: RadarCanvasPlacement | null,
       alpha: number,
-    ) => {
+    ): boolean => {
+      const floorAsset = assetCheck.floors.get(floor);
+      if (!floorAsset) return false;
+      const cacheId = `${mapId}:${floor}:${floorAsset.descriptor.outputSha256 ?? floorAsset.descriptor.url}`;
       const region = glRenderer.cache.artwork(
         cacheId,
-        image,
+        floorAsset.image,
         placement,
         size,
         theme.artwork.filter,
       );
-      if (region) {
-        glRenderer.drawTexturedQuad(
-          region,
-          logicalSize * 0.5,
-          logicalSize * 0.5,
-          logicalSize,
-          logicalSize,
-          alpha,
-        );
-      }
+      if (!region) return false;
+      glRenderer.drawTexturedQuad(
+        region,
+        logicalSize * 0.5,
+        logicalSize * 0.5,
+        logicalSize,
+        logicalSize,
+        alpha,
+      );
+      return true;
     };
 
-    if (!multiLayer && defaultImage) {
-      drawArtwork(
-        `${mapId}:single`,
-        defaultImage,
-        placementFor('single'),
-        theme.artwork.singleAlpha,
-      );
-    } else if (multiLayer) {
+    let allFloorsUploaded = true;
+    if (!multiLayer) {
+      allFloorsUploaded = drawArtwork('default', placementFor('single'), theme.artwork.singleAlpha);
+    } else {
       const floors: readonly RadarAssetFloor[] =
         state.activeLayer === 'default' || state.activeLayer === 'single'
           ? ['lower', 'default']
           : ['default', 'lower'];
       for (const floor of floors) {
-        const image = floor === 'default' ? defaultImage : lowerImage;
-        if (!image) continue;
         const isActiveFloor =
           floor === state.activeLayer || (floor === 'default' && state.activeLayer === 'single');
         const alpha = isActiveFloor
@@ -539,8 +646,16 @@ export function createRadarRenderer(
           : state.activeLayer === 'unknown'
             ? theme.artwork.unknownFloorAlpha
             : theme.artwork.inactiveFloorAlpha;
-        drawArtwork(`${mapId}:${floor}`, image, placementFor(floor), alpha);
+        if (!drawArtwork(floor, placementFor(floor), alpha)) {
+          allFloorsUploaded = false;
+        }
       }
+    }
+
+    if (!allFloorsUploaded || !glRenderer.isReady()) {
+      glRenderer.endFrame();
+      emitStatus(glRenderer.gl.isContextLost() ? 'recovering' : 'unavailable');
+      return;
     }
 
     if (theme.siteBadges) {
@@ -986,6 +1101,7 @@ export function createRadarRenderer(
     }
 
     glRenderer.endFrame();
+    emitStatus('ready');
     options.onFrameRendered?.({
       sequence: state.sequence,
       sampleSequence: state.sampleSequence,
@@ -998,6 +1114,7 @@ export function createRadarRenderer(
     clear(): void {
       lastState = null;
       clearCanvas();
+      emitStatus(glRenderer.isReady() ? 'loading' : 'unavailable');
     },
     setTheme(next: RadarTheme | RadarThemeInput | null | undefined): void {
       const resolved = resolveTheme(next, cleanTheme);
@@ -1008,23 +1125,21 @@ export function createRadarRenderer(
       theme = resolved;
       if (artworkChanged) glRenderer.cache.clearArtwork();
       if (typographyChanged) glRenderer.cache.clearGlyphs();
-      if (lastState) render(lastState);
       options.onNeedsRender?.();
     },
     setAssetProvider(provider: RadarAssetProvider | null): void {
       if (assetProvider === provider) return;
       providerEpoch += 1;
       assetProvider = provider;
+      defaultVerifiedAssets = null;
       clearImageState();
       clearDiagnosticKey();
       glRenderer.cache.clear();
-      if (lastState) render(lastState);
       options.onNeedsRender?.();
     },
     resize(): void {
       computeBackingSize();
-      if (lastState) render(lastState);
-      else clearCanvas();
+      options.onNeedsRender?.();
     },
     getStatus(): RadarStatus {
       return status;

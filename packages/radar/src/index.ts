@@ -5,6 +5,7 @@ export type {
   RadarIconAssetDescriptor,
   RadarImageSource,
   RadarMapAssetDescriptor,
+  RadarVerifiedMapAssets,
 } from './assets.js';
 export { RADAR_CORE_ICON_IDS } from './assets.js';
 

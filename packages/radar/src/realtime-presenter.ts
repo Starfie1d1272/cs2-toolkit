@@ -1,5 +1,5 @@
 import type { MapLayer } from '@cs2-toolkit/game-data';
-import type { RadarAssetFloor } from './assets.js';
+import type { RadarAssetFloor, RadarVerifiedMapAssets } from './assets.js';
 import type {
   RadarBomb,
   RadarDiagnostic,
@@ -148,8 +148,15 @@ export function smokeRemaining(effectTimeSeconds: number | null): number | null 
       );
 }
 
-export function radarBoundary(snapshot: RadarViewFrame): string {
-  return JSON.stringify([snapshot.boundary, snapshot.mapId, snapshot.calibrationRevision ?? null]);
+export function radarBoundary(snapshot: RadarViewFrame, calibrationSha256?: string | null): string {
+  return JSON.stringify([
+    snapshot.boundary,
+    snapshot.mapId,
+    calibrationSha256 ??
+      snapshot.mapInfo?.calibrationSha256 ??
+      snapshot.calibrationRevision ??
+      null,
+  ]);
 }
 
 export function onLayer(point: RadarPoint, layer: MapLayer): boolean {
@@ -411,7 +418,7 @@ export interface ResolvedMapCalibrationInfo {
   readonly unitRadius: number;
   readonly calibrationSha256: string;
   readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>>;
-  readonly hostVerified?: boolean;
+  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
 }
 
 export function resolveExplicitMapInfo(
@@ -439,7 +446,7 @@ export function resolveExplicitMapInfo(
     unitRadius: 1 / (info.calibration.scale * info.calibration.referenceSize),
     calibrationSha256: info.calibrationSha256,
     expectedVtexSha256: info.expectedVtexSha256,
-    hostVerified: info.hostVerified,
+    verifiedAssets: info.verifiedAssets,
   };
 }
 
@@ -534,7 +541,7 @@ export class RealtimePresenter {
 
     this.unsupportedMap = null;
     this.diagnostic = null;
-    const boundary = radarBoundary(snapshot);
+    const boundary = radarBoundary(snapshot, mapInfo.calibrationSha256);
     const layer = snapshot.activeLayer ?? 'unknown';
     const sameBoundary = this.boundary === boundary;
     if (
@@ -1171,7 +1178,7 @@ export class RealtimePresenter {
       requiredFloors: this.mapInfo?.requiredFloors ?? [],
       calibrationSha256: this.mapInfo?.calibrationSha256 ?? null,
       expectedVtexSha256: this.mapInfo?.expectedVtexSha256 ?? null,
-      hostVerified: this.mapInfo?.hostVerified ?? false,
+      verifiedAssets: this.snapshot?.verifiedAssets ?? this.mapInfo?.verifiedAssets ?? null,
       layers: this.mapInfo?.layers ?? [],
       activeLayer: this.layer,
       unitRadius: this.mapInfo?.unitRadius ?? 1,

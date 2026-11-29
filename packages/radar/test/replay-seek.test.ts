@@ -417,7 +417,7 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
             ],
           },
         },
-        // Round 5 sample after smoke expires (>20s)
+        // Round 5 sample where smoke is still in payload but expired (>20s / terminal)
         {
           boundary: 'r5',
           sequence: 3,
@@ -426,7 +426,52 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
           payload: {
             players: [],
             bomb: null,
-            grenades: [],
+            grenades: [
+              {
+                sourceEntityId: 'smoke-first-tick',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.6, y: 0.6, layer: 'lower' },
+                lifetimeSeconds: 22.0,
+                effectTimeSeconds: 20.5,
+                phase: 'terminal',
+                flames: [],
+              },
+              // Same-round ID reuse: new throw with lifetimeSeconds restarted to 0.05
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.25, y: 0.25, layer: 'lower' },
+                lifetimeSeconds: 0.05,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+            ],
+          },
+        },
+        // Round 5 sample 4: same-round ID reuse next tick
+        {
+          boundary: 'r5',
+          sequence: 4,
+          sourceTimeMs: 25125,
+          activeLayer: 'lower',
+          payload: {
+            players: [],
+            bomb: null,
+            grenades: [
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.26, y: 0.26, layer: 'lower' },
+                lifetimeSeconds: 0.175,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+            ],
           },
         },
       ],
@@ -437,6 +482,13 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
           amount: 50,
           atMs: 180,
           boundary: 'r4',
+        },
+        // Event missing boundary in a multi-boundary timeline must be ignored
+        {
+          type: 'damage',
+          sourcePlayerId: 'p1',
+          amount: 30,
+          atMs: 190,
         },
       ],
     };
@@ -459,9 +511,16 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
     expect(smoke.enterAlpha).toBeGreaterThan(0);
     expect(smoke.smokeRemainingRatio).toBe(1);
 
-    // After 20s smoke is gone
+    // After 20s smoke is filtered out even when still present in sample payload
     const afterExpire = sampleReplayState(t, 25000);
-    expect(afterExpire.grenades).toHaveLength(0);
+    expect(
+      afterExpire.grenades.filter((g) => g.sourceEntityId === 'smoke-first-tick'),
+    ).toHaveLength(0);
+    // Same-round ID reuse at t=25062.5 interpolates 0.25 -> 0.26 (0.255), without stitching from t=200 (0.7)
+    const reusedMid = sampleReplayState(t, 25062.5);
+    const reusedProj = reusedMid.grenades.find((g) => g.sourceEntityId === 'g-reused')!;
+    expect(reusedProj.position.x).toBeCloseTo(0.255, 6);
+    expect(reusedProj.trail.some((pt) => pt.x === 0.7)).toBe(false);
 
     // Unknown historical map rejects rendering
     const unknownHist = sampleReplayState(

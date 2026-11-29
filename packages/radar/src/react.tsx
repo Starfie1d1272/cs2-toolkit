@@ -34,6 +34,9 @@ export interface RadarViewProps {
 /**
  * Lightweight React canvas wrapper around createRadarRenderer().
  * Syncs props/source/theme and disposes the WebGL 2 renderer only on unmount.
+ *
+ * Note: `paused` freezes presentation time (`frozenAt`) and continuous rAF
+ * scheduling; business data staleness/freezing remains owned by the host.
  */
 export function RadarView({
   state,
@@ -170,6 +173,7 @@ export function RadarView({
   }, []);
 
   useEffect(() => {
+    frozenAtRef.current = null;
     const schedule = scheduleRef.current;
     if (!schedule) return;
     const unsubscribe = source?.subscribe?.(schedule);
