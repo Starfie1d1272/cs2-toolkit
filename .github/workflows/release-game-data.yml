@@ -1,0 +1,272 @@
+name: Release @cs2-toolkit/game-data
+
+on:
+  push:
+    tags:
+      - 'game-data-v*'
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-game-data
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release @cs2-toolkit/game-data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Determine release tag and version
+        id: tag
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="$REF_NAME"
+          case "$TAG" in
+            game-data-v*) ;;
+            *)
+              echo "Tag must start with 'game-data-v', got: $TAG" >&2
+              exit 1
+              ;;
+          esac
+          VERSION="${TAG#game-data-v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify package version and main ancestry
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          PKG_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync('packages/game-data/package.json', 'utf8')).version")"
+          if [ "$PKG_VERSION" != "$VERSION" ]; then
+            echo "Tag version ($VERSION) does not match packages/game-data/package.json ($PKG_VERSION)" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Tag $TAG ($(git rev-parse HEAD)) is not an ancestor of origin/main" >&2
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run repository checks and build verified tarball
+        run: pnpm check
+
+      - name: Verify npm registry state and artifact parity
+        id: artifact
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import { execFileSync, spawnSync } from 'node:child_process';
+          import crypto from 'node:crypto';
+          import fs from 'node:fs';
+          import os from 'node:os';
+          import path from 'node:path';
+
+          const version = process.env.VERSION;
+          const localTarball = path.resolve(`dist/cs2-toolkit-game-data-${version}.tgz`);
+          if (!fs.existsSync(localTarball)) {
+            throw new Error(`Expected verified tarball not found: ${localTarball}`);
+          }
+
+          function sha256File(filePath) {
+            return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+          }
+
+          function collectTreeHashes(dir, base = dir) {
+            const entries = new Map();
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              const rel = path.relative(base, full).split(path.sep).join('/');
+              if (entry.isDirectory()) {
+                for (const [k, v] of collectTreeHashes(full, base)) {
+                  entries.set(k, v);
+                }
+              } else if (entry.isFile()) {
+                entries.set(rel, sha256File(full));
+              } else {
+                throw new Error(`Unsupported tar entry type at ${rel}`);
+              }
+            }
+            return entries;
+          }
+
+          function setOutput(key, value) {
+            const outFile = process.env.GITHUB_OUTPUT;
+            if (outFile) {
+              fs.appendFileSync(outFile, `${key}=${value}\n`);
+            }
+          }
+
+          const res = spawnSync('npm', ['view', `@cs2-toolkit/game-data@${version}`, 'dist', '--json'], {
+            encoding: 'utf8',
+          });
+
+          let distInfo = null;
+          if (res.status === 0) {
+            const trimmed = (res.stdout || '').trim();
+            if (trimmed.length > 0) {
+              distInfo = JSON.parse(trimmed);
+            }
+          } else {
+            let parsedErr = null;
+            try {
+              parsedErr = JSON.parse((res.stdout || '').trim() || '{}');
+            } catch {
+              parsedErr = null;
+            }
+            const errCode = parsedErr?.error?.code;
+            const is404 = errCode === 'E404' || (!errCode && /\bE404\b/.test(res.stderr || ''));
+            if (!is404) {
+              throw new Error(`npm view failed (status=${res.status}): ${res.stderr || res.stdout}`);
+            }
+          }
+
+          if (!distInfo) {
+            const sha256 = sha256File(localTarball);
+            fs.writeFileSync(`${localTarball}.sha256`, `${sha256}  ${path.basename(localTarball)}\n`);
+            setOutput('exists', 'false');
+            setOutput('tarball', `dist/cs2-toolkit-game-data-${version}.tgz`);
+            setOutput('sha256', sha256);
+            console.log(`@cs2-toolkit/game-data@${version} not found on npm (E404); ready for OIDC publish.`);
+            process.exit(0);
+          }
+
+          if (!distInfo.tarball || !distInfo.integrity) {
+            throw new Error(`npm dist metadata missing tarball/integrity: ${JSON.stringify(distInfo)}`);
+          }
+
+          const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'game-data-parity-'));
+          try {
+            const resp = await fetch(distInfo.tarball);
+            if (!resp.ok) {
+              throw new Error(`Failed to download npm tarball ${distInfo.tarball}: HTTP ${resp.status}`);
+            }
+            const npmBytes = Buffer.from(await resp.arrayBuffer());
+
+            const [alg, expectedDigest] = distInfo.integrity.split('-', 2);
+            if (alg !== 'sha512' || !expectedDigest) {
+              throw new Error(`Unsupported npm integrity format: ${distInfo.integrity}`);
+            }
+            const actualDigest = crypto.createHash('sha512').update(npmBytes).digest('base64');
+            if (actualDigest !== expectedDigest) {
+              throw new Error(`npm tarball integrity mismatch: expected ${expectedDigest}, got ${actualDigest}`);
+            }
+
+            const npmTarball = path.join(tmpRoot, path.basename(localTarball));
+            fs.writeFileSync(npmTarball, npmBytes);
+
+            const localExtract = path.join(tmpRoot, 'local');
+            const npmExtract = path.join(tmpRoot, 'npm');
+            fs.mkdirSync(localExtract);
+            fs.mkdirSync(npmExtract);
+            execFileSync('tar', ['-xzf', localTarball, '-C', localExtract]);
+            execFileSync('tar', ['-xzf', npmTarball, '-C', npmExtract]);
+
+            const localTree = collectTreeHashes(localExtract);
+            const npmTree = collectTreeHashes(npmExtract);
+            const allKeys = new Set([...localTree.keys(), ...npmTree.keys()]);
+            const diffs = [];
+            for (const key of [...allKeys].sort()) {
+              const l = localTree.get(key);
+              const n = npmTree.get(key);
+              if (l !== n) {
+                diffs.push(`${key}: local=${l ?? 'missing'} npm=${n ?? 'missing'}`);
+              }
+            }
+            if (diffs.length > 0) {
+              throw new Error(`Unpacked tarball content mismatch against npm @cs2-toolkit/game-data@${version}:\n${diffs.join('\n')}`);
+            }
+
+            const releaseDir = path.resolve('dist/release');
+            fs.mkdirSync(releaseDir, { recursive: true });
+            const authoritativeTarball = path.join(releaseDir, path.basename(localTarball));
+            fs.copyFileSync(npmTarball, authoritativeTarball);
+            const sha256 = sha256File(authoritativeTarball);
+            fs.writeFileSync(`${authoritativeTarball}.sha256`, `${sha256}  ${path.basename(authoritativeTarball)}\n`);
+
+            setOutput('exists', 'true');
+            setOutput('tarball', `dist/release/${path.basename(localTarball)}`);
+            setOutput('sha256', sha256);
+            console.log(`@cs2-toolkit/game-data@${version} already on npm with identical unpacked contents; using npm tarball (${sha256}).`);
+          } finally {
+            fs.rmSync(tmpRoot, { recursive: true, force: true });
+          }
+          EOF
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        if: steps.artifact.outputs.exists == 'false'
+        env:
+          TARBALL: ${{ steps.artifact.outputs.tarball }}
+        run: npm publish "$TARBALL" --access public
+
+      - name: Create or verify immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          TARBALL: ${{ steps.artifact.outputs.tarball }}
+          SHA256: ${{ steps.artifact.outputs.sha256 }}
+        run: |
+          TARBALL_NAME="$(basename "$TARBALL")"
+          SHA_FILE="${TARBALL}.sha256"
+          SHA_NAME="$(basename "$SHA_FILE")"
+          NOTES="$(printf 'Release `%s@%s`\n\n- Tarball: `%s`\n- SHA-256: `%s`\n' "@cs2-toolkit/game-data" "$VERSION" "$TARBALL_NAME" "$SHA256")"
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$TARBALL" "$SHA_FILE"               --title "@cs2-toolkit/game-data@${VERSION}"               --notes "$NOTES"
+            exit 0
+          fi
+
+          ASSETS_JSON="$(gh release view "$TAG" --json assets)"
+          TMP_DL="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DL"' EXIT
+
+          for ASSET_PATH in "$TARBALL" "$SHA_FILE"; do
+            ASSET_NAME="$(basename "$ASSET_PATH")"
+            EXPECTED_SHA="$(sha256sum "$ASSET_PATH" | awk '{print $1}')"
+            EXISTS="$(node -e '
+              const data = JSON.parse(process.argv[1]);
+              const asset = (data.assets || []).find(a => a.name === process.argv[2]);
+              if (!asset) process.exit(1);
+              console.log(asset.digest || "");
+            ' "$ASSETS_JSON" "$ASSET_NAME" 2>/dev/null)" || {
+              gh release upload "$TAG" "$ASSET_PATH"
+              continue
+            }
+
+            if [ -n "$EXISTS" ]; then
+              ACTUAL_SHA="${EXISTS#sha256:}"
+            else
+              gh release download "$TAG" --pattern "$ASSET_NAME" --dir "$TMP_DL"
+              ACTUAL_SHA="$(sha256sum "$TMP_DL/$ASSET_NAME" | awk '{print $1}')"
+            fi
+
+            if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+              echo "Existing release asset $ASSET_NAME SHA-256 mismatch: expected $EXPECTED_SHA, got $ACTUAL_SHA" >&2
+              exit 1
+            fi
+            echo "Verified existing release asset $ASSET_NAME ($ACTUAL_SHA)."
+          done
