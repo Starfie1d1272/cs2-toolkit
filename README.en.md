@@ -16,18 +16,24 @@ Modular, language-neutral developer infrastructure monorepo for Counter-Strike 2
 
 For frozen architecture boundaries, versioning rules, and the roadmap, see [SPEC.md](./SPEC.md).
 
-## Planned Modules
+## Modules & Installation
 
-> This repository is currently in its baseline initialization phase. **No npm packages or Cargo crates have been published yet.** Modules are added on demand when backed by real consumers.
+> `@cs2-toolkit/game-data` is now published on npm; remaining modules will be introduced on demand when backed by real consumers.
 
-| Planned Module                      | Scope                                                                    | Status                |
-| ----------------------------------- | ------------------------------------------------------------------------ | --------------------- |
-| `@cs2-toolkit/game-data`            | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Planned (unpublished) |
-| `@cs2-toolkit/assets`               | Optional radar/icon assets and local VPK extraction tooling              | Planned (unpublished) |
-| `@cs2-toolkit/radar`                | Data-source-agnostic 2D radar rendering core (Canvas / WebGL)            | Planned (unpublished) |
-| `@cs2-toolkit/gsi`                  | GSI payload validation, receiver, and recording primitives               | Planned (unpublished) |
-| `@cs2-toolkit/economy`              | Deterministic economy rules and next-round cash prediction               | Planned (unpublished) |
-| `crates/spatial` / `crates/desktop` | Rust crates gated on benchmark and duplication audits                    | Pending evaluation    |
+```bash
+npm install @cs2-toolkit/game-data
+# or
+pnpm add @cs2-toolkit/game-data
+```
+
+| Module                                           | Scope                                                                    | Status                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)) |
+| `@cs2-toolkit/assets`                            | Optional radar/icon assets and local VPK extraction tooling              | Planned (unpublished)                                                   |
+| `@cs2-toolkit/radar`                             | Data-source-agnostic 2D radar rendering core (Canvas / WebGL)            | Planned (unpublished)                                                   |
+| `@cs2-toolkit/gsi`                               | GSI payload validation, receiver, and recording primitives               | Planned (unpublished)                                                   |
+| `@cs2-toolkit/economy`                           | Deterministic economy rules and next-round cash prediction               | Planned (unpublished)                                                   |
+| `crates/spatial` / `crates/desktop`              | Rust crates gated on benchmark and duplication audits                    | Pending evaluation                                                      |
 
 ## Development & Lightweight Checks
 
