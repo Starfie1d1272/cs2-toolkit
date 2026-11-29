@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { RadarAssetProvider } from './assets.js';
+import type { RadarAssetProvider, RadarVerifiedMapAssets } from './assets.js';
 import { createRadarRenderer, type RadarRenderer } from './renderer.js';
 import { cleanTheme, type RadarTheme, type RadarThemeInput } from './theme.js';
 import type {
@@ -20,6 +20,7 @@ export interface RadarViewProps {
   readonly state?: RadarRenderState | null;
   readonly source?: RadarRenderSource | null;
   readonly assetProvider?: RadarAssetProvider | null;
+  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
   readonly theme?: RadarTheme | RadarThemeInput | null;
   readonly paused?: boolean;
   readonly reducedMotion?: boolean;
@@ -42,6 +43,7 @@ export function RadarView({
   state,
   source,
   assetProvider = null,
+  verifiedAssets = null,
   theme = null,
   paused = false,
   reducedMotion = false,
@@ -95,6 +97,7 @@ export function RadarView({
 
     const renderer = createRadarRenderer(canvas, {
       assetProvider,
+      verifiedAssets,
       theme,
       onStatusChange: (s) => latestProps.current.onStatusChange?.(s),
       onDiagnostic: (d) => latestProps.current.onDiagnostic?.(d),
@@ -121,6 +124,7 @@ export function RadarView({
       if (nextState) {
         renderer.render(nextState);
         if (
+          renderer.getStatus() === 'ready' &&
           !props.staticFrame &&
           !props.paused &&
           !props.reducedMotion &&
@@ -184,9 +188,9 @@ export function RadarView({
   }, [source]);
 
   useEffect(() => {
-    rendererRef.current?.setAssetProvider(assetProvider);
+    rendererRef.current?.setMapResources(assetProvider, verifiedAssets);
     scheduleRef.current?.();
-  }, [assetProvider]);
+  }, [assetProvider, verifiedAssets]);
 
   useEffect(() => {
     rendererRef.current?.setTheme(theme ?? cleanTheme);

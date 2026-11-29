@@ -5,16 +5,17 @@ import { cleanTheme, broadcastTheme } from '../src/theme.js';
 const mockRender = vi.fn();
 const mockClear = vi.fn();
 const mockSetTheme = vi.fn();
-const mockSetAssetProvider = vi.fn();
+let mockStatus: 'loading' | 'ready' | 'recovering' | 'unavailable' = 'ready';
+const mockSetMapResources = vi.fn();
 const mockResize = vi.fn();
 const mockDispose = vi.fn();
 const mockCreateRadarRenderer = vi.fn(() => ({
   render: mockRender,
   clear: mockClear,
   setTheme: mockSetTheme,
-  setAssetProvider: mockSetAssetProvider,
+  setMapResources: mockSetMapResources,
   resize: mockResize,
-  getStatus: () => 'ready' as const,
+  getStatus: () => mockStatus,
   dispose: mockDispose,
 }));
 
@@ -86,6 +87,7 @@ describe('RadarView React wrapper scheduling & lifecycle', () => {
   const origPerf = globalThis.performance;
 
   afterEach(() => {
+    mockStatus = 'ready';
     refSlots.length = 0;
     effectCleanups.length = 0;
     effectDeps.length = 0;
@@ -153,7 +155,17 @@ describe('RadarView React wrapper scheduling & lifecycle', () => {
     expect(mockDispose).not.toHaveBeenCalled();
     expect(mockClear).toHaveBeenCalledTimes(1);
 
-    // 4. Unmount -> disposes renderer
+    // 4. When status !== 'ready', activeMotion=true must NOT idle-spin requestAnimationFrame
+    mockStatus = 'unavailable';
+    const sourceMotion = {
+      getState: vi.fn((now: number) => makeState(Math.round(now), true)),
+      subscribe: () => () => {},
+    };
+    renderComponent({ source: sourceMotion, paused: false, reducedMotion: false });
+    flushRaf();
+    expect(rafQueue).toHaveLength(0);
+
+    // 5. Unmount -> disposes renderer
     for (const cleanupFn of effectCleanups) cleanupFn?.();
     expect(mockDispose).toHaveBeenCalledTimes(1);
   });

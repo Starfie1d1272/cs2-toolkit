@@ -104,6 +104,15 @@ export class RadarTextureCache {
     }
   }
 
+  clearSmokes(): void {
+    for (const [key, entry] of this.entries) {
+      if (key.startsWith('smoke:')) {
+        this.deleteTexture(entry.texture);
+        this.entries.delete(key);
+      }
+    }
+  }
+
   private getOrCreate(
     key: string,
     width: number,

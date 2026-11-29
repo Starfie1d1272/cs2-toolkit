@@ -11,6 +11,7 @@ import {
   type RadarFrameRenderedInfo,
   type RadarMapInfo,
   type RadarStatus,
+  type RadarVerifiedMapAssets,
   type RadarViewFrame,
 } from '../src/index.js';
 import { WebGL2RadarRenderer } from '../src/webgl-renderer.js';
@@ -320,28 +321,34 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     let needsRenderCount = 0;
 
     const fakeBitmap = { width: 1024, height: 1024 } as unknown as ImageBitmap;
+    const ancientDesc = {
+      mapId: 'de_ancient',
+      floor: 'default' as const,
+      url: 'mock://de_ancient.png',
+      width: 1024,
+      height: 1024,
+      origin: 'official' as const,
+      vtexSha256: null,
+      outputSha256: 'out-1',
+      calibrationSha256: ancientInfo.calibrationSha256,
+      geometricTransform: 'none' as const,
+    };
+    const validVerified: RadarVerifiedMapAssets = {
+      mapId: 'de_ancient',
+      calibrationSha256: ancientInfo.calibrationSha256,
+      requiredFloors: ['default'],
+      floors: { default: ancientDesc },
+    };
     const validProvider: RadarAssetProvider = {
       getMapAsset: (mapId, floor) =>
-        mapId === 'de_ancient' && floor === 'default'
-          ? {
-              mapId,
-              floor,
-              url: 'mock://de_ancient.png',
-              width: 1024,
-              height: 1024,
-              origin: 'official',
-              vtexSha256: ancientInfo.expectedVtexSha256?.default ?? null,
-              outputSha256: 'out-1',
-              calibrationSha256: ancientInfo.calibrationSha256,
-              geometricTransform: 'none',
-            }
-          : null,
+        mapId === 'de_ancient' && floor === 'default' ? ancientDesc : null,
       getItemIconAsset: () => null,
       loadImage: async () => fakeBitmap,
     };
 
     const renderer = createRadarRenderer(mock.canvas, {
       assetProvider: validProvider,
+      verifiedAssets: validVerified,
       onStatusChange: (s) => statuses.push(s),
       onDiagnostic: (d) => diagnostics.push(d),
       onFrameRendered: (info) => renderedFrames.push(info),
@@ -377,11 +384,22 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     renderer.render(presenter.getRenderState(1000, false));
     expect(renderedFrames).toHaveLength(2);
 
-    // Context lost -> recovering
+    // Same-map boundary change preserves map artwork GPU texture (only clears smokes)
+    const texturesBeforeBoundary = mock.getCreatedTextures();
+    presenter.accept({ ...makeFrame(2, 0.55), boundary: 'b2' }, 1100);
+    presenter.tick(1100, false, false);
+    renderer.render(presenter.getRenderState(1100, false));
+    expect(mock.getCreatedTextures()).toBe(texturesBeforeBoundary);
+
+    // Context lost -> recovering (even clear() during recovering must not overwrite recovering)
     mock.setContextLost(true);
     mock.dispatch('webglcontextlost');
     expect(renderer.getStatus()).toBe('recovering');
     expect(diagnostics.at(-1)?.code).toBe('webgl-context-lost');
+    renderer.clear();
+    expect(renderer.getStatus()).toBe('recovering');
+    presenter.accept({ ...makeFrame(3, 0.55), boundary: 'b2' }, 1150);
+    presenter.tick(1150, false, false);
 
     // Context restored -> re-evaluates lastState -> loading -> render -> ready
     mock.setContextLost(false);
@@ -420,7 +438,7 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     renderer.dispose();
   });
 
-  it('enforces map calibration and floor compatibility gate on RadarAssetProvider', async () => {
+  it('enforces bound verifiedAssets identity & floor gate on setMapResources', async () => {
     const mock = createMockCanvasAndGl();
     cleanup = mock.restore;
 
@@ -428,24 +446,31 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     const diagnostics: RadarDiagnostic[] = [];
     const fakeBitmap = { width: 1024, height: 1024 } as unknown as ImageBitmap;
 
-    const badCalibrationProvider: RadarAssetProvider = {
-      getMapAsset: (mapId, floor) => ({
-        mapId,
-        floor,
-        url: 'mock://wrong-cal.png',
-        width: 1024,
-        height: 1024,
-        origin: 'official',
-        vtexSha256: ancientInfo.expectedVtexSha256?.default ?? null,
-        outputSha256: null,
-        calibrationSha256: 'deadbeef-wrong-hash',
-      }),
+    const badDesc = {
+      mapId: 'de_ancient',
+      floor: 'default' as const,
+      url: 'mock://wrong-cal.png',
+      width: 1024,
+      height: 1024,
+      origin: 'official' as const,
+      vtexSha256: null,
+      outputSha256: null,
+      calibrationSha256: 'deadbeef-wrong-hash',
+    };
+    const badProvider: RadarAssetProvider = {
+      getMapAsset: () => badDesc,
       getItemIconAsset: () => null,
       loadImage: async () => fakeBitmap,
     };
 
     const renderer = createRadarRenderer(mock.canvas, {
-      assetProvider: badCalibrationProvider,
+      assetProvider: badProvider,
+      verifiedAssets: {
+        mapId: 'de_ancient',
+        calibrationSha256: 'deadbeef-wrong-hash',
+        requiredFloors: ['default'],
+        floors: { default: badDesc },
+      },
       onStatusChange: (s) => statuses.push(s),
       onDiagnostic: (d) => diagnostics.push(d),
     });
@@ -461,25 +486,23 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     expect(mock.getDrawCalls()).toBe(drawCallsBefore);
 
     // Missing lower floor on dual-floor de_nuke -> unsupported-map + unavailable
-    const missingLowerProvider: RadarAssetProvider = {
-      getMapAsset: (mapId, floor) =>
-        floor === 'default'
-          ? {
-              mapId,
-              floor,
-              url: 'mock://nuke-default.png',
-              width: 1024,
-              height: 1024,
-              origin: 'official',
-              vtexSha256: nukeInfo.expectedVtexSha256?.default ?? null,
-              outputSha256: null,
-              calibrationSha256: nukeInfo.calibrationSha256,
-            }
-          : null,
-      getItemIconAsset: () => null,
-      loadImage: async () => fakeBitmap,
+    const nukeDefaultDesc = {
+      mapId: 'de_nuke',
+      floor: 'default' as const,
+      url: 'mock://nuke-default.png',
+      width: 1024,
+      height: 1024,
+      origin: 'official' as const,
+      vtexSha256: null,
+      outputSha256: null,
+      calibrationSha256: nukeInfo.calibrationSha256,
     };
-    renderer.setAssetProvider(missingLowerProvider);
+    renderer.setMapResources(badProvider, {
+      mapId: 'de_nuke',
+      calibrationSha256: nukeInfo.calibrationSha256,
+      requiredFloors: ['default', 'lower'],
+      floors: { default: nukeDefaultDesc },
+    });
     presenter.accept(makeFrame(2, 0.5, null, nukeInfo), 1100);
     presenter.tick(1100, false, false);
     renderer.render(presenter.getRenderState(1100, false));
@@ -489,7 +512,7 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     renderer.dispose();
   });
 
-  it('guards against providerEpoch races and never calls close() on borrowed ImageBitmap', async () => {
+  it('guards against resourceEpoch races and never calls close() on borrowed ImageBitmap', async () => {
     const mock = createMockCanvasAndGl();
     cleanup = mock.restore;
 
@@ -509,22 +532,27 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
       },
     } as unknown as ImageBitmap;
 
+    const ancientDesc = {
+      mapId: 'de_ancient',
+      floor: 'default' as const,
+      url: 'mock://shared-url.png',
+      width: 1024,
+      height: 1024,
+      origin: 'official' as const,
+      vtexSha256: null,
+      outputSha256: null,
+      calibrationSha256: ancientInfo.calibrationSha256,
+    };
+    const verifiedAncient: RadarVerifiedMapAssets = {
+      mapId: 'de_ancient',
+      calibrationSha256: ancientInfo.calibrationSha256,
+      requiredFloors: ['default'],
+      floors: { default: ancientDesc },
+    };
+
     let resolveA!: (img: ImageBitmap) => void;
     const providerA: RadarAssetProvider = {
-      getMapAsset: (mapId, floor) =>
-        floor === 'default'
-          ? {
-              mapId,
-              floor,
-              url: 'mock://shared-url.png',
-              width: 1024,
-              height: 1024,
-              origin: 'official',
-              vtexSha256: ancientInfo.expectedVtexSha256?.default ?? null,
-              outputSha256: null,
-              calibrationSha256: ancientInfo.calibrationSha256,
-            }
-          : null,
+      getMapAsset: (mapId, floor) => (floor === 'default' ? ancientDesc : null),
       getItemIconAsset: () => null,
       loadImage: () =>
         new Promise((resolve) => {
@@ -538,7 +566,10 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
       loadImage: async () => fakeBitmapB,
     };
 
-    const renderer = createRadarRenderer(mock.canvas, { assetProvider: providerA });
+    const renderer = createRadarRenderer(mock.canvas, {
+      assetProvider: providerA,
+      verifiedAssets: verifiedAncient,
+    });
     const presenter = new RealtimePresenter();
     presenter.accept(makeFrame(1, 0.5, 'dropped'), 1000);
     presenter.tick(1000, false, false);
@@ -546,7 +577,7 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     expect(renderer.getStatus()).toBe('loading');
 
     // Switch provider while providerA's load is still pending for the same URL.
-    renderer.setAssetProvider(providerB);
+    renderer.setMapResources(providerB, verifiedAncient);
     renderer.render(presenter.getRenderState(1000, false));
     // Stale providerA resolves later: must be ignored.
     resolveA(fakeBitmapA);

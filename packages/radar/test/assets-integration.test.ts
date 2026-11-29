@@ -194,7 +194,7 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
       },
     });
 
-    const mirageInfo = createRadarMapInfo(mirageDef, verifiedMirage);
+    const mirageInfo = createRadarMapInfo(mirageDef);
     const presenter = new RealtimePresenter();
     const frame: RadarViewFrame = {
       boundary: 'b1',
@@ -218,7 +218,7 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
     expect(frameCount).toBe(1);
     expect(mock.getDrawCalls()).toBeGreaterThan(0);
 
-    // 2. Wrong calibrationSha256 -> unavailable + map-calibration-mismatch
+    // 2. Wrong calibrationSha256 -> checkMapAssetCompatibility() returns mismatch (verifiedAssets: null) -> unavailable
     const badCalProvider = createAssetProvider({
       imageLoader: async () => fakeBitmap,
       mapOverrides: {
@@ -236,14 +236,15 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
         },
       },
     });
-    expect(checkMapAssetCompatibility(mirageDef, badCalProvider).status).toBe('mismatch');
-    renderer.setAssetProvider(badCalProvider);
+    const badCalCompat = checkMapAssetCompatibility(mirageDef, badCalProvider);
+    expect(badCalCompat.status).toBe('mismatch');
+    expect(badCalCompat.verifiedAssets).toBeNull();
+    renderer.setMapResources(badCalProvider, badCalCompat.verifiedAssets);
     presenter.accept(
       {
         ...frame,
         sequence: 2,
         sampleSequence: 2,
-        verifiedAssets: null,
         mapInfo: createRadarMapInfo(mirageDef),
       },
       1100,
@@ -251,17 +252,27 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
     presenter.tick(1100, false, false);
     renderer.render(presenter.getRenderState(1100, false));
     expect(renderer.getStatus()).toBe('unavailable');
+    expect(diagnostics.at(-1)?.code).toBe('unsupported-map');
+
+    // 3. Mismatched bound verifiedAssets for de_nuke while rendering de_mirage -> map-calibration-mismatch
+    const nukeCompat = checkMapAssetCompatibility(nukeDef, provider);
+    expect(nukeCompat.compatible).toBe(true);
+    renderer.setMapResources(provider, nukeCompat.verifiedAssets);
+    renderer.render(presenter.getRenderState(1100, false));
+    expect(renderer.getStatus()).toBe('unavailable');
     expect(diagnostics.at(-1)?.code).toBe('map-calibration-mismatch');
 
-    // 3. Missing lower floor on dual-floor de_nuke -> unavailable + unsupported-map
+    // 4. Incomplete dual-floor de_nuke -> checkMapAssetCompatibility() returns incomplete -> unavailable
     const missingLowerProvider: RadarAssetProvider = {
       getMapAsset: (mapId, floor) =>
         floor === 'default' ? provider.getMapAsset(mapId, floor) : null,
       getItemIconAsset: (id) => provider.getItemIconAsset(id),
       loadImage: async () => fakeBitmap,
     };
-    expect(checkMapAssetCompatibility(nukeDef, missingLowerProvider).status).toBe('incomplete');
-    renderer.setAssetProvider(missingLowerProvider);
+    const missingLowerCompat = checkMapAssetCompatibility(nukeDef, missingLowerProvider);
+    expect(missingLowerCompat.status).toBe('incomplete');
+    expect(missingLowerCompat.verifiedAssets).toBeNull();
+    renderer.setMapResources(missingLowerProvider, missingLowerCompat.verifiedAssets);
     presenter.accept(
       {
         boundary: 'b-nuke',
@@ -279,38 +290,6 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
     expect(renderer.getStatus()).toBe('unavailable');
     expect(diagnostics.at(-1)?.code).toBe('unsupported-map');
 
-    // 4. Missing calibrationSha256 -> unavailable + map-calibration-mismatch
-    const missingHashProvider = createAssetProvider({
-      imageLoader: async () => fakeBitmap,
-      mapOverrides: {
-        de_mirage: {
-          default: {
-            url: 'mock://no-hash.png',
-            width: 1024,
-            height: 1024,
-            origin: 'custom',
-            calibrationSha256: null,
-          },
-        },
-      },
-    });
-    expect(checkMapAssetCompatibility(mirageDef, missingHashProvider).status).toBe('incomplete');
-    renderer.setAssetProvider(missingHashProvider);
-    presenter.accept(
-      {
-        ...frame,
-        sequence: 3,
-        sampleSequence: 3,
-        verifiedAssets: null,
-        mapInfo: createRadarMapInfo(mirageDef),
-      },
-      1300,
-    );
-    presenter.tick(1300, false, false);
-    renderer.render(presenter.getRenderState(1300, false));
-    expect(renderer.getStatus()).toBe('unavailable');
-    expect(diagnostics.at(-1)?.code).toBe('map-calibration-mismatch');
-
     // 5. Map switch aborts pending load of old map
     let oldAborted = false;
     const abortTrackingProvider: RadarAssetProvider = {
@@ -327,13 +306,12 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
           }
         }),
     };
-    renderer.setAssetProvider(abortTrackingProvider);
+    renderer.setMapResources(abortTrackingProvider, verifiedMirage);
     presenter.accept(
       {
         ...frame,
         sequence: 4,
         sampleSequence: 4,
-        verifiedAssets: null,
         mapInfo: createRadarMapInfo(mirageDef),
       },
       1400,
@@ -343,6 +321,7 @@ describe('Cross-package integration: @cs2-toolkit/assets + @cs2-toolkit/radar', 
     expect(oldAborted).toBe(false);
 
     // Switch to de_nuke -> old de_mirage load must abort immediately
+    renderer.setMapResources(abortTrackingProvider, nukeCompat.verifiedAssets);
     presenter.accept(
       {
         boundary: 'b-nuke-2',

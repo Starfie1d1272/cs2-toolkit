@@ -1,5 +1,5 @@
 import type { MapLayer } from '@cs2-toolkit/game-data';
-import type { RadarAssetFloor, RadarVerifiedMapAssets } from './assets.js';
+import type { RadarAssetFloor } from './assets.js';
 import type {
   RadarBomb,
   RadarDiagnostic,
@@ -417,8 +417,6 @@ export interface ResolvedMapCalibrationInfo {
   readonly layers: readonly MapLayer[];
   readonly unitRadius: number;
   readonly calibrationSha256: string;
-  readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>>;
-  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
 }
 
 export function resolveExplicitMapInfo(
@@ -445,8 +443,6 @@ export function resolveExplicitMapInfo(
     layers: info.layers,
     unitRadius: 1 / (info.calibration.scale * info.calibration.referenceSize),
     calibrationSha256: info.calibrationSha256,
-    expectedVtexSha256: info.expectedVtexSha256,
-    verifiedAssets: info.verifiedAssets,
   };
 }
 
@@ -461,9 +457,9 @@ export class RealtimePresenter {
   layer: MapLayer = 'unknown';
   unsupportedMap: string | null = null;
   diagnostic: RadarDiagnostic | null = null;
-  readonly players = new Map<string, PlayerMarker>();
-  readonly grenades = new Map<string, GrenadeMarker>();
-  readonly exits = new Map<string, GrenadeExit>();
+  private readonly players = new Map<string, PlayerMarker>();
+  private readonly grenades = new Map<string, GrenadeMarker>();
+  private readonly exits = new Map<string, GrenadeExit>();
   zoom = { x: 0.5, y: 0.5, scale: 1 };
   private zoomTarget = { x: 0.5, y: 0.5, scale: 1 };
   private boundary: string | null = null;
@@ -1177,8 +1173,6 @@ export class RealtimePresenter {
       mapId: this.mapInfo?.mapId ?? null,
       requiredFloors: this.mapInfo?.requiredFloors ?? [],
       calibrationSha256: this.mapInfo?.calibrationSha256 ?? null,
-      expectedVtexSha256: this.mapInfo?.expectedVtexSha256 ?? null,
-      verifiedAssets: this.snapshot?.verifiedAssets ?? this.mapInfo?.verifiedAssets ?? null,
       layers: this.mapInfo?.layers ?? [],
       activeLayer: this.layer,
       unitRadius: this.mapInfo?.unitRadius ?? 1,

@@ -27,6 +27,10 @@ import type {
   RadarVisualEvent,
 } from './types.js';
 
+export type RadarReplayEvent = RadarVisualEvent & {
+  readonly boundary: string;
+};
+
 export interface RadarReplaySample {
   readonly boundary: string;
   readonly sequence: number;
@@ -43,12 +47,10 @@ export interface RadarReplayTimeline {
   /** Explicit map calibration & floor metadata resolved by the host. */
   readonly mapInfo?: RadarMapInfo | null;
   readonly layers?: readonly MapLayer[];
-  /** Optional single-continuity boundary identifier for this timeline. */
-  readonly boundary?: string;
   /** Samples sorted in ascending order of sourceTimeMs. */
   readonly samples: readonly RadarReplaySample[];
-  /** Optional explicit visual events sorted in ascending order of atMs. */
-  readonly events?: readonly RadarVisualEvent[];
+  /** Optional explicit visual events sorted in ascending order of atMs, each bound to a sample boundary. */
+  readonly events?: readonly RadarReplayEvent[];
 }
 
 export interface ReplaySampleOptions {
@@ -145,8 +147,6 @@ export function sampleReplayState(
       mapId: null,
       requiredFloors: [],
       calibrationSha256: null,
-      expectedVtexSha256: null,
-      verifiedAssets: null,
       layers: [],
       activeLayer: 'unknown',
       unitRadius: 1,
@@ -176,8 +176,6 @@ export function sampleReplayState(
       mapId: mapInfo.mapId,
       requiredFloors: mapInfo.requiredFloors,
       calibrationSha256: mapInfo.calibrationSha256,
-      expectedVtexSha256: mapInfo.expectedVtexSha256 ?? null,
-      verifiedAssets: mapInfo.verifiedAssets ?? null,
       layers: mapInfo.layers,
       activeLayer: mapInfo.layers[0] ?? 'unknown',
       unitRadius: mapInfo.unitRadius,
@@ -188,7 +186,7 @@ export function sampleReplayState(
       exits: [],
       bomb: null,
       activeMotion: false,
-      boundary: timeline.boundary ?? null,
+      boundary: null,
       sequence: null,
       sampleSequence: null,
       sourceTimeMs: null,
@@ -197,7 +195,7 @@ export function sampleReplayState(
   }
 
   const prev = samples[prevIdx]!;
-  const activeBoundary = timeline.boundary ?? prev.boundary;
+  const activeBoundary = prev.boundary;
   const candidateNext = prevIdx + 1 < samples.length ? samples[prevIdx + 1]! : null;
   const maxGapMs = prev.sampleGapMs ?? RADAR_PRESENTATION.sampleGapMs;
   const nextDtMs = candidateNext ? candidateNext.sourceTimeMs - prev.sourceTimeMs : 0;
@@ -228,14 +226,12 @@ export function sampleReplayState(
   const minEventMs = presentationTimeMs - maxWindowMs;
   const startEventIdx = findFirstEventIndexAtOrAfter(events, minEventMs);
 
-  const isMultiBoundary = timeline.boundary === undefined;
   for (let i = startEventIdx; i < events.length; i += 1) {
     const ev = events[i]!;
     const atMs = ev.atMs;
     if (atMs === undefined) continue;
     if (atMs > presentationTimeMs) break;
-    if (isMultiBoundary && ev.boundary === undefined) continue;
-    if (ev.boundary !== undefined && ev.boundary !== activeBoundary) continue;
+    if (ev.boundary !== activeBoundary) continue;
     const ageMs = presentationTimeMs - atMs;
     if (ageMs < 0 || ageMs > maxWindowMs) continue;
 
@@ -497,8 +493,6 @@ export function sampleReplayState(
     mapId: mapInfo.mapId,
     requiredFloors: mapInfo.requiredFloors,
     calibrationSha256: mapInfo.calibrationSha256,
-    expectedVtexSha256: mapInfo.expectedVtexSha256 ?? null,
-    verifiedAssets: mapInfo.verifiedAssets ?? null,
     layers: mapInfo.layers,
     activeLayer: prev.activeLayer ?? mapInfo.layers[0] ?? 'unknown',
     unitRadius: mapInfo.unitRadius,

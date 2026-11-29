@@ -231,7 +231,6 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
     mapId: fixture.mapId,
     mapInfo: anubisInfo,
     layers: ['single'],
-    boundary: `round-${fixture.roundNumber}`,
     samples,
     events,
   };
@@ -285,7 +284,6 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
     const t: RadarReplayTimeline = {
       mapId: 'de_anubis',
       mapInfo: anubisInfo,
-      boundary: 'r1',
       samples: [
         {
           boundary: 'r1',
@@ -483,13 +481,6 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
           atMs: 180,
           boundary: 'r4',
         },
-        // Event missing boundary in a multi-boundary timeline must be ignored
-        {
-          type: 'damage',
-          sourcePlayerId: 'p1',
-          amount: 30,
-          atMs: 190,
-        },
       ],
     };
 
@@ -530,5 +521,92 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture and edge se
     );
     expect(unknownHist.mapId).toBeNull();
     expect(unknownHist.diagnostic?.code).toBe('unsupported-map');
+  });
+
+  it('rejects interpolation and trail stitching when same-round adjacent samples reuse an entity ID (only lifetimeSeconds resets)', () => {
+    const t: RadarReplayTimeline = {
+      mapId: 'de_anubis',
+      mapInfo: anubisInfo,
+      samples: [
+        {
+          boundary: 'r1',
+          sequence: 1,
+          sourceTimeMs: 1000,
+          activeLayer: 'single',
+          payload: {
+            players: [],
+            bomb: null,
+            grenades: [
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.4, y: 0.4, layer: 'single' },
+                lifetimeSeconds: 1.8,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+            ],
+          },
+        },
+        {
+          boundary: 'r1',
+          sequence: 2,
+          sourceTimeMs: 1125,
+          activeLayer: 'single',
+          payload: {
+            players: [],
+            bomb: null,
+            grenades: [
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.41, y: 0.41, layer: 'single' },
+                lifetimeSeconds: 0.05,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+            ],
+          },
+        },
+        {
+          boundary: 'r1',
+          sequence: 3,
+          sourceTimeMs: 1250,
+          activeLayer: 'single',
+          payload: {
+            players: [],
+            bomb: null,
+            grenades: [
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.42, y: 0.42, layer: 'single' },
+                lifetimeSeconds: 0.175,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+            ],
+          },
+        },
+      ],
+    };
+
+    // Midpoint between old throw (t=1000, x=0.40) and new throw (t=1125, x=0.41) must NOT interpolate
+    const midOldToNew = sampleReplayState(t, 1062.5);
+    const oldProj = midOldToNew.grenades.find((g) => g.sourceEntityId === 'g-reused')!;
+    expect(oldProj.position.x).toBe(0.4);
+    expect(oldProj.position.y).toBe(0.4);
+
+    // On the new throw (t=1187.5), trail must NOT stitch the old point (0.40, 0.40)
+    const midNew = sampleReplayState(t, 1187.5);
+    const newProj = midNew.grenades.find((g) => g.sourceEntityId === 'g-reused')!;
+    expect(newProj.position.x).toBeCloseTo(0.415, 6);
+    expect(newProj.trail.some((pt) => pt.x === 0.4 && pt.y === 0.4)).toBe(false);
   });
 });

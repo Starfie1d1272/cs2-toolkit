@@ -1,5 +1,5 @@
 import type { MapCalibration, MapDefinition, MapLayer, TeamSide } from '@cs2-toolkit/game-data';
-import type { RadarAssetFloor, RadarVerifiedMapAssets } from './assets.js';
+import type { RadarAssetFloor } from './assets.js';
 import type { RadarZoomState } from './geometry.js';
 
 export type RadarSide = TeamSide | 'unknown';
@@ -13,24 +13,15 @@ export interface RadarMapInfo {
   readonly layers: readonly MapLayer[];
   readonly calibration: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'>;
   readonly calibrationSha256: string;
-  readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>>;
-  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
 }
 
 /** Convert a @cs2-toolkit/game-data MapDefinition into a RadarMapInfo descriptor. */
 export function createRadarMapInfo(
   mapDef: Pick<MapDefinition, 'id' | 'calibration' | 'radarAssets'>,
-  verifiedAssets?: RadarVerifiedMapAssets | null,
 ): RadarMapInfo {
   const hasLower = mapDef.calibration.splitZ != null || mapDef.radarAssets?.lower != null;
   const requiredFloors: readonly RadarAssetFloor[] = hasLower ? ['default', 'lower'] : ['default'];
   const layers: readonly MapLayer[] = hasLower ? ['default', 'lower'] : ['single'];
-  const expectedVtexSha256 = mapDef.radarAssets
-    ? {
-        default: mapDef.radarAssets.default?.vtexSha256 ?? null,
-        ...(hasLower ? { lower: mapDef.radarAssets.lower?.vtexSha256 ?? null } : {}),
-      }
-    : undefined;
   return {
     mapId: mapDef.id,
     requiredFloors,
@@ -42,8 +33,6 @@ export function createRadarMapInfo(
       referenceSize: mapDef.calibration.referenceSize,
     },
     calibrationSha256: mapDef.calibration.calibrationSha256,
-    expectedVtexSha256,
-    ...(verifiedAssets !== undefined ? { verifiedAssets } : {}),
   };
 }
 
@@ -148,8 +137,6 @@ export interface RadarViewFrame {
   readonly calibrationRevision?: string | null;
   /** Explicit map calibration & floor metadata resolved by the host. */
   readonly mapInfo?: RadarMapInfo | null;
-  /** Optional verified map assets from @cs2-toolkit/assets checkMapAssetCompatibility(). */
-  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
   readonly layers: readonly MapLayer[];
   readonly activeLayer: MapLayer | null;
   /** Expected host sampling cadence, used only to detect visual discontinuity. */
@@ -249,8 +236,6 @@ export interface RadarRenderState {
   readonly mapId: string | null;
   readonly requiredFloors: readonly RadarAssetFloor[];
   readonly calibrationSha256: string | null;
-  readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>> | null;
-  readonly verifiedAssets?: RadarVerifiedMapAssets | null;
   readonly layers: readonly MapLayer[];
   readonly activeLayer: MapLayer;
   readonly unitRadius: number;

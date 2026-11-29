@@ -122,16 +122,13 @@ export function syncAssets({
     if (!fs.existsSync(src)) {
       throw new Error(`Missing source asset file: ${src}`);
     }
-    const stat = fs.lstatSync(src);
-    if (stat.isSymbolicLink()) {
-      const realSrc = fs.realpathSync(src);
-      if (!isSameOrInside(realSrc, canonicalSource)) {
-        throw new Error(`Symlink escapes source directory: ${entry.filePath}`);
-      }
-    }
     const realSrcFile = fs.realpathSync(src);
     if (!isSameOrInside(realSrcFile, canonicalSource)) {
       throw new Error(`Resolved source file escapes source directory: ${entry.filePath}`);
+    }
+    const realDestFile = realpathWithNearestAncestor(dest);
+    if (!isSameOrInside(realDestFile, canonicalTarget)) {
+      throw new Error(`Resolved target file escapes target directory: ${entry.filePath}`);
     }
     const actualSha = sha256File(src);
     if (actualSha !== entry.outputSha256) {

@@ -68,6 +68,21 @@ export type RadarCustomPlacements = Readonly<
   >
 >;
 
+export interface RadarSiteBadge {
+  readonly label: 'A' | 'B';
+  readonly x: number;
+  readonly y: number;
+  readonly layer: MapLayer;
+}
+
+interface RadarKnownMapLayoutConfig {
+  readonly calibrationSha256: string;
+  readonly clean?: RadarCanvasPlacement | Readonly<Partial<Record<MapLayer, RadarCanvasPlacement>>>;
+  readonly broadcast?:
+    RadarCanvasPlacement | Readonly<Partial<Record<MapLayer, RadarCanvasPlacement>>>;
+  readonly siteBadges?: readonly RadarSiteBadge[];
+}
+
 const ANCIENT_PLACEMENT: RadarCanvasPlacement = Object.freeze({
   viewport: Object.freeze({ x: 0.095, y: 0.025, width: 0.81, height: 0.95 }),
   rect: Object.freeze({ x: 55, y: 4, width: 890, height: 992 }),
@@ -98,6 +113,42 @@ const NUKE_BROADCAST_LOWER_PLACEMENT: RadarCanvasPlacement = Object.freeze({
   rect: Object.freeze({ x: 170, y: 400, width: 210, height: 405 }),
 });
 
+/**
+ * Explicit layout & site-badge registry keyed by mapId and exact calibrationSha256.
+ * Unmatched historical calibrations fall back to the canonical full-map layout.
+ */
+const KNOWN_MAP_LAYOUTS: Readonly<Record<string, RadarKnownMapLayoutConfig>> = Object.freeze({
+  de_ancient: Object.freeze({
+    calibrationSha256: '98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004',
+    clean: ANCIENT_PLACEMENT,
+    broadcast: ANCIENT_PLACEMENT,
+    siteBadges: Object.freeze([
+      Object.freeze({ label: 'A', x: 0.302, y: 0.26, layer: 'single' as MapLayer }),
+      Object.freeze({ label: 'B', x: 0.8, y: 0.4, layer: 'single' as MapLayer }),
+    ]),
+  }),
+  de_vertigo: Object.freeze({
+    calibrationSha256: '1026a148bb52764a1aef602014d1f91d6b678c9baf188ab240fd10e003c85269',
+    clean: VERTIGO_PLACEMENT,
+    broadcast: VERTIGO_PLACEMENT,
+  }),
+  de_nuke: Object.freeze({
+    calibrationSha256: '114a54837f1aa2fd5d2b6f12d6f8776bb6cde7efab6c3ad4527ed9970d4db8bf',
+    clean: Object.freeze({
+      default: NUKE_DEFAULT_PLACEMENT,
+      lower: NUKE_LOWER_PLACEMENT,
+    }),
+    broadcast: Object.freeze({
+      default: NUKE_BROADCAST_DEFAULT_PLACEMENT,
+      lower: NUKE_BROADCAST_LOWER_PLACEMENT,
+    }),
+    siteBadges: Object.freeze([
+      Object.freeze({ label: 'A', x: 0.58, y: 0.48, layer: 'default' as MapLayer }),
+      Object.freeze({ label: 'B', x: 0.58, y: 0.58, layer: 'lower' as MapLayer }),
+    ]),
+  }),
+});
+
 function fitPlacement(placement: RadarCanvasPlacement | null): RadarCanvasPlacement | null {
   if (placement === null) return null;
   const { viewport, rect } = placement;
@@ -119,38 +170,57 @@ function isPlacementObject(value: unknown): value is RadarCanvasPlacement {
   return typeof value === 'object' && value !== null && 'viewport' in value && 'rect' in value;
 }
 
+function selectLayerPlacement(
+  entry: RadarCanvasPlacement | Readonly<Partial<Record<MapLayer, RadarCanvasPlacement | null>>>,
+  layer: MapLayer | string,
+): RadarCanvasPlacement | null {
+  if (isPlacementObject(entry)) return fitPlacement(entry);
+  const layerKey = (
+    layer === 'default' || layer === 'lower' || layer === 'single' ? layer : 'default'
+  ) as MapLayer;
+  return fitPlacement(entry[layerKey] ?? entry.default ?? null);
+}
+
 /**
  * Resolve canvas placement for a map and floor under a layout preset or custom
  * placement overrides. Preserves world-space aspect ratio without stretching.
+ * Special crop layouts activate only when calibrationSha256 matches the known
+ * layout entry; unknown/historical calibrations use canonical full-map framing.
  */
 export function resolveRadarCanvasPlacement(
   mapId: string,
   layer: MapLayer | string,
   layout: RadarLayoutPreset = 'clean',
   customPlacements?: RadarCustomPlacements,
+  calibrationSha256?: string | null,
 ): RadarCanvasPlacement | null {
   if (customPlacements && mapId in customPlacements) {
     const entry = customPlacements[mapId];
     if (entry === null || entry === undefined) return null;
-    if (isPlacementObject(entry)) return fitPlacement(entry);
-    const layerKey = (
-      layer === 'default' || layer === 'lower' || layer === 'single' ? layer : 'default'
-    ) as MapLayer;
-    const layerEntry = entry[layerKey] ?? entry.default ?? null;
-    return fitPlacement(layerEntry);
+    return selectLayerPlacement(entry, layer);
   }
 
   if (layout === 'canonical') return null;
-  if (mapId === 'de_ancient') return fitPlacement(ANCIENT_PLACEMENT);
-  if (mapId === 'de_vertigo') return fitPlacement(VERTIGO_PLACEMENT);
-  if (mapId !== 'de_nuke') return null;
-
-  if (layout === 'broadcast') {
-    return fitPlacement(
-      layer === 'lower' ? NUKE_BROADCAST_LOWER_PLACEMENT : NUKE_BROADCAST_DEFAULT_PLACEMENT,
-    );
+  const known = KNOWN_MAP_LAYOUTS[mapId];
+  if (!known || !calibrationSha256 || known.calibrationSha256 !== calibrationSha256) {
+    return null;
   }
-  return fitPlacement(layer === 'lower' ? NUKE_LOWER_PLACEMENT : NUKE_DEFAULT_PLACEMENT);
+  const presetEntry = layout === 'broadcast' ? known.broadcast : known.clean;
+  return presetEntry ? selectLayerPlacement(presetEntry, layer) : null;
+}
+
+/**
+ * Resolve site badge coordinates for a known map & matching calibrationSha256.
+ */
+export function resolveRadarSiteBadges(
+  mapId: string,
+  calibrationSha256?: string | null,
+): readonly RadarSiteBadge[] {
+  const known = KNOWN_MAP_LAYOUTS[mapId];
+  if (!known || !calibrationSha256 || known.calibrationSha256 !== calibrationSha256) {
+    return [];
+  }
+  return known.siteBadges ?? [];
 }
 
 export function radarCanvasArtworkRect(viewport: RadarCanvasViewport | null): RadarCanvasRect {

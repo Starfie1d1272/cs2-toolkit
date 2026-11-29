@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   COMPETITIVE_ASSETS_MANIFEST,
   RADAR_CORE_ICON_IDS,
-  SharedImageLoader,
   createAssetProvider,
   preloadMapAssets,
   type RadarImageSource,
 } from '../src/index.js';
+import { SharedImageLoader } from '../src/image-loader.js';
 
 function fakeImage(label: string): RadarImageSource {
   return { label } as unknown as RadarImageSource;

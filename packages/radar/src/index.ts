@@ -52,27 +52,10 @@ export type {
   RealtimePresenterOptions,
   ResolvedMapCalibrationInfo,
 } from './realtime-presenter.js';
-export {
-  RADAR_PRESENTATION,
-  RealtimePresenter,
-  SMOKE_LIFETIME_JITTER_SECONDS,
-  SMOKE_PRESENTATION_DURATION_SECONDS,
-  compressTrail,
-  grenadeIconItemId,
-  isActiveSmoke,
-  isPointsContinuous,
-  layerOpacity,
-  onLayer,
-  radarBoundary,
-  radarPlayerMarkerKind,
-  radarPlayerMarkerVisualRole,
-  radarUtilityPhase,
-  resolveExplicitMapInfo,
-  shortestAngle,
-  smokeRemaining,
-} from './realtime-presenter.js';
+export { RealtimePresenter } from './realtime-presenter.js';
 
 export type {
+  RadarReplayEvent,
   RadarReplaySample,
   RadarReplayTimeline,
   ReplaySampleOptions,

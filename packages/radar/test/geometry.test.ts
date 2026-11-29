@@ -7,6 +7,7 @@ import {
   radarCanvasPoint,
   radarCanvasRadius,
   resolveRadarCanvasPlacement,
+  resolveRadarSiteBadges,
   worldToCanvasPoint,
 } from '../src/geometry.js';
 
@@ -31,17 +32,44 @@ describe('@cs2-toolkit/radar/geometry', () => {
     expect(rFull).toBeCloseTo(0.1 * RADAR_CANVAS_GEOMETRY.artworkSize, 6);
   });
 
-  it('supports clean, broadcast, canonical, and custom Nuke detached-floor placements', () => {
-    const cleanDefault = resolveRadarCanvasPlacement('de_nuke', 'default', 'clean');
-    const cleanLower = resolveRadarCanvasPlacement('de_nuke', 'lower', 'clean');
-    const broadcastLower = resolveRadarCanvasPlacement('de_nuke', 'lower', 'broadcast');
-    const canonical = resolveRadarCanvasPlacement('de_nuke', 'default', 'canonical');
+  it('supports clean, broadcast, canonical, and custom Nuke detached-floor placements and rejects mismatched calibrations', () => {
+    const nukeCal = getMap(getLatestSnapshot(), 'de_nuke')!.calibration.calibrationSha256;
+    const cleanDefault = resolveRadarCanvasPlacement(
+      'de_nuke',
+      'default',
+      'clean',
+      undefined,
+      nukeCal,
+    );
+    const cleanLower = resolveRadarCanvasPlacement('de_nuke', 'lower', 'clean', undefined, nukeCal);
+    const broadcastLower = resolveRadarCanvasPlacement(
+      'de_nuke',
+      'lower',
+      'broadcast',
+      undefined,
+      nukeCal,
+    );
+    const canonical = resolveRadarCanvasPlacement(
+      'de_nuke',
+      'default',
+      'canonical',
+      undefined,
+      nukeCal,
+    );
 
     expect(cleanDefault).not.toBeNull();
     expect(cleanLower).not.toBeNull();
     expect(broadcastLower).not.toBeNull();
     expect(canonical).toBeNull();
     expect(broadcastLower!.rect.x).not.toBe(cleanLower!.rect.x);
+    expect(resolveRadarSiteBadges('de_nuke', nukeCal)).toHaveLength(2);
+
+    // Unknown or historical calibration falls back to canonical layout with no hardcoded site badges.
+    expect(
+      resolveRadarCanvasPlacement('de_nuke', 'default', 'clean', undefined, 'old-cal'),
+    ).toBeNull();
+    expect(resolveRadarCanvasPlacement('de_nuke', 'default', 'clean')).toBeNull();
+    expect(resolveRadarSiteBadges('de_nuke', 'old-cal')).toEqual([]);
 
     const custom = resolveRadarCanvasPlacement('de_nuke', 'lower', 'clean', {
       de_nuke: {
@@ -58,6 +86,7 @@ describe('@cs2-toolkit/radar/geometry', () => {
   });
 
   it('round-trips clientPointToNormalized across canonical, detached-floor, and zoomed views', () => {
+    const nukeCal = getMap(getLatestSnapshot(), 'de_nuke')!.calibration.calibrationSha256;
     const canvasRect = { left: 120, top: 80, width: 600, height: 600 };
     const cases = [
       {
@@ -66,12 +95,12 @@ describe('@cs2-toolkit/radar/geometry', () => {
         target: { x: 0.37, y: 0.64 },
       },
       {
-        placement: resolveRadarCanvasPlacement('de_nuke', 'default', 'clean'),
+        placement: resolveRadarCanvasPlacement('de_nuke', 'default', 'clean', undefined, nukeCal),
         zoom: { x: 0.5, y: 0.5, scale: 1 },
         target: { x: 0.55, y: 0.48 },
       },
       {
-        placement: resolveRadarCanvasPlacement('de_nuke', 'lower', 'broadcast'),
+        placement: resolveRadarCanvasPlacement('de_nuke', 'lower', 'broadcast', undefined, nukeCal),
         zoom: { x: 0.35, y: 0.62, scale: 1.8 },
         target: { x: 0.58, y: 0.52 },
       },

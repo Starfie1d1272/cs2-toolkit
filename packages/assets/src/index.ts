@@ -24,7 +24,6 @@ export {
 } from './types.js';
 
 export { checkMapAssetCompatibility } from './compatibility.js';
-export { SharedImageLoader, defaultBrowserImageLoader } from './image-loader.js';
 export { createAssetProvider, preloadMapAssets } from './provider.js';
 export {
   BUILD_ID,

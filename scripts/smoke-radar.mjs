@@ -10,6 +10,7 @@ import zlib from 'node:zlib';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const GAME_DATA_DIR = path.join(ROOT, 'packages', 'game-data');
+const ASSETS_DIR = path.join(ROOT, 'packages', 'assets');
 const RADAR_DIR = path.join(ROOT, 'packages', 'radar');
 
 function run(cmd, args, cwd) {
@@ -32,25 +33,29 @@ if (skipBuild) {
   }
 } else {
   run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/assets', 'build'], ROOT);
   run('pnpm', ['--filter', '@cs2-toolkit/radar', 'build'], ROOT);
 }
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-radar-smoke-'));
 try {
   run('pnpm', ['pack', '--pack-destination', tmpRoot], GAME_DATA_DIR);
+  run('pnpm', ['pack', '--pack-destination', tmpRoot], ASSETS_DIR);
   const packOut = run('pnpm', ['pack', '--pack-destination', tmpRoot], RADAR_DIR).trim();
 
   const tgzFiles = fs.readdirSync(tmpRoot).filter((f) => f.endsWith('.tgz'));
   const gameDataTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-game-data-'));
+  const assetsTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-assets-'));
   const radarTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-radar-'));
-  if (!gameDataTgz || !radarTgz) {
+  if (!gameDataTgz || !assetsTgz || !radarTgz) {
     throw new Error(
-      `Expected game-data and radar tarballs in ${tmpRoot}, found: ${tgzFiles.join(', ')}`,
+      `Expected game-data, assets, and radar tarballs in ${tmpRoot}, found: ${tgzFiles.join(', ')}`,
     );
   }
 
-  const radarTgzPath = path.join(tmpRoot, radarTgz);
   const gameDataTgzPath = path.join(tmpRoot, gameDataTgz);
+  const assetsTgzPath = path.join(tmpRoot, assetsTgz);
+  const radarTgzPath = path.join(tmpRoot, radarTgz);
   const radarTgzBytes = fs.readFileSync(radarTgzPath);
   const radarTgzSha256 = crypto.createHash('sha256').update(radarTgzBytes).digest('hex');
 
@@ -99,7 +104,7 @@ try {
     ),
   );
 
-  // Install without react to prove . and ./geometry have zero hard React dependency.
+  // Install all 3 tarballs without react to prove . and ./geometry have zero hard React dependency.
   run(
     'npm',
     [
@@ -110,6 +115,7 @@ try {
       '--cache',
       path.join(tmpRoot, 'npm-cache'),
       gameDataTgzPath,
+      assetsTgzPath,
       radarTgzPath,
     ],
     consumerDir,
@@ -118,6 +124,7 @@ try {
   const esmScript = `
 import assert from 'node:assert/strict';
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import { checkMapAssetCompatibility, createAssetProvider } from '@cs2-toolkit/assets';
 import {
   RealtimePresenter,
   ReplaySampler,
@@ -139,24 +146,36 @@ assert.equal(broadcastTheme.id, 'broadcast');
 assert.equal(typeof createRadarRenderer, 'function');
 
 const snap = getLatestSnapshot();
-const mirageInfo = createRadarMapInfo(getMap(snap, 'de_mirage'));
+const nukeDef = getMap(snap, 'de_nuke');
+assert.ok(nukeDef);
+const provider = createAssetProvider();
+const compat = checkMapAssetCompatibility(nukeDef, provider);
+assert.equal(compat.compatible, true);
+assert.ok(compat.verifiedAssets);
 
+const nukeInfo = createRadarMapInfo(nukeDef);
 const presenter = new RealtimePresenter({
-  resolveMap: (id) => (id === 'de_mirage' ? mirageInfo : null),
+  resolveMap: (id) => (id === 'de_nuke' ? nukeInfo : null),
 });
 presenter.accept({
   boundary: 'b1',
   sequence: 1,
-  mapId: 'de_mirage',
-  layers: ['single'],
-  activeLayer: 'single',
+  mapId: 'de_nuke',
+  layers: ['default', 'lower'],
+  activeLayer: 'default',
   payload: { players: [], bomb: null, grenades: [] },
 }, 1000);
 const renderState = presenter.getRenderState(1000);
-assert.equal(renderState.mapId, 'de_mirage');
-assert.deepEqual(renderState.requiredFloors, ['default']);
+assert.equal(renderState.mapId, 'de_nuke');
+assert.deepEqual(renderState.requiredFloors, ['default', 'lower']);
 
-const placement = resolveRadarCanvasPlacement('de_nuke', 'lower', 'broadcast');
+const placement = resolveRadarCanvasPlacement(
+  'de_nuke',
+  'lower',
+  'broadcast',
+  undefined,
+  nukeDef.calibration.calibrationSha256,
+);
 assert.ok(placement);
 const pt = radarCanvasPoint({ x: 0.55, y: 0.52 }, placement.viewport, placement.rect);
 const recovered = clientPointToNormalized(
@@ -167,21 +186,24 @@ const recovered = clientPointToNormalized(
 assert.ok(Math.abs(recovered.x - 0.55) < 1e-6);
 assert.ok(Math.abs(recovered.y - 0.52) < 1e-6);
 
-const replayState = sampleReplayState({ mapId: 'de_mirage', mapInfo: mirageInfo, samples: [] }, 0);
-assert.equal(replayState.mapId, 'de_mirage');
+const replayState = sampleReplayState({ mapId: 'de_nuke', mapInfo: nukeInfo, samples: [] }, 0);
+assert.equal(replayState.mapId, 'de_nuke');
 assert.equal(typeof ReplaySampler, 'function');
 assert.equal(typeof worldToCanvasPoint, 'function');
-console.log('ESM runtime check passed (react-free)');
+console.log('ESM 3-package runtime check passed (react-free)');
 `;
   fs.writeFileSync(path.join(consumerDir, 'smoke.mjs'), esmScript);
   const esmOut = run(process.execPath, ['smoke.mjs'], consumerDir).trim();
 
+  // Strict TypeScript cross-3-package contract check with ZERO type casts.
   const tsConsumer = `
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import { checkMapAssetCompatibility, createAssetProvider } from '@cs2-toolkit/assets';
 import {
   RealtimePresenter,
   ReplaySampler,
-  cleanTheme,
   broadcastTheme,
+  cleanTheme,
   createRadarMapInfo,
   createRadarRenderer,
   sampleReplayState,
@@ -190,6 +212,7 @@ import {
   type RadarMapInfo,
   type RadarRenderState,
   type RadarStatus,
+  type RadarVerifiedMapAssets,
 } from '@cs2-toolkit/radar';
 import {
   clientPointToNormalized,
@@ -197,11 +220,36 @@ import {
   worldToCanvasPoint,
 } from '@cs2-toolkit/radar/geometry';
 
+const snap = getLatestSnapshot();
+const nukeDef = getMap(snap, 'de_nuke');
+if (nukeDef) {
+  const provider: RadarAssetProvider = createAssetProvider();
+  const compat = checkMapAssetCompatibility(nukeDef, provider);
+  const verified: RadarVerifiedMapAssets | null = compat.verifiedAssets;
+  const info: RadarMapInfo = createRadarMapInfo(nukeDef);
+  const bindToCanvas = (canvas: HTMLCanvasElement) => {
+    const renderer = createRadarRenderer(canvas, {
+      assetProvider: provider,
+      verifiedAssets: verified,
+    });
+    renderer.setMapResources(provider, verified);
+    return renderer;
+  };
+  void info;
+  void bindToCanvas;
+}
+
 const pt = worldToCanvasPoint(
   { x: -3230, y: 1713 },
   { posX: -3230, posY: 1713, scale: 5, referenceSize: 1024 },
 );
-const placement = resolveRadarCanvasPlacement('de_nuke', 'default', 'clean');
+const placement = resolveRadarCanvasPlacement(
+  'de_nuke',
+  'default',
+  'clean',
+  undefined,
+  nukeDef?.calibration.calibrationSha256,
+);
 const norm = clientPointToNormalized(
   { x: 100, y: 100 },
   { left: 0, top: 0, width: 500, height: 500 },
@@ -211,8 +259,6 @@ void pt;
 void norm;
 void cleanTheme;
 void broadcastTheme;
-void createRadarMapInfo;
-void createRadarRenderer;
 void sampleReplayState;
 void RealtimePresenter;
 void ReplaySampler;
@@ -282,7 +328,7 @@ export {
         tarballSha256: radarTgzSha256,
         persistedTarball,
         esmCheck: esmOut,
-        tsTypecheck: 'passed',
+        tsTypecheck: 'passed (3-package zero-cast)',
         browserBundleBytes: bundleBytes.length,
         browserBundleGzipBytes: bundleGzipBytes,
         packOutput: packOut.split('\n').pop(),
