@@ -18,22 +18,68 @@
 
 ## 模块状态与安装
 
-> `@cs2-toolkit/game-data` 已正式发布至 npm；`@cs2-toolkit/assets` 与 `@cs2-toolkit/radar`（Track 2B / 2C 候选包）已在仓库内就绪，待 Task 2D（Mizar + RivalHub 实机集成验收）完成后正式发布 `0.1.0`。其余模块按真实下游需求分阶段落地，不提前创建空包。
+> `@cs2-toolkit/game-data`、`@cs2-toolkit/assets` 与 `@cs2-toolkit/radar` 均已正式发布至 npm。其余模块按真实下游需求分阶段落地，不提前创建空包。
 
 ```bash
-npm install @cs2-toolkit/game-data
+npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 # or
-pnpm add @cs2-toolkit/game-data
+pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 ```
 
-| 模块                                             | 定位                                                | 当前状态                                                              |
-| ------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------- |
-| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema） | 已发布（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
-| [`@cs2-toolkit/assets`](./packages/assets)       | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 候选包已就绪（待 2D 实机验收后发版 `0.1.0`）                          |
-| [`@cs2-toolkit/radar`](./packages/radar)         | 数据源无关的 WebGL 2 雷达渲染核、回放采样与坐标投影 | 候选包已就绪（待 2D 实机验收后发版 `0.1.0`）                          |
-| `@cs2-toolkit/gsi`                               | GSI 协议校验、接收器与录制底座                      | 规划中（未发布）                                                      |
-| `@cs2-toolkit/economy`                           | 确定性经济规则与下回合现金预测纯函数                | 规划中（未发布）                                                      |
-| `crates/spatial` / `crates/desktop`              | 经基准与边界审计验证后的 Rust 原生扩展（按需）      | 待评估（未立项）                                                      |
+| 模块                                             | 定位                                                | 当前状态                                                                      |
+| ------------------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema） | 已发布 `0.1.1`（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
+| [`@cs2-toolkit/assets`](./packages/assets)       | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/assets)）    |
+| [`@cs2-toolkit/radar`](./packages/radar)         | 数据源无关的 WebGL 2 雷达渲染核、回放采样与坐标投影 | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/radar)）     |
+| `@cs2-toolkit/gsi`                               | GSI 协议校验、接收器与录制底座                      | 规划中（未发布）                                                              |
+| `@cs2-toolkit/economy`                           | 确定性经济规则与下回合现金预测纯函数                | 规划中（未发布）                                                              |
+| `crates/spatial` / `crates/desktop`              | 经基准与边界审计验证后的 Rust 原生扩展（按需）      | 待评估（未立项）                                                              |
+
+## Quick Start（推荐接入方式）
+
+先通过 CLI 将雷达底图与核心图标同步到静态资源目录：
+
+```bash
+npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
+```
+
+在 React 应用中推荐使用 `loadAssetProvider()` 与 `useRealtimeRadarSource()` 完成资源加载与实时帧接线：
+
+```tsx
+import { useEffect, useState } from 'react';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import {
+  checkMapAssetCompatibility,
+  loadAssetProvider,
+  type RadarAssetProvider,
+} from '@cs2-toolkit/assets';
+import { cleanTheme, type RadarViewSource } from '@cs2-toolkit/radar';
+import { RadarView, useRealtimeRadarSource } from '@cs2-toolkit/radar/react';
+
+function LiveRadar({ feed, paused }: { feed: RadarViewSource; paused?: boolean }) {
+  const [provider, setProvider] = useState<RadarAssetProvider | null>(null);
+
+  useEffect(() => {
+    void loadAssetProvider({ baseUrl: '/assets/cs2' }).then(setProvider);
+  }, []);
+
+  const radarSource = useRealtimeRadarSource({ source: feed, paused });
+  const mapDef = getMap(getLatestSnapshot(), 'de_mirage')!;
+  const compat = provider ? checkMapAssetCompatibility(mapDef, provider) : null;
+
+  return (
+    <RadarView
+      source={radarSource}
+      assetProvider={provider}
+      verifiedAssets={compat?.verifiedAssets ?? null}
+      theme={cleanTheme}
+      paused={paused}
+    />
+  );
+}
+```
+
+- **无头 / 非 React 场景**：可直接使用 `@cs2-toolkit/radar` 的 `createRadarRenderer`、`RealtimePresenter` 与 `ReplaySampler`（零 React 依赖），详见 [packages/radar/README.md](./packages/radar/README.md)。
 
 ## 开发与轻量检查
 

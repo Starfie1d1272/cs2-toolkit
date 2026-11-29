@@ -18,22 +18,68 @@ For frozen architecture boundaries, versioning rules, and the roadmap, see [SPEC
 
 ## Modules & Installation
 
-> `@cs2-toolkit/game-data` is published on npm; `@cs2-toolkit/assets` and `@cs2-toolkit/radar` (Track 2B / 2C candidate packages) are ready in-repo and awaiting Task 2D (Mizar + RivalHub integration verification) before `0.1.0` npm publication. Remaining modules will be introduced on demand when backed by real consumers.
+> `@cs2-toolkit/game-data`, `@cs2-toolkit/assets`, and `@cs2-toolkit/radar` are published on npm. Remaining modules will be introduced on demand when backed by real consumers.
 
 ```bash
-npm install @cs2-toolkit/game-data
+npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 # or
-pnpm add @cs2-toolkit/game-data
+pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 ```
 
-| Module                                           | Scope                                                                    | Status                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)) |
-| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling              | Candidate ready (pending 2D integration before `0.1.0` release)         |
-| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry    | Candidate ready (pending 2D integration before `0.1.0` release)         |
-| `@cs2-toolkit/gsi`                               | GSI payload validation, receiver, and recording primitives               | Planned (unpublished)                                                   |
-| `@cs2-toolkit/economy`                           | Deterministic economy rules and next-round cash prediction               | Planned (unpublished)                                                   |
-| `crates/spatial` / `crates/desktop`              | Rust crates gated on benchmark and duplication audits                    | Pending evaluation                                                      |
+| Module                                           | Scope                                                                    | Status                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published `0.1.1` ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)) |
+| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling              | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/assets))    |
+| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry    | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/radar))     |
+| `@cs2-toolkit/gsi`                               | GSI payload validation, receiver, and recording primitives               | Planned (unpublished)                                                           |
+| `@cs2-toolkit/economy`                           | Deterministic economy rules and next-round cash prediction               | Planned (unpublished)                                                           |
+| `crates/spatial` / `crates/desktop`              | Rust crates gated on benchmark and duplication audits                    | Pending evaluation                                                              |
+
+## Quick Start
+
+Sync the trimmed radar PNGs and core icons to your static public directory:
+
+```bash
+npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
+```
+
+In React apps, use `loadAssetProvider()` and `useRealtimeRadarSource()` to handle manifest caching and `RealtimePresenter` wiring:
+
+```tsx
+import { useEffect, useState } from 'react';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import {
+  checkMapAssetCompatibility,
+  loadAssetProvider,
+  type RadarAssetProvider,
+} from '@cs2-toolkit/assets';
+import { cleanTheme, type RadarViewSource } from '@cs2-toolkit/radar';
+import { RadarView, useRealtimeRadarSource } from '@cs2-toolkit/radar/react';
+
+function LiveRadar({ feed, paused }: { feed: RadarViewSource; paused?: boolean }) {
+  const [provider, setProvider] = useState<RadarAssetProvider | null>(null);
+
+  useEffect(() => {
+    void loadAssetProvider({ baseUrl: '/assets/cs2' }).then(setProvider);
+  }, []);
+
+  const radarSource = useRealtimeRadarSource({ source: feed, paused });
+  const mapDef = getMap(getLatestSnapshot(), 'de_mirage')!;
+  const compat = provider ? checkMapAssetCompatibility(mapDef, provider) : null;
+
+  return (
+    <RadarView
+      source={radarSource}
+      assetProvider={provider}
+      verifiedAssets={compat?.verifiedAssets ?? null}
+      theme={cleanTheme}
+      paused={paused}
+    />
+  );
+}
+```
+
+- **Headless / non-React usage**: `@cs2-toolkit/radar` exports `createRadarRenderer`, `RealtimePresenter`, and `ReplaySampler` with zero React dependency. See [packages/radar/README.md](./packages/radar/README.md).
 
 ## Development & Lightweight Checks
 
