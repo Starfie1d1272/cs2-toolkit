@@ -141,8 +141,8 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
 
     const mapA = getMap(resA.snapshot, 'de_mirage')!;
     const mapB = getMap(resB.snapshot, 'de_mirage')!;
-    expect(worldToNormalized({ x: -3230, y: 1713 }, mapA).x).toBe(0);
-    expect(worldToNormalized({ x: -4000, y: 1713 }, mapB).x).toBe(0);
+    expect(worldToNormalized({ x: -3230, y: 1713 }, mapA.calibration).x).toBe(0);
+    expect(worldToNormalized({ x: -4000, y: 1713 }, mapB.calibration).x).toBe(0);
 
     expect(getLossBonus(resA.snapshot, 0)).toBe(1400);
     expect(getLossBonus(resB.snapshot, 0)).toBe(1500);

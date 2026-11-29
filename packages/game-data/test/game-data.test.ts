@@ -156,11 +156,11 @@ describe('@cs2-toolkit/game-data', () => {
         expect(map.calibration.referenceSize).toBe(1024);
         expect(map.calibration.splitZ).toBe(fx.splitZ);
 
-        const norm = worldToNormalized(fx.sampleWorld, map);
+        const norm = worldToNormalized(fx.sampleWorld, map.calibration);
         expect(norm.x).toBeCloseTo(fx.expectedNorm.x, 6);
         expect(norm.y).toBeCloseTo(fx.expectedNorm.y, 6);
-        expect(normalizedToReferencePixel(norm, map).x).toBeCloseTo(512, 4);
-        expect(normalizedToReferencePixel(norm, map).y).toBeCloseTo(512, 4);
+        expect(normalizedToReferencePixel(norm, map.calibration).x).toBeCloseTo(512, 4);
+        expect(normalizedToReferencePixel(norm, map.calibration).y).toBeCloseTo(512, 4);
       }
 
       const cbble = getMap(latest, 'de_cbble')!;
@@ -195,7 +195,7 @@ describe('@cs2-toolkit/game-data', () => {
           x: dust2.calibration.posX - dust2.calibration.scale * 100,
           y: dust2.calibration.posY - dust2.calibration.scale * 1200,
         },
-        dust2,
+        dust2.calibration,
       );
       expect(oob.x).toBeLessThan(0);
       expect(oob.y).toBeGreaterThan(1);
@@ -211,15 +211,32 @@ describe('@cs2-toolkit/game-data', () => {
       for (const [id, splitZ] of dualMaps) {
         const m = getMap(latest, id)!;
         expect(m.calibration.splitZ).toBe(splitZ);
-        expect(classifyMapLayer(splitZ, m)).toBe('default');
-        expect(classifyMapLayer(splitZ - 1, m)).toBe('lower');
-        expect(classifyMapLayer(null, m)).toBe('unknown');
+        expect(classifyMapLayer(splitZ, m.calibration)).toBe('default');
+        expect(classifyMapLayer(splitZ - 1, m.calibration)).toBe('lower');
+        expect(classifyMapLayer(null, m.calibration)).toBe('unknown');
       }
 
       const dust2 = getMap(latest, 'de_dust2')!;
-      expect(classifyMapLayer(100, dust2)).toBe('single');
-      expect(classifyMapLayer(undefined, dust2)).toBe('unknown');
-      expect(classifyMapLayer(Number.NaN, dust2)).toBe('unknown');
+      expect(classifyMapLayer(100, dust2.calibration)).toBe('single');
+      expect(classifyMapLayer(undefined, dust2.calibration)).toBe('unknown');
+      expect(classifyMapLayer(Number.NaN, dust2.calibration)).toBe('unknown');
+    });
+
+    it('accepts minimal calibration inputs without constructing a full MapDefinition', () => {
+      const norm = worldToNormalized(
+        { x: -670, y: -847 },
+        { posX: -3230, posY: 1713, scale: 5, referenceSize: 1024 },
+      );
+      expect(norm.x).toBeCloseTo(0.5, 6);
+      expect(norm.y).toBeCloseTo(0.5, 6);
+
+      const px = normalizedToReferencePixel(norm, { referenceSize: 1024 });
+      expect(px.x).toBeCloseTo(512, 4);
+      expect(px.y).toBeCloseTo(512, 4);
+
+      expect(classifyMapLayer(-500, { splitZ: -495 })).toBe('lower');
+      expect(classifyMapLayer(-495, { splitZ: -495 })).toBe('default');
+      expect(classifyMapLayer(0, { splitZ: null })).toBe('single');
     });
 
     it('requires complete radar assets and non-null matching hash for isMapRadarCompatible', () => {
