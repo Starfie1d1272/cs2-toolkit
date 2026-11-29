@@ -252,15 +252,15 @@ describe('useRealtimeRadarSource hook', () => {
     expect(s1?.players[0]?.position.x).toBeCloseTo(0.2, 5);
 
     clockNow = 1100;
-    currentSnapshot = makeFrame(2, 0.4);
+    currentSnapshot = makeFrame(2, 0.22);
     for (const l of hostListeners) l();
     expect(listener).toHaveBeenCalledTimes(1);
 
-    // Halfway through 100ms interpolation interval -> x ~ 0.3
+    // Halfway through 100ms interpolation interval -> x ~ 0.21
     const s2 = renderSource.getState(1150);
     expect(s2?.sequence).toBe(2);
     expect(s2?.presentationTimeMs).toBe(1150);
-    expect(s2?.players[0]?.position.x).toBeCloseTo(0.3, 5);
+    expect(s2?.players[0]?.position.x).toBeCloseTo(0.21, 5);
 
     // 2. Pause freezes presentationTimeMs and interpolated position
     renderHook({ source: hostSource, revision: 1, paused: true, now: () => clockNow });
@@ -274,7 +274,7 @@ describe('useRealtimeRadarSource hook', () => {
     renderHook({ source: hostSource, revision: 1, paused: false, now: () => clockNow });
     const resumed = renderSource.getState(1200);
     expect(resumed?.presentationTimeMs).toBe(1200);
-    expect(resumed?.players[0]?.position.x).toBeCloseTo(0.4, 5);
+    expect(resumed?.players[0]?.position.x).toBeCloseTo(0.22, 5);
 
     // 3. Revision change resets presenter and notifies subscribers
     const callsBeforeReset = listener.mock.calls.length;
