@@ -16,18 +16,24 @@
 
 架构边界、版本模型与路线图以 [SPEC.md](./SPEC.md) 为准。
 
-## 规划模块状态
+## 模块状态与安装
 
-> 当前处于仓库初始化阶段，**尚无任何已发布的 npm 包或 Cargo crate**。模块将按实际下游需求分阶段落地，不提前创建空包。
+> `@cs2-toolkit/game-data` 已正式发布至 npm；其余模块将按真实下游需求分阶段落地，不提前创建空包。
 
-| 规划模块                            | 定位                                                | 当前状态         |
-| ----------------------------------- | --------------------------------------------------- | ---------------- |
-| `@cs2-toolkit/game-data`            | 版本化地图校准、武器与经济常数快照（JSON + Schema） | 规划中（未发布） |
-| `@cs2-toolkit/assets`               | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 规划中（未发布） |
-| `@cs2-toolkit/radar`                | 数据源无关的 2D 雷达渲染核（Canvas / WebGL）        | 规划中（未发布） |
-| `@cs2-toolkit/gsi`                  | GSI 协议校验、接收器与录制底座                      | 规划中（未发布） |
-| `@cs2-toolkit/economy`              | 确定性经济规则与下回合现金预测纯函数                | 规划中（未发布） |
-| `crates/spatial` / `crates/desktop` | 经基准与边界审计验证后的 Rust 原生扩展（按需）      | 待评估（未立项） |
+```bash
+npm install @cs2-toolkit/game-data
+# or
+pnpm add @cs2-toolkit/game-data
+```
+
+| 模块                                             | 定位                                                | 当前状态                                                              |
+| ------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema） | 已发布（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
+| `@cs2-toolkit/assets`                            | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 规划中（未发布）                                                      |
+| `@cs2-toolkit/radar`                             | 数据源无关的 2D 雷达渲染核（Canvas / WebGL）        | 规划中（未发布）                                                      |
+| `@cs2-toolkit/gsi`                               | GSI 协议校验、接收器与录制底座                      | 规划中（未发布）                                                      |
+| `@cs2-toolkit/economy`                           | 确定性经济规则与下回合现金预测纯函数                | 规划中（未发布）                                                      |
+| `crates/spatial` / `crates/desktop`              | 经基准与边界审计验证后的 Rust 原生扩展（按需）      | 待评估（未立项）                                                      |
 
 ## 开发与轻量检查
 

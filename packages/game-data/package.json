@@ -1,7 +1,25 @@
 {
   "name": "@cs2-toolkit/game-data",
-  "version": "0.1.0",
-  "description": "Versioned, zero-dependency CS2 game data snapshots (maps, calibrations, items, competitive economy constants).",
+  "version": "0.1.1",
+  "description": "Versioned Counter-Strike 2 game data: map calibrations, weapon and item metadata, competitive economy constants, and build-aware snapshots.",
+  "keywords": [
+    "cs2",
+    "counter-strike",
+    "counter-strike-2",
+    "source2",
+    "game-data",
+    "map-calibration",
+    "radar",
+    "weapons",
+    "economy",
+    "gsi",
+    "demo-analysis",
+    "esports"
+  ],
+  "homepage": "https://github.com/Starfie1d1272/cs2-toolkit/tree/main/packages/game-data#readme",
+  "bugs": {
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit/issues"
+  },
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
