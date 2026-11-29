@@ -1,6 +1,6 @@
 # Track 1（Game Data）跨仓库事实调查与 2B 设计基线
 
-> **状态**：Task 2A 调查与设计评审已收口，架构与契约基线已冻结，待同 Build 上游数据核验完成后启动 Task 2B 实现。  
+> **状态**：Task 2B（`@cs2-toolkit/game-data`、`data/`、`schemas/` 与 `pnpm pack` 冒烟验证）已收口；待发版 `@cs2-toolkit/game-data@0.1.0` 并进入 2C/2D 真实下游集成。  
 > **规范依据**：[SPEC.md](../SPEC.md)（v1.0 冻结基线）与 [AGENTS.md](../AGENTS.md)  
 > **调查范围**：`Mizar`、`cs2-demo-analysis-kit`（DAK）、`cs2-roundsense`、`RivalHub`、`cs2-demo-format`（`cs2df`）  
 > **记录日期**：2026-11-29
@@ -83,7 +83,7 @@ Mizar（运行时校准表与 `radar-maps.json`）和 DAK（`MAP_CALIBRATIONS`�
 ### 3.2 2B 实现前锁定的六项契约修正（P0 / P1）
 
 1. **所有依赖版本数据的查询 API 必须显式传入 `snapshot`（P0）**  
-   包括 `resolveMapId(snapshot, name)` 与 `resolveItemId(snapshot, id, source?)`，禁止任何隐式全局别名表，杜绝混版漏洞。仅 `worldToNormalized(pos, map)`、`normalizedToReferencePixel(pt, map)`、`classifyMapLayer(z, map)` 等纯计算函数直接接收已解析的 `map` 对象。
+   包括 `resolveMapId(snapshot, name)` 与 `resolveItemId(snapshot, id, source?)`，禁止任何隐式全局别名表，杜绝混版漏洞。仅 `worldToNormalized(pos, calibration)`、`normalizedToReferencePixel(pt, calibration)`、`classifyMapLayer(z, calibration)` 等纯计算函数直接接收最小必要校准字段（兼容完整 `map.calibration`）。
 2. **区分“游戏实体身份 / 数字物品身份 / 经济规则身份”（P0）**  
    以 Valve 原生 ID 为规范主键（如 `weapon_ak47`、`weapon_m4a1`、`weapon_m4a1_silencer`、`item_kevlar`），不假设 weapon class 与数字 `itemDefinitionId` 永远一一对应（例如 `weapon_knife_karambit` / `507` / 通用刀具经济规则）。对 `inferno`、`planted_c4`、`knifegg`、`knife_twinblade` 按目标 Build 实证标注语义，**不硬编码“22+ 种匕首”数量断言**。
 3. **禁止用未经验证的精确数字替换错误值（P0）**  

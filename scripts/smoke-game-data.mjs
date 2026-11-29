@@ -111,8 +111,17 @@ const nuke = getMap(res.snapshot, 'nuke');
 assert.ok(nuke);
 assert.equal(nuke.calibration.splitZ, -495);
 
-const norm = worldToNormalized({ x: nuke.calibration.posX, y: nuke.calibration.posY }, nuke);
+const norm = worldToNormalized(
+  { x: nuke.calibration.posX, y: nuke.calibration.posY },
+  nuke.calibration,
+);
 assert.deepEqual(norm, { x: 0, y: 0 });
+
+const normMinimal = worldToNormalized(
+  { x: -3230, y: 1713 },
+  { posX: -3230, posY: 1713, scale: 5, referenceSize: 1024 },
+);
+assert.deepEqual(normMinimal, { x: 0, y: 0 });
 
 const ak = getItem(res.snapshot, 'ak47', 'short');
 assert.equal(ak?.price, 2700);
@@ -126,6 +135,9 @@ console.log('ESM runtime check passed');
 import {
   resolveSnapshot,
   getMap,
+  worldToNormalized,
+  normalizedToReferencePixel,
+  classifyMapLayer,
   getItem,
   getLossBonus,
   type GameDataSnapshot,
@@ -135,9 +147,17 @@ const res = resolveSnapshot({ mode: 'realtime', allowRealtimeFallback: true });
 if (res.status === 'exact' || res.status === 'realtime-fallback') {
   const snap: GameDataSnapshot = res.snapshot;
   const mirage = getMap(snap, 'de_mirage');
+  const norm = worldToNormalized(
+    { x: -670, y: -847 },
+    { posX: -3230, posY: 1713, scale: 5, referenceSize: 1024 },
+  );
+  const px = normalizedToReferencePixel(norm, { referenceSize: 1024 });
+  const layer = classifyMapLayer(-500, { splitZ: -495 });
   const ak = getItem(snap, 7, 'itemDefinitionId');
   const bonus: number = getLossBonus(snap, 1);
   void mirage;
+  void px;
+  void layer;
   void ak;
   void bonus;
 }

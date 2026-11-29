@@ -1,4 +1,11 @@
-import type { GameDataSnapshot, MapDefinition, MapLayer, MapPools, Point2D } from './types.js';
+import type {
+  GameDataSnapshot,
+  MapCalibration,
+  MapDefinition,
+  MapLayer,
+  MapPools,
+  Point2D,
+} from './types.js';
 
 export function resolveMapId(snapshot: GameDataSnapshot, name: string): string | null {
   const normalized = name.trim().toLowerCase();
@@ -32,9 +39,13 @@ export function getMapPools(snapshot: GameDataSnapshot): MapPools {
 
 /**
  * Projects CS2 world coordinates (pos.x, pos.y) to unclamped normalized [0, 1] coordinates.
+ * Accepts either a full `map.calibration` or the minimal calibration fields.
  */
-export function worldToNormalized(pos: Point2D, map: MapDefinition): Point2D {
-  const { posX, posY, scale, referenceSize } = map.calibration;
+export function worldToNormalized(
+  pos: Point2D,
+  calibration: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'>,
+): Point2D {
+  const { posX, posY, scale, referenceSize } = calibration;
   return {
     x: (pos.x - posX) / scale / referenceSize,
     y: (posY - pos.y) / scale / referenceSize,
@@ -43,9 +54,13 @@ export function worldToNormalized(pos: Point2D, map: MapDefinition): Point2D {
 
 /**
  * Converts normalized coordinates to reference pixel coordinates (e.g. 0..1024).
+ * Accepts either a full `map.calibration` or `{ referenceSize }`.
  */
-export function normalizedToReferencePixel(pt: Point2D, map: MapDefinition): Point2D {
-  const { referenceSize } = map.calibration;
+export function normalizedToReferencePixel(
+  pt: Point2D,
+  calibration: Pick<MapCalibration, 'referenceSize'>,
+): Point2D {
+  const { referenceSize } = calibration;
   return {
     x: pt.x * referenceSize,
     y: pt.y * referenceSize,
@@ -54,12 +69,16 @@ export function normalizedToReferencePixel(pt: Point2D, map: MapDefinition): Poi
 
 /**
  * Classifies a world Z coordinate into 'default', 'lower', 'single', or 'unknown'.
+ * Accepts either a full `map.calibration` or `{ splitZ }`.
  */
-export function classifyMapLayer(z: number | null | undefined, map: MapDefinition): MapLayer {
+export function classifyMapLayer(
+  z: number | null | undefined,
+  calibration: Pick<MapCalibration, 'splitZ'>,
+): MapLayer {
   if (z === null || z === undefined || !Number.isFinite(z)) {
     return 'unknown';
   }
-  const { splitZ } = map.calibration;
+  const { splitZ } = calibration;
   if (splitZ === null) {
     return 'single';
   }
@@ -78,7 +97,13 @@ function hasRequiredRadarAssets(map: MapDefinition): boolean {
 
 /**
  * Checks whether two map definitions have complete required radar assets and
- * share identical non-null radar compatibility hashes.
+ * share identical non-null `compatibilitySha256` hashes.
+ *
+ * Hash semantics:
+ * - `radarAssets.<layer>.vtexSha256`: **源纹理来源一致** — SHA-256 of the compiled Valve `.vtex_c` source texture.
+ * - `radarAssets.<layer>.pngSha256`: **编码后 PNG 文件字节一致** — SHA-256 of the encoded PNG file bytes (sensitive to encoder/compression settings).
+ * - `compatibilitySha256`: combines `calibrationSha256` and `radarAssets` metadata (dimensions, `pngSha256`, and `vtexSha256`).
+ *   If a caller only needs to verify that two radar assets come from the same Valve source texture across differently encoded PNGs, compare `vtexSha256` directly.
  */
 export function isMapRadarCompatible(mapA: MapDefinition, mapB: MapDefinition): boolean {
   if (!hasRequiredRadarAssets(mapA) || !hasRequiredRadarAssets(mapB)) {
