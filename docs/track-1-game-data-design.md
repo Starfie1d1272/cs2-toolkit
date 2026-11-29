@@ -1,9 +1,9 @@
 # Track 1（Game Data）跨仓库事实调查与 2B 设计基线
 
-> **状态**：Task 2B（`@cs2-toolkit/game-data`、`data/`、`schemas/` 与 `pnpm pack` 冒烟验证）已收口；待发版 `@cs2-toolkit/game-data@0.1.0` 并进入 2C/2D 真实下游集成。  
+> **状态**：**Track 1（M1：单一事实来源）已全部闭环完成**——`@cs2-toolkit/game-data@0.1.1` 已通过 GitHub Actions OIDC Trusted Publishing 正式发布（附 SLSA Provenance），`Mizar`（PR #1068）与 `cs2-roundsense`（PR #25）均已锁定精确版本并删除旧重复事实表。  
 > **规范依据**：[SPEC.md](../SPEC.md)（v1.0 冻结基线）与 [AGENTS.md](../AGENTS.md)  
 > **调查范围**：`Mizar`、`cs2-demo-analysis-kit`（DAK）、`cs2-roundsense`、`RivalHub`、`cs2-demo-format`（`cs2df`）  
-> **记录日期**：2026-11-29
+> **更新日期**：2026-11-30
 
 ---
 
@@ -151,12 +151,12 @@ cs2-toolkit/
 
 ### 5.1 四阶段闭环
 
-| 阶段   | 范围                                                                                                                       | 状态                                     |
-| ------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| **2A** | 五仓事实调查、契约收紧与设计基线冻结                                                                                       | **已完成**                               |
-| **2B** | Windows 同 Build 核验 + `data/` + `schemas/` + `packages/game-data` + Golden Fixtures / 单测 / `pnpm pack` 冒烟 + 文档清理 | **已完成（候选 tarball 待 2C/2D 集成）** |
-| **2C** | **Mizar** 接候选 tarball 集成验证 + 删除旧重复表与公式 + 产品级回归                                                        | 未开始                                   |
-| **2D** | **RoundSense** 接候选 tarball 集成验证 + 删除旧规则/武器表 + 策略回归 → 正式发布并锁定版本（完成 SPEC §7.3 闭环）          | 未开始                                   |
+| 阶段   | 范围                                                                                                                       | 状态                                                       |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **2A** | 五仓事实调查、契约收紧与设计基线冻结                                                                                       | **已完成**                                                 |
+| **2B** | Windows 同 Build 核验 + `data/` + `schemas/` + `packages/game-data` + Golden Fixtures / 单测 / `pnpm pack` 冒烟 + 文档清理 | **已完成（`@cs2-toolkit/game-data@0.1.1` OIDC 正式发布）** |
+| **2C** | **Mizar** 接入 `@cs2-toolkit/game-data@0.1.1` + 删除旧重复表与公式 + 直播/雷达回归                                         | **已完成（Mizar PR #1068 已合并）**                        |
+| **2D** | **RoundSense** 接入 `@cs2-toolkit/game-data@0.1.1` + 删除旧规则/武器表 + 策略回归（完成 SPEC §7.3 闭环）                   | **已完成（RoundSense PR #25 已合并）**                     |
 
 > 2B 不提前发布正式 npm 包；2C 与 2D 先使用同一份候选 tarball 验证，待两个真实消费者全部通过后再正式发版。DAK 迁移（含调整 `scripts/maps-package-smoke.mjs:69` 的零 import 断言）与 `cs2df` 透传 `patch_version` 安排在闭环之后独立推进。注：当前 `buildMap` 校验要求目标快照的 `manifest.gameBuilds` 已声明该 Build，未来遇到「新 Build 但游戏事实未变化、直接复用旧快照」时再按需扩展登记机制。
 
@@ -182,4 +182,4 @@ cs2-toolkit/
 - [x] 4 态解析状态机（`exact` / `known-build-missing` / `realtime-fallback` / `unknown`）与参数冲突拒绝通过
 - [x] 快照不可变性与内容哈希校验通过
 - [x] `pnpm pack` 独立安装、类型检查与外部消费者冒烟测试通过
-- [ ] Mizar 与 RoundSense 真实集成、产品回归通过并删除旧重复常量表
+- [x] Mizar 与 RoundSense 真实集成、产品回归通过并删除旧重复常量表（`@cs2-toolkit/game-data@0.1.1`）
