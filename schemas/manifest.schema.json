@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cs2-toolkit.dev/schemas/manifest.schema.json",
+  "title": "CS2 Toolkit Snapshot Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revision",
+    "gameBuilds",
+    "patchVersions",
+    "clientVersions",
+    "effectiveFrom",
+    "provenance",
+    "contentSha256"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gameBuilds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      }
+    },
+    "patchVersions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "clientVersions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      }
+    },
+    "effectiveFrom": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extractedOn", "platform", "appid", "gameTracking", "sources"],
+      "properties": {
+        "extractedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appid": {
+          "type": "integer",
+          "const": 730
+        },
+        "gameTracking": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "commit", "url"],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tier", "description"],
+            "properties": {
+              "tier": {
+                "type": "string",
+                "enum": ["valve-extracted", "verified-mechanic", "community-maintained"]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "vpkPath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

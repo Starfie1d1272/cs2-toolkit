@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cs2-toolkit.dev/schemas/maps.schema.json",
+  "title": "CS2 Toolkit Maps Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "pools", "maps"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "pools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["localActiveDuty", "premierSeasonFive", "coreMaps"],
+      "properties": {
+        "localActiveDuty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sourceRef", "keyPath", "maps"],
+          "properties": {
+            "sourceRef": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keyPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "premierSeasonFive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sourceRef", "status", "asOf", "maps"],
+          "properties": {
+            "sourceRef": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "asOf": {
+              "type": "string",
+              "format": "date"
+            },
+            "maps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "coreMaps": {
+          "type": "array",
+          "minItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "maps": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "aliases",
+          "mode",
+          "core",
+          "calibration",
+          "radarAssets",
+          "compatibilitySha256",
+          "sourceRef"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["defusal", "hostage", "arms-race", "rush"]
+          },
+          "core": {
+            "type": "boolean"
+          },
+          "calibration": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "posX",
+              "posY",
+              "scale",
+              "referenceSize",
+              "splitZ",
+              "verticalSections",
+              "calibrationSha256"
+            ],
+            "properties": {
+              "posX": {
+                "type": "number"
+              },
+              "posY": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "referenceSize": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "splitZ": {
+                "type": ["number", "null"]
+              },
+              "verticalSections": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["default"],
+                    "properties": {
+                      "default": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["altitudeMin", "altitudeMax"],
+                        "properties": {
+                          "altitudeMin": {
+                            "type": "number"
+                          },
+                          "altitudeMax": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "lower": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["altitudeMin", "altitudeMax"],
+                        "properties": {
+                          "altitudeMin": {
+                            "type": "number"
+                          },
+                          "altitudeMax": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "calibrationSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "radarAssets": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["default", "lower"],
+                "properties": {
+                  "default": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["width", "height", "pngSha256", "vtexSha256"],
+                        "properties": {
+                          "width": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "pngSha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "vtexSha256": {
+                            "type": ["string", "null"],
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "lower": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["width", "height", "pngSha256", "vtexSha256"],
+                        "properties": {
+                          "width": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "pngSha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "vtexSha256": {
+                            "type": ["string", "null"],
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "compatibilitySha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sourceRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fieldSources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

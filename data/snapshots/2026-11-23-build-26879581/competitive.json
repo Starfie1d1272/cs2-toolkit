@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "mode": "competitive",
+  "scope": "Local stock Competitive cfg and related defaults. Premier matchmaking server overrides were not observed.",
+  "sourceRef": "valve-cfg-competitive",
+  "fieldSources": {
+    "teamPerDeadEnemy": "verified-mechanic",
+    "grenadeLimitDefault": "verified-mechanic",
+    "helmetUpgradeCostWithFullArmor": "verified-mechanic"
+  },
+  "constants": {
+    "startMoney": 800,
+    "maxMoney": 16000,
+    "afterRoundMoney": 0,
+    "teamEliminationBombMap": 3250,
+    "teamWinByTimeRunningOutBomb": 3250,
+    "teamWinByDefusingBomb": 3500,
+    "teamTerroristWinBomb": 3500,
+    "teamLoserBonusBase": 1400,
+    "teamLoserBonusConsecutive": 500,
+    "startingLosses": 1,
+    "lossBonusTable": [1400, 1900, 2400, 2900, 3400],
+    "maxLossBonusLevel": 4,
+    "teamPlantedBombButDefused": 600,
+    "playerBombPlanted": 300,
+    "playerBombDefused": 300,
+    "playerKilledTeammate": -300,
+    "teamBonusShorthanded": 1000,
+    "teamPerDeadEnemy": 50,
+    "grenadeLimitTotal": 4,
+    "grenadeLimitFlashbang": 2,
+    "grenadeLimitDefault": 1,
+    "helmetUpgradeCostWithFullArmor": 350
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cs2-toolkit.dev/schemas/items.schema.json",
+  "title": "CS2 Toolkit Items Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "items"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "items": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "itemDefinitionId",
+          "category",
+          "rawWeaponType",
+          "gearSlot",
+          "buyable",
+          "price",
+          "killAward",
+          "teams",
+          "carryLimit",
+          "mutuallyExclusiveWith",
+          "aliases",
+          "sourceRef"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemDefinitionId": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "pistol",
+              "smg",
+              "shotgun",
+              "machinegun",
+              "rifle",
+              "sniper_rifle",
+              "grenade",
+              "equipment",
+              "knife",
+              "taser",
+              "c4",
+              "stackable"
+            ]
+          },
+          "rawWeaponType": {
+            "type": ["string", "null"]
+          },
+          "gearSlot": {
+            "type": ["string", "null"]
+          },
+          "buyable": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "killAward": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["CT", "T"]
+            },
+            "uniqueItems": true
+          },
+          "carryLimit": {
+            "type": ["integer", "null"],
+            "minimum": 1
+          },
+          "mutuallyExclusiveWith": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "aliases": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["gsi", "demo", "short"],
+            "properties": {
+              "gsi": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "demo": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "short": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "sourceRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fieldSources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

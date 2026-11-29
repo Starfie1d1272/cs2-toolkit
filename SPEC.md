@@ -122,9 +122,9 @@
 
 ## 6. Monorepo 目录演进（按需生长，不建空壳）
 
-### 6.1 Day-1 极简初始化骨架
+### 6.1 按需生长的初始化骨架
 
-初始化阶段只建工程底座，**不建任何空包、空 crate 或多余发布流水线**；`data/`、`schemas/`、`packages/game-data/` 等目录随 Track 1 调查结果落地时再创建：
+仓库坚持按需创建目录，**不建任何空包、空 crate 或多余发布流水线**。Day-1 仅建立工程底座；`data/`、`schemas/`、`packages/game-data/`、`scripts/` 随 Track 1 落地按需创建：
 
 ```text
 cs2-toolkit/
@@ -165,7 +165,7 @@ cs2-toolkit/
 
 - **避开 GitHub Actions `paths` 陷阱**：不对必需检查使用 workflow 级 `paths` 过滤（被跳过的 workflow 会永久停在 Pending 并阻塞 PR 合并）。
 - **按依赖影响范围执行**：通过统一入口计算变更影响面（例如修改 `data/*.json` 时，必须同时触发 Schema 校验、TS 测试，以及未来依赖该 JSON 生成的 Rust 验证）。
-- **Day-1 轻量 CI**：初期只跑基础格式/lint 与结构检查；随 `game-data` 落地再补 Schema 校验、快照一致性检查、TS 单测及 `pnpm pack` 消费者冒烟测试。
+- **当前 `Gatekeeper` CI 检查项**：统一通过 `pnpm check` 执行格式检查（`prettier --check`）、`game-data` 确定性生成与 Schema/哈希/已冻结快照不可变校验、TypeScript 构建与单元测试，以及 `pnpm pack` 独立消费者冒烟测试（Node.js ESM、TS 类型解析与浏览器 bundler）。
 
 ### 7.3 跨仓库迁移 7 步闭环
 

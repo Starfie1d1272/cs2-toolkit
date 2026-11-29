@@ -1,0 +1,941 @@
+{
+  "schemaVersion": 1,
+  "pools": {
+    "localActiveDuty": {
+      "sourceRef": "valve-vpk-gamemodes",
+      "keyPath": "mapgroups.mg_active.maps",
+      "maps": [
+        "de_inferno",
+        "de_train",
+        "de_mirage",
+        "de_nuke",
+        "de_dust2",
+        "de_overpass",
+        "de_vertigo"
+      ]
+    },
+    "premierSeasonFive": {
+      "sourceRef": "valve-patch-notes",
+      "status": "inferred-from-patch-notes",
+      "asOf": "2026-11-29",
+      "maps": [
+        "de_ancient",
+        "de_anubis",
+        "de_cache",
+        "de_dust2",
+        "de_inferno",
+        "de_mirage",
+        "de_nuke"
+      ]
+    },
+    "coreMaps": [
+      "de_ancient",
+      "de_anubis",
+      "de_cache",
+      "de_dust2",
+      "de_inferno",
+      "de_mirage",
+      "de_nuke",
+      "de_overpass",
+      "de_train",
+      "de_vertigo"
+    ]
+  },
+  "maps": {
+    "ar_baggage": {
+      "id": "ar_baggage",
+      "name": "Baggage",
+      "aliases": ["baggage", "ar_baggage"],
+      "mode": "arms-race",
+      "core": false,
+      "calibration": {
+        "posX": -1316,
+        "posY": 1288,
+        "scale": 2.539062,
+        "referenceSize": 1024,
+        "splitZ": -5,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": -5,
+            "altitudeMax": 10000
+          },
+          "lower": {
+            "altitudeMin": -10000,
+            "altitudeMax": -5
+          }
+        },
+        "calibrationSha256": "c83319060e3e882a85ad99bde998eef59f7f6fb963da77c3e7dbd1a21ae4bbd1"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "9f51cad686917fe5dd16186fc0f6c9e6ed6ccc2d2e54542959d50631e179305e",
+          "vtexSha256": "991f81c74f42766abc18787ae8c71ad0addfc2dba80c6909bc7179ecc0db8918"
+        },
+        "lower": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "2e9d278d45305b28194df50e698a5da84858552552ca4aed5162e0ba3434d7e2",
+          "vtexSha256": "22bed10343801a9e3b09ef163e5e5f4591a06a487ffe1ac224c216e59994ce3d"
+        }
+      },
+      "compatibilitySha256": "acf7386a095e8d87399ae15d64ed8d9fb0b896e5cfb295f6cb1ca884e1d0ec7b",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "ar_pool_day": {
+      "id": "ar_pool_day",
+      "name": "Pool Day",
+      "aliases": ["pool_day", "poolday", "ar_pool_day"],
+      "mode": "arms-race",
+      "core": false,
+      "calibration": {
+        "posX": -1088,
+        "posY": 1600,
+        "scale": 2.125,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "9ac2cd47df0702303446001e0e1a36c3deb5f2be787ae0fbf4830af4d159c5c4"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "f2823007d24ceb72413e3466c138d80ffea934a98d6b0461e7a80e6e226dadd8",
+          "vtexSha256": "18670dd101cbde07810cc588b6a8d32314e9f5e1580507c6291d523c126bc5b1"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "40e1af738d608391bcdab0da42088803fa363809c5727a976b369826d367613e",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "ar_shoots": {
+      "id": "ar_shoots",
+      "name": "Shoots",
+      "aliases": ["shoots", "ar_shoots"],
+      "mode": "arms-race",
+      "core": false,
+      "calibration": {
+        "posX": -1368,
+        "posY": 1952,
+        "scale": 2.6875,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "3f87b4d1c690e8091439c4c0d8c87b2bc30ec2ac2b9fcfc86604db2a5bc1b4e9"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "2057f8eb6f8dc73033f36e532b04745250a00ad9a175d55eb2b06fe76d5f6ce2",
+          "vtexSha256": "fe54bc27bc2a5914b8526993ec57994f3ecead99dd9c4dbd37ead2f0c8b849f5"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "302f50e537479f27bad3eacebb52f34698fb00cc5a1998e53c9fd3132b4ee738",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "ar_shoots_night": {
+      "id": "ar_shoots_night",
+      "name": "Shoots (Night)",
+      "aliases": ["shoots_night", "ar_shoots_night"],
+      "mode": "arms-race",
+      "core": false,
+      "calibration": {
+        "posX": -1368,
+        "posY": 1952,
+        "scale": 2.6875,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "3f87b4d1c690e8091439c4c0d8c87b2bc30ec2ac2b9fcfc86604db2a5bc1b4e9"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "a1d28868c0b0358fe2077e0e68873da1393ed324bc0970864521e20a754c1300",
+          "vtexSha256": "f070a959eb3c82660dd1923c107cd6070e34db7ea4d9108d926e47c5d8c71f4c"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "5adbe2723399b9eb8be1c6d206efd05fdc011583d5b250b92b9bf3d20e1a6ed4",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "cs_italy": {
+      "id": "cs_italy",
+      "name": "Italy",
+      "aliases": ["italy", "cs_italy"],
+      "mode": "hostage",
+      "core": false,
+      "calibration": {
+        "posX": -2647,
+        "posY": 2592,
+        "scale": 4.6,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "25322ac6c9dcececfe13bb25b74c1684e2008af9a28ade8b73213621dfeb51c0"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "f32f77744ef23134bd4e666018404fa7c13aa85ffd6b4518a44460c0cf03d0b6",
+          "vtexSha256": "3cc990b3749f89b93bd2025c0284f880a77744aff55721a0492198b0971b984c"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "e83c50816d706f07aa4cfe7056b1b7b15af06765f63eeed8d0ceaef1fec5aa26",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "cs_office": {
+      "id": "cs_office",
+      "name": "Office",
+      "aliases": ["office", "cs_office"],
+      "mode": "hostage",
+      "core": false,
+      "calibration": {
+        "posX": -1838,
+        "posY": 1858,
+        "scale": 4.1,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "75e1f6eace34151bee15205c8c857f1590786d974175328778aa7d8ec6e4dd65"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "9c973b0a4f995baa42768c96b2e6bf7c8af269da0d1e2dff7b8fb8b7a3ecaa72",
+          "vtexSha256": "de6d605723b7a3177d1872943d7eede0ffb3b82b7a3d00e9b2b9b20af562e808"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "687b1350ffd7bbbf0b52fc97152f042e9ae92ba7273121bd94fee5a36c2bcfcc",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_ancient": {
+      "id": "de_ancient",
+      "name": "Ancient",
+      "aliases": ["ancient", "de_ancient"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -2953,
+        "posY": 2164,
+        "scale": 5,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "9d0bf62fa557ab13a0b474b21c13a37d16d9b478b24bff2efb1c0adcef242b36",
+          "vtexSha256": "944dcf2cbbc7afb6bb3051a8e257ce8cb30552769b017a48fb2dd8603ca1d13f"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "71d123d1a1ff3885ab4efa8145c54edf713e676ce086634b6722cbf6b05f5b5f",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_ancient_night": {
+      "id": "de_ancient_night",
+      "name": "Ancient (Night)",
+      "aliases": ["ancient_night", "de_ancient_night"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -2953,
+        "posY": 2164,
+        "scale": 5,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "acf962f939b0be6865e6af4fab3d2914864ea172b6cac7a63ad454da8b85036e",
+          "vtexSha256": "6ccd55488258ca9454de726bc9879120edabb90cb4ff3ca6bdd081efe0e73871"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "068b1b10a57f6e8a1eeaeb2d67e38aebac7e50071a68c36f1c8c3d81c3529015",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_ancient_v1": {
+      "id": "de_ancient_v1",
+      "name": "Ancient (v1)",
+      "aliases": ["ancient_v1", "de_ancient_v1"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -2953,
+        "posY": 2164,
+        "scale": 5,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
+      },
+      "radarAssets": null,
+      "compatibilitySha256": "979ab78b34f79bdab3c038e5db5546c6bb9faaa91dccf8cabd30b6531c95c05a",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_ancient_v2": {
+      "id": "de_ancient_v2",
+      "name": "Ancient (v2)",
+      "aliases": ["ancient_v2", "de_ancient_v2"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -2953,
+        "posY": 2164,
+        "scale": 5,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "98bf7cba932f2923c5ba3874c3e3abeb5e10679c5db40199fb1595f2e30ac004"
+      },
+      "radarAssets": null,
+      "compatibilitySha256": "979ab78b34f79bdab3c038e5db5546c6bb9faaa91dccf8cabd30b6531c95c05a",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_anubis": {
+      "id": "de_anubis",
+      "name": "Anubis",
+      "aliases": ["anubis", "de_anubis"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -2796,
+        "posY": 3328,
+        "scale": 5.22,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "eae358e9246a757ee22a2fee53e7bfef4e4b1ca300753d653b53cb91b6bbe6de"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "819b6fe5576dbc05910ab2c41cbd08a96bf33a57c792e50b0efea254fec156ba",
+          "vtexSha256": "737a5548303d284080a3eb43ae5142e49c171373ea64c4eec0ef2bf3f06e3798"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "2b17f5bcfd35543a96dc79527821b7eba53caadaab8ebd3e9f09cb435dc28455",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_cache": {
+      "id": "de_cache",
+      "name": "Cache",
+      "aliases": ["cache", "de_cache"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -2000,
+        "posY": 3250,
+        "scale": 5.5,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "dfaef1f28e7f91c63bfcc6707db9ffee76379fe25431c6a63634ad998d5f395b"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "1756373cdda4cfcfcf31870116d03b18594eb2b85a6eacb84adecf8537db8802",
+          "vtexSha256": "d4e20d83760e4e3c5e9b46f674b39c4416cb81f006cb4ebe0efe09e3c1f7b850"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "9f9cf2ca73c42724912e036192bbd722b2b83a66e85f2c357f788b3c2138b8fd",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_cbble": {
+      "id": "de_cbble",
+      "name": "Cobblestone",
+      "aliases": ["cbble", "cobble", "cobblestone", "de_cbble"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -3615,
+        "posY": 2712,
+        "scale": 4.724792,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "316507f2987e81c83d0ef9e60bdb7eb6375766b99359cd39c37b2cc597133ecf"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "4dcb19d97a34f2e566c8e19e9833830c6a66258369064cdcca4cac54fe12222e",
+          "vtexSha256": "a40f29507b0d394975147a18cea5c7cdf5c7f96f8c506d8acfea6244cc4c67db"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "8c404cce292c900f5d31776a7ee9ceb34f58148b59437c09ff17e7dfc60d1241",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_debris": {
+      "id": "de_debris",
+      "name": "Debris",
+      "aliases": ["debris", "de_debris"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -3015.2393,
+        "posY": 2919.2393,
+        "scale": 1.9445695,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": -16384,
+            "altitudeMax": 16384
+          }
+        },
+        "calibrationSha256": "31a2de12ddc00478b0b70ac07794ae26f6b7a327d29fb79f027804e44406071b"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 2048,
+          "height": 2048,
+          "pngSha256": "2757109df30dd46c79c5523d8aef52c32bd3c68bb6a091f30b23144808a1b31b",
+          "vtexSha256": "1f11dfaa6052f0dda9748d24b7d394f49c39404a9831dd38f47983c9102828ad"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "4390b2171d62c3a6297cc8dbddcbdf87f7193eb5da347467713d67c966a9b3d3",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_dust": {
+      "id": "de_dust",
+      "name": "Dust",
+      "aliases": ["dust", "de_dust"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -2850,
+        "posY": 4073,
+        "scale": 6,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "34877d2a8a24c9b33bbc70806f9ed4e03215dd3ac586199f339907b216f513a0"
+      },
+      "radarAssets": null,
+      "compatibilitySha256": "0b297d51dafba54d59193b91ac1b9c14bf649a20680c493c282e0947ad4203b3",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_dust2": {
+      "id": "de_dust2",
+      "name": "Dust II",
+      "aliases": ["dust2", "dust 2", "d2", "de_dust2"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -2476,
+        "posY": 3239,
+        "scale": 4.4,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "7df68d99c0f5ea8cb1320a60f765db0a5d7e2a050f2df79dc339991a5b1679d9"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "50f6ff350c3deb778121c47247e7102893fe72c81b7faed2994ff2644b0ee92c",
+          "vtexSha256": "86c0669d0081aa5ba44954dcbde5e414dc33d2555ffebb6f538458343695e9fc"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "ca28f9ecca6e7d5cd9d33417526dc0fec4f478fa1ef6177de7f5bc964551804b",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_eldorado": {
+      "id": "de_eldorado",
+      "name": "El Dorado",
+      "aliases": ["eldorado", "el dorado", "de_eldorado"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -3548.6814,
+        "posY": 2571.1816,
+        "scale": 2.0656068,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": -16384,
+            "altitudeMax": 16384
+          }
+        },
+        "calibrationSha256": "30042ddc0438e8c011b05a79125fbe4ece3b47f3e8daf4f4bf920759cf8e08fd"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 2048,
+          "height": 2048,
+          "pngSha256": "b3691a3f9a1bd0dfee7f6df80a345bfb335cb6b427f1f433b02bcd9495b58f83",
+          "vtexSha256": "c7f047937be8c9da8cf91fd08092013f9ed4d329903db5f0af9fef01432aad73"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "dd3bbf34b8b38ab9ff3b0d2a014004a96b1bf1c400e7863f0ff829135541e30a",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_inferno": {
+      "id": "de_inferno",
+      "name": "Inferno",
+      "aliases": ["inferno", "de_inferno"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -2087,
+        "posY": 3870,
+        "scale": 4.9,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "08379a8388a914ca0fae18a2524550d8d72ff0fd88a14f5481571344098759b8"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "2a2a45906fe31deb0d06738f1ca20b5cd92c45f5679eef6615b675fdccd6db52",
+          "vtexSha256": "08c7e7062434f8bfed07b58b30bdbb200e2fb9dae6b95b655296079789b6da12"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "04c5d1fb99828da1c57b8cae057f90383f36d91bb18ab4a83c61ea2af7424334",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_inferno_s2": {
+      "id": "de_inferno_s2",
+      "name": "Inferno (S2)",
+      "aliases": ["inferno_s2", "de_inferno_s2"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -2087,
+        "posY": 3870,
+        "scale": 4.9,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "08379a8388a914ca0fae18a2524550d8d72ff0fd88a14f5481571344098759b8"
+      },
+      "radarAssets": null,
+      "compatibilitySha256": "4473a91fcb44afabb46991e6ca1c1f801b3002ab652d127e9cd23fa8e99b77f0",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_mirage": {
+      "id": "de_mirage",
+      "name": "Mirage",
+      "aliases": ["mirage", "de_mirage"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -3230,
+        "posY": 1713,
+        "scale": 5,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "81c9d817174d25217fd0019e647dbc8cbe13c724ba85e234ec7f22831f4da464"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "ea062c0cc3371db74016e6461c50734522563c7d30b9585e93192b80cb28ed12",
+          "vtexSha256": "00171ef3ee89d12038db8341c05c3adcba1d78e9d86371b7586bca921547d6a4"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "5d77477389204e7e76c3f635a689a6e59a5ea137507855f05a875cf3a1acee4c",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_nuke": {
+      "id": "de_nuke",
+      "name": "Nuke",
+      "aliases": ["nuke", "de_nuke"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -3453,
+        "posY": 2887,
+        "scale": 7,
+        "referenceSize": 1024,
+        "splitZ": -495,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": -495,
+            "altitudeMax": 10000
+          },
+          "lower": {
+            "altitudeMin": -10000,
+            "altitudeMax": -495
+          }
+        },
+        "calibrationSha256": "114a54837f1aa2fd5d2b6f12d6f8776bb6cde7efab6c3ad4527ed9970d4db8bf"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "f6ca03bbb356806d1c70c9fd6959d6ea4d5c3f212d77619f8d926c201f539b93",
+          "vtexSha256": "2f91d959876d7f297e790f50f14b6a566fcefef3348fe80c05a132da6f935441"
+        },
+        "lower": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "8d3411bd549d07f3e1fbd64a6a6eb75fa4639312d8a41f0f4c6e4b675535c901",
+          "vtexSha256": "f639b4581b4aee2ea5c48a9bb29ca4d824c6ab0998cc66692d4652f945c79a7f"
+        }
+      },
+      "compatibilitySha256": "d8b4cbba0592382988e6cf86ed08c0eafaab589762f1779501dce2f54211d6fc",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_overpass": {
+      "id": "de_overpass",
+      "name": "Overpass",
+      "aliases": ["overpass", "de_overpass"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -4831,
+        "posY": 1781,
+        "scale": 5.2,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "e15400e37bc89b24f4b6586601a848f059c1effa7de253f5b69203e518a01725"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "b2f94ed92a713b5d61b4462ce7139e3253a3bfbbefea4ecbfdb4447a9160defc",
+          "vtexSha256": "9f7966f0432976a767b453af821bf8f8b27931d5cfffe87e23e4f892adf2807f"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "8df2c43da1ba70745a50de15ef4f2dc6af0e6924947f798d2dcf402f130d6dbc",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_overpass_2v2": {
+      "id": "de_overpass_2v2",
+      "name": "Overpass (2v2)",
+      "aliases": ["overpass_2v2", "de_overpass_2v2"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -4831,
+        "posY": 1781,
+        "scale": 5.2,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "e15400e37bc89b24f4b6586601a848f059c1effa7de253f5b69203e518a01725"
+      },
+      "radarAssets": null,
+      "compatibilitySha256": "35a1eb797b38bcb8106be3cc2171eaf142c548686610191b675bb5e0caa0507b",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_poseidon": {
+      "id": "de_poseidon",
+      "name": "Poseidon",
+      "aliases": ["poseidon", "de_poseidon"],
+      "mode": "defusal",
+      "core": false,
+      "calibration": {
+        "posX": -1046.3943,
+        "posY": 1166.3942,
+        "scale": 3.0124886,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": -16384,
+            "altitudeMax": 16384
+          }
+        },
+        "calibrationSha256": "08c3c9c8e86794fe2c357b59aee4d6a4bb9f51b0951859bd70919ce0c0a59546"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "3ffa4c0398e81a3ef17771810d0c43632477a71f276837e6ac89b1448beb9a15",
+          "vtexSha256": "0b74c1fbf83a171477d6c8970b012c7b38d7872293a810a701367ba44e0f362d"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "e022247a15896b4df6e1e888f23cf0d1adeba7a83da370f062b353dcfe87d929",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_train": {
+      "id": "de_train",
+      "name": "Train",
+      "aliases": ["train", "de_train"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -2308,
+        "posY": 2078,
+        "scale": 4.082077,
+        "referenceSize": 1024,
+        "splitZ": -50,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": -50,
+            "altitudeMax": 20000
+          },
+          "lower": {
+            "altitudeMin": -5000,
+            "altitudeMax": -50
+          }
+        },
+        "calibrationSha256": "6bb602efc8a29a8489332755c1d053401d30ebdba1844ff849ceae2dcdfb4fa9"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "7d4e69ebbc5c4ece9b709e33f66748f69bc070ee3ec9d009c360ce0bf08ae4a4",
+          "vtexSha256": "48fbd90340b1044cb87e24a9ea7176f505f9e3008723adf786f9ab07af4979e6"
+        },
+        "lower": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "6d44de977cd118fdfefc12990cb90e863d98b2d908af589a4e35bc656d579e6e",
+          "vtexSha256": "1645976737a4e1f918706640e60403fe694655eead0e5789bb8e402bc4cdc7e1"
+        }
+      },
+      "compatibilitySha256": "b676c5c2dd69b72552ff08a5043e6d95b4d2b5d747de5a87d636c9325bde4cf4",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "de_vertigo": {
+      "id": "de_vertigo",
+      "name": "Vertigo",
+      "aliases": ["vertigo", "de_vertigo"],
+      "mode": "defusal",
+      "core": true,
+      "calibration": {
+        "posX": -3168,
+        "posY": 1762,
+        "scale": 4,
+        "referenceSize": 1024,
+        "splitZ": 11700,
+        "verticalSections": {
+          "default": {
+            "altitudeMin": 11700,
+            "altitudeMax": 20000
+          },
+          "lower": {
+            "altitudeMin": -10000,
+            "altitudeMax": 11700
+          }
+        },
+        "calibrationSha256": "1026a148bb52764a1aef602014d1f91d6b678c9baf188ab240fd10e003c85269"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "ad9617e1c98491fbbbef15c5c7a46f66926923f69d6732a9fc9bad23077a302a",
+          "vtexSha256": "fe1a2e5ceb0c251ee4525a541166de77c9ed733d678e979529c6465274ac8352"
+        },
+        "lower": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "2b6a90f19d3009bd9f97457f99f7d17cde70d2a4793b5db56bff97586c2eadbb",
+          "vtexSha256": "8624b80f3adcff621082b279e34e1fb289cff16c02f020f8ac75ecae82839f0f"
+        }
+      },
+      "compatibilitySha256": "aeca0381497de91099e2cc8f78154f460f5d9d158828f3ec5790baae4d84703f",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    },
+    "rush_001": {
+      "id": "rush_001",
+      "name": "Rush 001",
+      "aliases": ["rush_001"],
+      "mode": "rush",
+      "core": false,
+      "calibration": {
+        "posX": -11240,
+        "posY": 9944,
+        "scale": 18.910156,
+        "referenceSize": 1024,
+        "splitZ": null,
+        "verticalSections": null,
+        "calibrationSha256": "50a20877c55166652e652a8f83ab052f40e681690eb2f2a0cf5b85e84ba42ce9"
+      },
+      "radarAssets": {
+        "default": {
+          "width": 1024,
+          "height": 1024,
+          "pngSha256": "17ecb491bae2482753851b390344a0d5b8165cbe69ae732a42a047dd5a73c087",
+          "vtexSha256": "10314b1fe2bdcb5115b38d45763cc4a38068156cafcc6f8afcfd5668159de5f7"
+        },
+        "lower": null
+      },
+      "compatibilitySha256": "254afa6cd33773840317bc4d89db253ed66a5b51a0a84e3921dd0e2688ec503e",
+      "sourceRef": "valve-vpk-overviews",
+      "fieldSources": {
+        "name": "community-aliases",
+        "aliases": "community-aliases",
+        "mode": "community-aliases"
+      }
+    }
+  }
+}

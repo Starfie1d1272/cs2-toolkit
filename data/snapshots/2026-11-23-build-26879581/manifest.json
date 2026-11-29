@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-11-23-build-26879581",
+  "gameBuilds": ["26879581"],
+  "patchVersions": ["1.42.0.1"],
+  "clientVersions": ["2000950"],
+  "effectiveFrom": null,
+  "provenance": {
+    "extractedOn": "2026-11-29",
+    "platform": "Windows",
+    "appid": 730,
+    "gameTracking": {
+      "repository": "SteamDatabase/GameTracking-CS2",
+      "commit": "10495120218488f938b2ad7b574b314f87b6e10c",
+      "url": "https://github.com/SteamDatabase/GameTracking-CS2/commit/10495120218488f938b2ad7b574b314f87b6e10c"
+    },
+    "sources": {
+      "valve-vpk-overviews": {
+        "tier": "valve-extracted",
+        "description": "Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and community/map VPKs.",
+        "vpkPath": "game/csgo/pak01_dir.vpk"
+      },
+      "valve-vpk-gamemodes": {
+        "tier": "valve-extracted",
+        "description": "Extracted from gamemodes.txt (mapgroups.mg_active.maps).",
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "gamemodes.txt",
+        "sha256": "969be3cda14f64fccfff3d56fa005e94cae5968213662a79894cb43fa0cd547f"
+      },
+      "valve-vpk-items-game": {
+        "tier": "valve-extracted",
+        "description": "Extracted from items_game.txt (itemDefinitionId, used_by_classes, prefabs).",
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "scripts/items/items_game.txt"
+      },
+      "valve-vpk-weapons-vdata": {
+        "tier": "valve-extracted",
+        "description": "Decoded from weapons.vdata_c (m_nPrice, m_nKillAward, m_WeaponType, m_GearSlot).",
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "weapons.vdata_c"
+      },
+      "valve-cfg-competitive": {
+        "tier": "valve-extracted",
+        "description": "Extracted from local stock gamemode_competitive.cfg.",
+        "path": "game/csgo/cfg/gamemode_competitive.cfg",
+        "sha256": "925ab200b3b3ea50e7d607d1e5d86e057816faa9c25ed39dd1ca6a61b2fd888d"
+      },
+      "valve-convars-dump": {
+        "tier": "valve-extracted",
+        "description": "Corroborated against GameTracking DumpSource2/convars.txt for Build 26879581.",
+        "url": "https://github.com/SteamDatabase/GameTracking-CS2/blob/10495120218488f938b2ad7b574b314f87b6e10c/DumpSource2/convars.txt"
+      },
+      "valve-patch-notes": {
+        "tier": "verified-mechanic",
+        "description": "Inferred from official Valve CS2 Season Five Premier / Active Duty patch notes.",
+        "url": "https://store.steampowered.com/news/posts/?appids=730&enddate=1784245193&feed=steam_community_announcements"
+      },
+      "verified-mechanic": {
+        "tier": "verified-mechanic",
+        "description": "Verified Competitive/Premier gameplay mechanics (buyability, equipment/grenade limits, C4 kill award 0, CT $50 team kill award, armor+helmet upgrade cost)."
+      },
+      "community-aliases": {
+        "tier": "community-maintained",
+        "description": "Canonical display names and GSI/Demo/short aliases curated across cs2-toolkit."
+      }
+    }
+  },
+  "contentSha256": "1e4dad37de07c7b5ba897cec40e307176ee871080ced38159aa3cf56cc44d01b"
+}
