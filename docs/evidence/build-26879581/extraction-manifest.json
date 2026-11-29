@@ -1,0 +1,177 @@
+{
+  "appid": 730,
+  "buildId": "26879581",
+  "platform": "Windows",
+  "extractedOn": "2026-11-29",
+  "appmanifest": {
+    "path": "steamapps/appmanifest_730.acf",
+    "sha256": "a5f32ee1aac06c396a4d3272e3505b97bf8bdfdf0e26a81065b081415414bf04",
+    "appid": 730,
+    "buildid": "26879581",
+    "LastUpdated": 1795476429,
+    "LastUpdatedUtc": "2026-11-23T23:27:09+00:00",
+    "InstalledDepots": [
+      {
+        "depotId": 731,
+        "manifest": "4477573526147921708"
+      },
+      {
+        "depotId": 732,
+        "manifest": "2016655922088549134"
+      },
+      {
+        "depotId": 735,
+        "manifest": "3805778741904275071"
+      },
+      {
+        "depotId": 736,
+        "manifest": "4269074426141260873"
+      },
+      {
+        "depotId": 737,
+        "manifest": "3681595958105944926"
+      },
+      {
+        "depotId": 738,
+        "manifest": "380521225078009454"
+      },
+      {
+        "depotId": 2347770,
+        "manifest": "5924479096069937098"
+      },
+      {
+        "depotId": 2347771,
+        "manifest": "319757798029483889"
+      },
+      {
+        "depotId": 2347774,
+        "manifest": "6845003340509320862"
+      },
+      {
+        "depotId": 2347779,
+        "manifest": "922971742827464335"
+      }
+    ]
+  },
+  "steamInf": {
+    "path": "game/csgo/steam.inf",
+    "sha256": "b512ae0507e89233d62b52299f38d6de58f9b694089f0297c705380935ae6f22",
+    "ClientVersion": "2000950",
+    "ServerVersion": "2000950",
+    "PatchVersion": "1.42.0.1",
+    "ProductName": "cs2",
+    "appID": "730"
+  },
+  "gameTracking": {
+    "repository": "SteamDatabase/GameTracking-CS2",
+    "commit": "10495120218488f938b2ad7b574b314f87b6e10c",
+    "url": "https://github.com/SteamDatabase/GameTracking-CS2/commit/10495120218488f938b2ad7b574b314f87b6e10c",
+    "matches": [
+      "commit ClientVersion",
+      "commit Steam build ID",
+      "steam.inf",
+      "gamemodes.txt",
+      "decompiled weapons.vdata"
+    ]
+  },
+  "tools": {
+    "source2ViewerCli": {
+      "version": "21.2.7894+b995fe6e71df4738b40a9b4e908f98195601400e",
+      "release": "https://github.com/ValveResourceFormat/ValveResourceFormat/releases/tag/21.2",
+      "archive": "cli-windows-x64.zip",
+      "archiveSha256": "baf2c34a5d6a7b8424a9f67444823871bdf585f3a3be8d1bd1c2e92974da41ba"
+    },
+    "python": "3.12.4",
+    "node": "24.14.0",
+    "pnpm": "12.23.0"
+  },
+  "sources": {
+    "pak01Directory": {
+      "path": "game/csgo/pak01_dir.vpk",
+      "sha256": "a5c2e08ff7a93d8ea9c252bfe86e818a35394cb202ac7000b357f99c13c2c33f"
+    },
+    "gamemodes": {
+      "vpkPath": "game/csgo/pak01_dir.vpk",
+      "path": "gamemodes.txt",
+      "sha256": "969be3cda14f64fccfff3d56fa005e94cae5968213662a79894cb43fa0cd547f"
+    },
+    "itemsGame": {
+      "vpkPath": "game/csgo/pak01_dir.vpk",
+      "path": "scripts/items/items_game.txt",
+      "sha256": "d729abae9dc6c52c71753a2556603018cd88f8b2431734c72bfac0a1462e2557"
+    },
+    "weaponsVdataCompiled": {
+      "vpkPath": "game/csgo/pak01_dir.vpk",
+      "path": "scripts/weapons.vdata_c",
+      "sha256": "4542882b7e92295e183a9dbb1b4781222d349855173321886faa19b82d7f4b6e"
+    },
+    "weaponsVdataDecompiled": {
+      "localIntermediate": "weapons.vdata",
+      "sha256": "cc04aa26fd8d4a34119df7c4b7f4f29c7ebe0c7862ce78e0a2a753642502ba0a"
+    },
+    "competitiveCfg": [
+      {
+        "path": "game/csgo/cfg/gamemode_competitive.cfg",
+        "sha256": "925ab200b3b3ea50e7d607d1e5d86e057816faa9c25ed39dd1ca6a61b2fd888d"
+      },
+      {
+        "path": "game/csgo/cfg/gamemode_competitive_tmm.cfg",
+        "sha256": "e4f77dfcc7c327996acbd101231a31e41b6b61ab6c1a65f1d1cdf6cd9e6d6a3c"
+      },
+      {
+        "path": "game/csgo/cfg/gamemode_competitive_offline.cfg",
+        "sha256": "d2fc0b60049b88905aa1202a8cf6193f7c0fa4d22325fccd94d35d6bd3f7df1a"
+      },
+      {
+        "path": "game/csgo/cfg/server_default.cfg",
+        "sha256": "898dbbc80681353766ced5ba0aaa4613bb2702d40aed70e4cee25daf26fdb609"
+      },
+      {
+        "path": "game/csgo/gameinfo.gi",
+        "sha256": "22811f39d7c6bb1fdd76745e5b226d30ee6902c017eb2772a560bce9984f0830"
+      },
+      {
+        "path": "game/csgo/cfg/gamemode_rush.cfg",
+        "sha256": "607cab940dc4dfec51307c4e2db01867b72a5174d1553cf0531a3bae72c957a6"
+      }
+    ],
+    "assetArchives": [
+      {
+        "path": "game/csgo/pak01_dir.vpk",
+        "depotId": 2347770,
+        "manifest": "5924479096069937098",
+        "steamSha1": "917c93fdcc5aaeeafb4172bc3b1dafa648d619e7",
+        "sha256": "a5c2e08ff7a93d8ea9c252bfe86e818a35394cb202ac7000b357f99c13c2c33f"
+      },
+      {
+        "path": "game/csgo/maps/ar_pool_day.vpk",
+        "depotId": 2347770,
+        "manifest": "5924479096069937098",
+        "steamSha1": "bc9343f5e947cb371e0caeea3533f16d5075e788",
+        "sha256": "0c9277661303bac63c2a921409ed2ed95f0096df8473927970408b752f626dd0"
+      },
+      {
+        "path": "game/csgo_community_addons/de_debris/de_debris_dir.vpk",
+        "depotId": 2347771,
+        "manifest": "319757798029483889",
+        "steamSha1": "160f55de82ca3ab1d77fed4f7c26c5f77015e1dc",
+        "sha256": "e93ed501bd76c7b89c373d924811084107edbd90aab2e1421a82555c76fead31"
+      },
+      {
+        "path": "game/csgo_community_addons/de_eldorado/de_eldorado_dir.vpk",
+        "depotId": 2347771,
+        "manifest": "319757798029483889",
+        "steamSha1": "d30ee9476a4990e590695f371a422c093008da0c",
+        "sha256": "7f952376329c78f66cb13058a3fb8ed2d976148b78c039658a9d7288f17f7020"
+      },
+      {
+        "path": "game/csgo_community_addons/de_poseidon/de_poseidon_dir.vpk",
+        "depotId": 2347771,
+        "manifest": "319757798029483889",
+        "steamSha1": "dd526a07922c4004c5316b9d3b79677d9f8999fe",
+        "sha256": "4717dcabd5fa1f903a77b1ba867a3b0c50d285ed022f0c48fc0d7f8fc25ffcf8"
+      }
+    ]
+  },
+  "assetManifest": "assets/cs2/build-26879581/assets-manifest.json"
+}

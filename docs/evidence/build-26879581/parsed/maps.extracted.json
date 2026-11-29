@@ -1,0 +1,695 @@
+{
+  "buildId": "26879581",
+  "sourceTier": "valve-extracted",
+  "activeDuty": {
+    "source": {
+      "vpkPath": "game/csgo/pak01_dir.vpk",
+      "path": "gamemodes.txt",
+      "sha256": "969be3cda14f64fccfff3d56fa005e94cae5968213662a79894cb43fa0cd547f"
+    },
+    "keyPath": "mapgroups.mg_active.maps",
+    "maps": [
+      "de_inferno",
+      "de_train",
+      "de_mirage",
+      "de_nuke",
+      "de_dust2",
+      "de_overpass",
+      "de_vertigo"
+    ],
+    "scope": "Local gamemodes.txt mg_active value.",
+    "officialSeasonFivePatchNotes": "https://store.steampowered.com/news/posts/?appids=730&enddate=1784245193&feed=steam_community_announcements"
+  },
+  "maps": {
+    "ar_baggage": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/ar_baggage.txt",
+        "sha256": "72c88c5037edd778e254f3e8b15743e0c6eb912fd9cac1a774862c094d3f0ed3"
+      },
+      "overviewRoot": "ar_baggage",
+      "pos_x": -1316,
+      "pos_y": 1288,
+      "scale": 2.539062,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": -5,
+          "AltitudeMax": 10000
+        },
+        "lower": {
+          "AltitudeMin": -10000,
+          "AltitudeMax": -5
+        }
+      },
+      "radar": {
+        "default": "radar/ar_baggage.png",
+        "lower": "radar/ar_baggage_lower.png"
+      }
+    },
+    "ar_pool_day": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/maps/ar_pool_day.vpk",
+        "path": "resource/overviews/ar_pool_day.txt",
+        "sha256": "92957f4214461383b6cfefa5c9216a634cc3ef0677085bcc3abeb6053395246b"
+      },
+      "overviewRoot": "ar_pool_day",
+      "pos_x": -1088,
+      "pos_y": 1600,
+      "scale": 2.125,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/ar_pool_day.png"
+      }
+    },
+    "ar_shoots": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/ar_shoots.txt",
+        "sha256": "679d48f96d4b23c17c9ee55256c3ed574ee5c04eaf1e835ac4330fa5a3e4c66d"
+      },
+      "overviewRoot": "ar_shoots",
+      "pos_x": -1368,
+      "pos_y": 1952,
+      "scale": 2.6875,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/ar_shoots.png"
+      }
+    },
+    "ar_shoots_night": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/ar_shoots_night.txt",
+        "sha256": "65e55b0ec3cf60a9e63b7cb09cf51ee1c5028f7ab2af707cacfbfe2cfa9804bf"
+      },
+      "overviewRoot": "ar_shoots_night",
+      "pos_x": -1368,
+      "pos_y": 1952,
+      "scale": 2.6875,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/ar_shoots_night.png"
+      }
+    },
+    "cs_italy": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/cs_italy.txt",
+        "sha256": "4306c58dcb405f4f3678d34d1ff288349a9316a8f466915306bdce231ebc4381"
+      },
+      "overviewRoot": "cs_italy",
+      "pos_x": -2647,
+      "pos_y": 2592,
+      "scale": 4.6,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/cs_italy.png"
+      }
+    },
+    "cs_office": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/cs_office.txt",
+        "sha256": "2f40310bad3ba597d1a25d73d43df009af3826f19c3f0871f7c57755c6d50478"
+      },
+      "overviewRoot": "cs_office",
+      "pos_x": -1838,
+      "pos_y": 1858,
+      "scale": 4.1,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/cs_office.png"
+      }
+    },
+    "de_ancient": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_ancient.txt",
+        "sha256": "f6b420a983e2702c3c0d903a901483b6bc61fcf5eef2b6fb62da485ba93eb3c1"
+      },
+      "overviewRoot": "de_ancient",
+      "pos_x": -2953,
+      "pos_y": 2164,
+      "scale": 5,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_ancient.png"
+      }
+    },
+    "de_ancient_night": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_ancient_night.txt",
+        "sha256": "f6b420a983e2702c3c0d903a901483b6bc61fcf5eef2b6fb62da485ba93eb3c1"
+      },
+      "overviewRoot": "de_ancient",
+      "pos_x": -2953,
+      "pos_y": 2164,
+      "scale": 5,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_ancient_night.png"
+      }
+    },
+    "de_ancient_v1": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_ancient_v1.txt",
+        "sha256": "f6b420a983e2702c3c0d903a901483b6bc61fcf5eef2b6fb62da485ba93eb3c1"
+      },
+      "overviewRoot": "de_ancient",
+      "pos_x": -2953,
+      "pos_y": 2164,
+      "scale": 5,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_ancient_v1.png"
+      }
+    },
+    "de_ancient_v2": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_ancient_v2.txt",
+        "sha256": "f6b420a983e2702c3c0d903a901483b6bc61fcf5eef2b6fb62da485ba93eb3c1"
+      },
+      "overviewRoot": "de_ancient",
+      "pos_x": -2953,
+      "pos_y": 2164,
+      "scale": 5,
+      "verticalsections": null,
+      "radar": {
+        "default": null
+      }
+    },
+    "de_anubis": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_anubis.txt",
+        "sha256": "f83755ed8a85365923ac565d3fbd2ab1391e75d8b89cfd759da9214bf80e9fff"
+      },
+      "overviewRoot": "de_anubis",
+      "pos_x": -2796.0,
+      "pos_y": 3328.0,
+      "scale": 5.22,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_anubis.png"
+      }
+    },
+    "de_cache": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_cache.txt",
+        "sha256": "4344e0364bc9ec31f9f3fc04fe24aacb465e5252f8c173e661cebec586b54c0d"
+      },
+      "overviewRoot": "de_cache",
+      "pos_x": -2000,
+      "pos_y": 3250,
+      "scale": 5.5,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_cache.png"
+      }
+    },
+    "de_cbble": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_cbble.txt",
+        "sha256": "322ad58c5fe72dd03e2d8b5bc55680c9ff87a1f5b4f766e0b9ca7f44a66acc35"
+      },
+      "overviewRoot": "de_cbble",
+      "pos_x": -3615,
+      "pos_y": 2712,
+      "scale": 4.724792,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_cbble.png"
+      }
+    },
+    "de_debris": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo_community_addons/de_debris/de_debris_dir.vpk",
+        "path": "resource/overviews/de_debris.txt",
+        "sha256": "9765203ebe33aa68548f74fd0f1ac242508413f042b2d57d9971c01d9b623bc4"
+      },
+      "overviewRoot": "de_debris",
+      "pos_x": -3015.2393,
+      "pos_y": 2919.2393,
+      "scale": 1.9445695,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": -16384,
+          "AltitudeMax": 16384
+        }
+      },
+      "radar": {
+        "default": "radar/de_debris.png"
+      }
+    },
+    "de_dust": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_dust.txt",
+        "sha256": "25235deeed2ad44c7cdaec43c97517e89debfcf0105f2fc2b18c60db8c761316"
+      },
+      "overviewRoot": "de_dust",
+      "pos_x": -2850,
+      "pos_y": 4073,
+      "scale": 6,
+      "verticalsections": null,
+      "radar": {
+        "default": null
+      }
+    },
+    "de_dust2": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_dust2.txt",
+        "sha256": "97947e99bc7930fc06dc15af3dcf942dbca5ca1c6f36119a089615fd4b383620"
+      },
+      "overviewRoot": "de_dust2",
+      "pos_x": -2476,
+      "pos_y": 3239,
+      "scale": 4.4,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_dust2.png"
+      }
+    },
+    "de_eldorado": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo_community_addons/de_eldorado/de_eldorado_dir.vpk",
+        "path": "resource/overviews/de_eldorado.txt",
+        "sha256": "c4b1cfddf4abffc28b51c8faf2824b1f21b6aeb869a74bc8a91a61a9100f9e62"
+      },
+      "overviewRoot": "de_eldorado",
+      "pos_x": -3548.6814,
+      "pos_y": 2571.1816,
+      "scale": 2.0656068,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": -16384,
+          "AltitudeMax": 16384
+        }
+      },
+      "radar": {
+        "default": "radar/de_eldorado.png"
+      }
+    },
+    "de_inferno": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_inferno.txt",
+        "sha256": "ff93b0ff1f6705ccfb4daf3b038dd88ccdf3ca776823667c19782650e94d2c54"
+      },
+      "overviewRoot": "de_inferno",
+      "pos_x": -2087,
+      "pos_y": 3870,
+      "scale": 4.9,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_inferno.png"
+      }
+    },
+    "de_inferno_s2": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_inferno_s2.txt",
+        "sha256": "ff93b0ff1f6705ccfb4daf3b038dd88ccdf3ca776823667c19782650e94d2c54"
+      },
+      "overviewRoot": "de_inferno",
+      "pos_x": -2087,
+      "pos_y": 3870,
+      "scale": 4.9,
+      "verticalsections": null,
+      "radar": {
+        "default": null
+      }
+    },
+    "de_mirage": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_mirage.txt",
+        "sha256": "f201fd608d6ea0bd091920620a4f74e97197d26caf36f133875b58d5ba1d77fe"
+      },
+      "overviewRoot": "de_mirage",
+      "pos_x": -3230,
+      "pos_y": 1713,
+      "scale": 5.0,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_mirage.png"
+      }
+    },
+    "de_nuke": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_nuke.txt",
+        "sha256": "877a8df76cee8e5abc4756df162790ed25c5f5dd994ed9d895a7bc3a9c3ac585"
+      },
+      "overviewRoot": "de_nuke",
+      "pos_x": -3453,
+      "pos_y": 2887,
+      "scale": 7,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": -495,
+          "AltitudeMax": 10000
+        },
+        "lower": {
+          "AltitudeMin": -10000,
+          "AltitudeMax": -495
+        }
+      },
+      "radar": {
+        "default": "radar/de_nuke.png",
+        "lower": "radar/de_nuke_lower.png"
+      }
+    },
+    "de_overpass": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_overpass.txt",
+        "sha256": "23b44305d79a15dc9feea71528a7015d6f3612044a8367f29b20c65aec2e7897"
+      },
+      "overviewRoot": "de_overpass",
+      "pos_x": -4831,
+      "pos_y": 1781,
+      "scale": 5.2,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/de_overpass.png"
+      }
+    },
+    "de_overpass_2v2": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_overpass_2v2.txt",
+        "sha256": "23b44305d79a15dc9feea71528a7015d6f3612044a8367f29b20c65aec2e7897"
+      },
+      "overviewRoot": "de_overpass",
+      "pos_x": -4831,
+      "pos_y": 1781,
+      "scale": 5.2,
+      "verticalsections": null,
+      "radar": {
+        "default": null
+      }
+    },
+    "de_poseidon": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo_community_addons/de_poseidon/de_poseidon_dir.vpk",
+        "path": "resource/overviews/de_poseidon.txt",
+        "sha256": "93686c30dff8b05834ec1c4a4d69155993d68b0f8047c3004959122604e2d8e9"
+      },
+      "overviewRoot": "de_poseidon",
+      "pos_x": -1046.3943,
+      "pos_y": 1166.3942,
+      "scale": 3.0124886,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": -16384,
+          "AltitudeMax": 16384
+        }
+      },
+      "radar": {
+        "default": "radar/de_poseidon.png"
+      }
+    },
+    "de_train": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_train.txt",
+        "sha256": "13600850d41b034d973102602e5694e6c09057390d4d37490e605f54b71b4d55"
+      },
+      "overviewRoot": "de_train",
+      "pos_x": -2308,
+      "pos_y": 2078,
+      "scale": 4.082077,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": -50,
+          "AltitudeMax": 20000
+        },
+        "lower": {
+          "AltitudeMin": -5000,
+          "AltitudeMax": -50
+        }
+      },
+      "radar": {
+        "default": "radar/de_train.png",
+        "lower": "radar/de_train_lower.png"
+      }
+    },
+    "de_vertigo": {
+      "core": true,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/de_vertigo.txt",
+        "sha256": "61cd5156d443c10c898283dfb98cdfaf5befb2a24afa18e27f76b89b4d908541"
+      },
+      "overviewRoot": "de_vertigo",
+      "pos_x": -3168,
+      "pos_y": 1762,
+      "scale": 4.0,
+      "verticalsections": {
+        "default": {
+          "AltitudeMin": 11700,
+          "AltitudeMax": 20000
+        },
+        "lower": {
+          "AltitudeMin": -10000,
+          "AltitudeMax": 11700
+        }
+      },
+      "radar": {
+        "default": "radar/de_vertigo.png",
+        "lower": "radar/de_vertigo_lower.png"
+      }
+    },
+    "rush_001": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/rush_001.txt",
+        "sha256": "bc476fc6829340daf40c15c078b519d06336bf60bd6b916aba14a11aad398b13"
+      },
+      "overviewRoot": "rush_001",
+      "pos_x": -11240,
+      "pos_y": 9944,
+      "scale": 18.910156,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/rush_001.png"
+      },
+      "volumes": {
+        "room104": {
+          "pos_x": 1744,
+          "pos_y": 7836,
+          "scale": 2.484375,
+          "radar": "radar/rush_001_room104.png"
+        },
+        "room101": {
+          "pos_x": 1376,
+          "pos_y": 3520,
+          "scale": 1.78125,
+          "radar": "radar/rush_001_room101.png"
+        },
+        "room102": {
+          "pos_x": 1263,
+          "pos_y": -841,
+          "scale": 1.974121,
+          "radar": "radar/rush_001_room102.png"
+        },
+        "room103": {
+          "pos_x": 1263,
+          "pos_y": -3837,
+          "scale": 2.369141,
+          "radar": "radar/rush_001_room103.png"
+        },
+        "room201": {
+          "pos_x": -1748,
+          "pos_y": -3808,
+          "scale": 2.15625,
+          "radar": "radar/rush_001_room201.png"
+        },
+        "room202": {
+          "pos_x": -4656,
+          "pos_y": -3968,
+          "scale": 1.59375,
+          "radar": "radar/rush_001_room202.png"
+        },
+        "room204": {
+          "pos_x": -10880,
+          "pos_y": -3136,
+          "scale": 2.90625,
+          "radar": "radar/rush_001_room204.png"
+        },
+        "room205": {
+          "pos_x": -2336,
+          "pos_y": -304,
+          "scale": 2.375,
+          "radar": "radar/rush_001_room205.png"
+        },
+        "room206": {
+          "pos_x": -6008,
+          "pos_y": 8,
+          "scale": 2.90625,
+          "radar": "radar/rush_001_room206.png"
+        },
+        "room207": {
+          "pos_x": -10560,
+          "pos_y": -224,
+          "scale": 3.15625,
+          "radar": "radar/rush_001_room207.png"
+        },
+        "room208": {
+          "pos_x": -2464,
+          "pos_y": 3604,
+          "scale": 2.453125,
+          "radar": "radar/rush_001_room208.png"
+        },
+        "room209": {
+          "pos_x": -5504,
+          "pos_y": 3296,
+          "scale": 1.59375,
+          "radar": "radar/rush_001_room209.png"
+        },
+        "room203": {
+          "pos_x": -9400,
+          "pos_y": 3879,
+          "scale": 2.647462,
+          "radar": "radar/rush_001_room203.png"
+        },
+        "room211": {
+          "pos_x": -3104,
+          "pos_y": 7088,
+          "scale": 2.40625,
+          "radar": "radar/rush_001_room211.png"
+        },
+        "room212": {
+          "pos_x": -6176,
+          "pos_y": 7596,
+          "scale": 2.297851,
+          "radar": "radar/rush_001_room212.png"
+        },
+        "room210": {
+          "pos_x": -10088,
+          "pos_y": 7424,
+          "scale": 3.859375,
+          "radar": "radar/rush_001_room210.png"
+        },
+        "room401": {
+          "pos_x": 4544,
+          "pos_y": -528,
+          "scale": 2.5,
+          "radar": "radar/rush_001_room401.png"
+        },
+        "room301": {
+          "pos_x": 4608,
+          "pos_y": 5696,
+          "scale": 2.59375,
+          "radar": "radar/rush_001_room301.png"
+        },
+        "roomparty": {
+          "pos_x": 454,
+          "pos_y": 1184,
+          "scale": 1.585938,
+          "radar": "radar/rush_001_roomparty.png"
+        },
+        "convoy": {
+          "pos_x": -6720,
+          "pos_y": -5952,
+          "scale": 4.562499,
+          "radar": "radar/rush_001_convoy.png"
+        }
+      },
+      "volumesWithoutOverview": {}
+    },
+    "workshop_preview": {
+      "core": false,
+      "source": {
+        "vpkPath": "game/csgo/pak01_dir.vpk",
+        "path": "resource/overviews/workshop_preview.txt",
+        "sha256": "87f8d3756cfc971198eef9f7cd57b62b7e6cfa2612982dc1a0c1a25f4d0c5edf"
+      },
+      "overviewRoot": "workshop_preview",
+      "pos_x": -2071,
+      "pos_y": 711,
+      "scale": 1.699219,
+      "verticalsections": null,
+      "radar": {
+        "default": "radar/workshop_preview_radar_tga.png"
+      }
+    }
+  },
+  "installedMapVpks": [
+    "game/csgo/maps/ar_baggage.vpk",
+    "game/csgo/maps/ar_pool_day.vpk",
+    "game/csgo/maps/ar_shoots.vpk",
+    "game/csgo/maps/ar_shoots_night.vpk",
+    "game/csgo/maps/cs_italy.vpk",
+    "game/csgo/maps/cs_office.vpk",
+    "game/csgo/maps/de_ancient.vpk",
+    "game/csgo/maps/de_ancient_night.vpk",
+    "game/csgo/maps/de_anubis.vpk",
+    "game/csgo/maps/de_cache.vpk",
+    "game/csgo/maps/de_cbble.vpk",
+    "game/csgo/maps/de_debris.vpk",
+    "game/csgo/maps/de_dust2.vpk",
+    "game/csgo/maps/de_eldorado.vpk",
+    "game/csgo/maps/de_inferno.vpk",
+    "game/csgo/maps/de_mirage.vpk",
+    "game/csgo/maps/de_nuke.vpk",
+    "game/csgo/maps/de_overpass.vpk",
+    "game/csgo/maps/de_poseidon.vpk",
+    "game/csgo/maps/de_train.vpk",
+    "game/csgo/maps/de_vertigo.vpk",
+    "game/csgo/maps/rush_001.vpk"
+  ],
+  "installedMapsWithoutPak01Overview": ["de_debris", "de_eldorado", "de_poseidon"],
+  "premierActiveDutyFromPatchNotes": {
+    "maps": [
+      "de_ancient",
+      "de_anubis",
+      "de_cache",
+      "de_dust2",
+      "de_inferno",
+      "de_mirage",
+      "de_nuke"
+    ],
+    "asOf": "2026-11-29",
+    "status": "Inferred from Valve season rotations. Matchmaking server state was not queried.",
+    "sources": {
+      "seasonTwo": "https://store.steampowered.com/news/posts/?appids=730&enddate=1738107723&feed=steam_community_announcements",
+      "seasonThree": "https://steamcommunity.com/games/CSGO/announcements/detail/529852487375519750",
+      "seasonFour": "https://store.steampowered.com/news/posts/?appids=730&enddate=1769036296&feed=steam_community_announcements",
+      "seasonFive": "https://store.steampowered.com/news/posts/?appids=730&enddate=1784245193&feed=steam_community_announcements"
+    }
+  }
+}
