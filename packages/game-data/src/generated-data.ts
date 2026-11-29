@@ -11,7 +11,7 @@ export const GAME_DATA_INDEX: GameDataIndex = {
       patchVersions: ['1.42.0.1'],
       clientVersions: ['2000950'],
       effectiveFrom: null,
-      contentSha256: '2f7d2354c199d19233707c20304b1dbc5c066ab3e1a383dbb5cc2ddab40d7e53',
+      contentSha256: 'a21c8af1af7c8374aefb82af1c8e840a663f86d8048f5367c1088e4b61642384',
     },
   ],
   buildMap: {
@@ -40,9 +40,22 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
         sources: {
           'valve-vpk-overviews': {
             tier: 'valve-extracted',
-            description:
-              'Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and map VPKs.',
+            description: 'Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk.',
             vpkPath: 'game/csgo/pak01_dir.vpk',
+          },
+          'valve-map-vpk-ar-pool-day': {
+            tier: 'valve-extracted',
+            description: 'Extracted from ar_pool_day map VPK overview.',
+            vpkPath: 'game/csgo/maps/ar_pool_day.vpk',
+            path: 'resource/overviews/ar_pool_day.txt',
+            sha256: '92957f4214461383b6cfefa5c9216a634cc3ef0677085bcc3abeb6053395246b',
+          },
+          'community-addon-vpk-de-poseidon': {
+            tier: 'valve-extracted',
+            description: 'Extracted from de_poseidon Steam community map VPK overview.',
+            vpkPath: 'game/csgo_community_addons/de_poseidon/de_poseidon_dir.vpk',
+            path: 'resource/overviews/de_poseidon.txt',
+            sha256: '93686c30dff8b05834ec1c4a4d69155993d68b0f8047c3004959122604e2d8e9',
           },
           'assets-manifest': {
             tier: 'valve-extracted',
@@ -94,6 +107,11 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
             description:
               'Verified Competitive/Premier gameplay mechanics (buyability, equipment limits, C4 kill award 0, incendiary mutual exclusion).',
           },
+          'unverified-twinblade-economy': {
+            tier: 'verified-mechanic',
+            description:
+              'weapon_knife_twinblade deployment and competitive economy attributes are unverified in Build 26879581 (see docs/evidence/build-26879581/REPORT.md); killAward kept null.',
+          },
           'community-aliases': {
             tier: 'community-maintained',
             description:
@@ -101,7 +119,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           },
         },
       },
-      contentSha256: '2f7d2354c199d19233707c20304b1dbc5c066ab3e1a383dbb5cc2ddab40d7e53',
+      contentSha256: 'a21c8af1af7c8374aefb82af1c8e840a663f86d8048f5367c1088e4b61642384',
     },
     maps: {
       schemaVersion: 1,
@@ -206,7 +224,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
             lower: null,
           },
           compatibilitySha256: '40e1af738d608391bcdab0da42088803fa363809c5727a976b369826d367613e',
-          sourceRef: 'valve-vpk-overviews',
+          sourceRef: 'valve-map-vpk-ar-pool-day',
           fieldSources: {
             name: 'community-aliases',
             aliases: 'community-aliases',
@@ -705,7 +723,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
             lower: null,
           },
           compatibilitySha256: 'e022247a15896b4df6e1e888f23cf0d1adeba7a83da370f062b353dcfe87d929',
-          sourceRef: 'valve-vpk-overviews',
+          sourceRef: 'community-addon-vpk-de-poseidon',
           fieldSources: {
             name: 'community-aliases',
             aliases: 'community-aliases',
@@ -846,7 +864,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: null,
-          buyTeams: ['CT'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -857,7 +875,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             killAward: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
@@ -900,7 +918,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: null,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -911,7 +929,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             killAward: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
@@ -965,6 +983,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             killAward: 'verified-mechanic',
             buyable: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1054,7 +1073,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1065,7 +1084,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1105,7 +1124,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 0,
-          buyTeams: ['T'],
+          buyTeams: [],
           carryLimit: 1,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1116,7 +1135,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             killAward: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
@@ -1385,7 +1404,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: null,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1396,7 +1415,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             killAward: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
@@ -1490,7 +1509,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1501,7 +1520,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1516,7 +1535,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1527,7 +1546,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1542,7 +1561,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1553,7 +1572,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1568,7 +1587,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1579,7 +1598,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1594,7 +1613,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1605,7 +1624,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1620,7 +1639,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1631,7 +1650,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1646,7 +1665,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1657,7 +1676,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1672,7 +1691,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1683,7 +1702,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1698,7 +1717,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1709,7 +1728,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1724,7 +1743,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1735,7 +1754,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1750,7 +1769,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1761,7 +1780,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1776,7 +1795,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1787,7 +1806,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1802,7 +1821,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1813,7 +1832,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1828,7 +1847,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1839,7 +1858,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1854,7 +1873,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1865,7 +1884,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1880,7 +1899,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1891,7 +1910,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1906,7 +1925,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1917,7 +1936,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1932,7 +1951,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1943,7 +1962,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1958,7 +1977,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -1969,7 +1988,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -1994,7 +2013,8 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           },
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
-            killAward: 'verified-mechanic',
+            buyTeams: 'verified-mechanic',
+            killAward: 'unverified-twinblade-economy',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -2009,7 +2029,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -2020,7 +2040,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -2035,7 +2055,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           buyable: false,
           price: null,
           killAward: 1500,
-          buyTeams: ['CT', 'T'],
+          buyTeams: [],
           carryLimit: null,
           mutuallyExclusiveWith: [],
           aliases: {
@@ -2046,7 +2066,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-weapons-vdata',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
-            buyTeams: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             price: 'verified-mechanic',
             aliases: 'community-aliases',
@@ -2072,6 +2092,7 @@ export const GAME_DATA_SNAPSHOTS: Readonly<Record<string, GameDataSnapshot>> = {
           sourceRef: 'valve-vpk-items-game',
           fieldSources: {
             itemDefinitionId: 'valve-vpk-items-game',
+            buyTeams: 'verified-mechanic',
             buyable: 'verified-mechanic',
             aliases: 'community-aliases',
           },

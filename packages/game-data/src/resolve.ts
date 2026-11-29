@@ -83,7 +83,7 @@ const DEFAULT_REGISTRY: SnapshotRegistry = deepFreeze({
   snapshots: GAME_DATA_SNAPSHOTS,
 });
 
-export function getLatestSnapshot(registry: SnapshotRegistry = DEFAULT_REGISTRY): GameDataSnapshot {
+function getLatestFromRegistry(registry: SnapshotRegistry): GameDataSnapshot {
   const latestRev = registry.index.latestRevision;
   if (!Object.hasOwn(registry.snapshots, latestRev)) {
     throw new SnapshotNotFoundError(`Latest snapshot "${latestRev}" is missing from registry`);
@@ -91,13 +91,9 @@ export function getLatestSnapshot(registry: SnapshotRegistry = DEFAULT_REGISTRY)
   return registry.snapshots[latestRev]!;
 }
 
-export function getSnapshotIndex(registry: SnapshotRegistry = DEFAULT_REGISTRY): GameDataIndex {
-  return registry.index;
-}
-
-export function resolveSnapshot(
+export function resolveSnapshotWithRegistry(
   context: ResolveSnapshotContext,
-  registry: SnapshotRegistry = DEFAULT_REGISTRY,
+  registry: SnapshotRegistry,
 ): ResolveSnapshotResult {
   const { mode, revision, gameBuild, patchVersion, allowRealtimeFallback = false } = context;
 
@@ -147,7 +143,7 @@ export function resolveSnapshot(
         status: 'realtime-fallback',
         reason: 'known-build-missing',
         revision: registry.index.latestRevision,
-        snapshot: getLatestSnapshot(registry),
+        snapshot: getLatestFromRegistry(registry),
         requestedBuild: gameBuild,
         ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
       };
@@ -167,7 +163,7 @@ export function resolveSnapshot(
       status: 'realtime-fallback',
       reason: 'missing-version',
       revision: registry.index.latestRevision,
-      snapshot: getLatestSnapshot(registry),
+      snapshot: getLatestFromRegistry(registry),
       requestedBuild: null,
       ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
     };
@@ -180,4 +176,16 @@ export function resolveSnapshot(
     snapshot: null,
     ...(patchVersion !== undefined ? { requestedPatchVersion: patchVersion } : {}),
   };
+}
+
+export function getLatestSnapshot(): GameDataSnapshot {
+  return getLatestFromRegistry(DEFAULT_REGISTRY);
+}
+
+export function getSnapshotIndex(): GameDataIndex {
+  return DEFAULT_REGISTRY.index;
+}
+
+export function resolveSnapshot(context: ResolveSnapshotContext): ResolveSnapshotResult {
+  return resolveSnapshotWithRegistry(context, DEFAULT_REGISTRY);
 }

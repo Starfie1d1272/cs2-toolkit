@@ -23,6 +23,11 @@ const EXCLUDED_FROM_OFFICIAL_SNAPSHOT = new Set([
   'de_overpass_2v2',
 ]);
 
+const MAP_SOURCE_REFS = {
+  ar_pool_day: 'valve-map-vpk-ar-pool-day',
+  de_poseidon: 'community-addon-vpk-de-poseidon',
+};
+
 const MAP_CURATION = {
   ar_baggage: { name: 'Baggage', mode: 'arms-race', aliases: ['baggage', 'ar_baggage'] },
   ar_pool_day: {
@@ -266,7 +271,7 @@ export async function buildSingleSnapshotFiles({
       },
       radarAssets,
       compatibilitySha256,
-      sourceRef: 'valve-vpk-overviews',
+      sourceRef: MAP_SOURCE_REFS[mapId] ?? 'valve-vpk-overviews',
       fieldSources: {
         name: 'community-aliases',
         aliases: 'community-aliases',
@@ -318,18 +323,21 @@ export async function buildSingleSnapshotFiles({
       fieldSources.itemDefinitionId = 'valve-vpk-items-game';
     }
 
+    // Only buyable items carry buyTeams; non-buyable items leave buyTeams empty
+    // while retaining raw used_by_classes in docs/evidence/.
     const classes = raw.itemsGameFields?.resolvedFields?.used_by_classes ?? null;
     const buyTeams = [];
-    if (classes) {
+    if (buyable && classes) {
       if (classes['counter-terrorists'] === '1') buyTeams.push('CT');
       if (classes['terrorists'] === '1') buyTeams.push('T');
       fieldSources.buyTeams = 'valve-vpk-items-game';
+    } else if (!buyable) {
+      fieldSources.buyTeams = 'verified-mechanic';
     }
 
     if (itemId === 'weapon_knife_twinblade') {
-      // Deployment & competitive economy status unverified in Build 26879581; keep null
       killAward = null;
-      fieldSources.killAward = 'verified-mechanic';
+      fieldSources.killAward = 'unverified-twinblade-economy';
     } else if (category === 'equipment' || category === 'stackable') {
       killAward = null;
       fieldSources.killAward = 'verified-mechanic';
@@ -466,8 +474,22 @@ export async function buildSingleSnapshotFiles({
       sources: {
         'valve-vpk-overviews': {
           tier: 'valve-extracted',
-          description: 'Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk and map VPKs.',
+          description: 'Extracted from CS2 resource/overviews/*.txt in pak01_dir.vpk.',
           vpkPath: 'game/csgo/pak01_dir.vpk',
+        },
+        'valve-map-vpk-ar-pool-day': {
+          tier: 'valve-extracted',
+          description: 'Extracted from ar_pool_day map VPK overview.',
+          vpkPath: mapsExt.maps.ar_pool_day.source.vpkPath,
+          path: mapsExt.maps.ar_pool_day.source.path,
+          sha256: mapsExt.maps.ar_pool_day.source.sha256,
+        },
+        'community-addon-vpk-de-poseidon': {
+          tier: 'valve-extracted',
+          description: 'Extracted from de_poseidon Steam community map VPK overview.',
+          vpkPath: mapsExt.maps.de_poseidon.source.vpkPath,
+          path: mapsExt.maps.de_poseidon.source.path,
+          sha256: mapsExt.maps.de_poseidon.source.sha256,
         },
         'assets-manifest': {
           tier: 'valve-extracted',
@@ -519,6 +541,11 @@ export async function buildSingleSnapshotFiles({
           description:
             'Verified Competitive/Premier gameplay mechanics (buyability, equipment limits, C4 kill award 0, incendiary mutual exclusion).',
         },
+        'unverified-twinblade-economy': {
+          tier: 'verified-mechanic',
+          description:
+            'weapon_knife_twinblade deployment and competitive economy attributes are unverified in Build 26879581 (see docs/evidence/build-26879581/REPORT.md); killAward kept null.',
+        },
         'community-aliases': {
           tier: 'community-maintained',
           description:
@@ -546,10 +573,11 @@ export async function buildSingleSnapshotFiles({
 
 /**
  * Step 2: Scan all snapshots under snapshotsDir and combine with explicit buildMap
- * to generate data/index.json and packages/game-data/src/generated-data.ts.
+ * and explicit latestRevision to generate data/index.json and generated-data.ts.
  */
 export async function buildIndexAndEmbeddedOutputs({
   snapshotsDir = path.join(REPO_ROOT, 'data', 'snapshots'),
+  indexPath = path.join(REPO_ROOT, 'data', 'index.json'),
   buildMap,
   latestRevision,
 } = {}) {
@@ -585,12 +613,25 @@ export async function buildIndexAndEmbeddedOutputs({
     snapshotsObj[manifest.revision] = { manifest, maps, items, competitive };
   }
 
-  const resolvedLatest = latestRevision ?? revisions[revisions.length - 1].revision;
+  const existingIndex = fs.existsSync(indexPath) ? readJson(indexPath) : null;
+
+  let resolvedLatest = latestRevision;
+  if (!resolvedLatest) {
+    if (existingIndex?.latestRevision) {
+      resolvedLatest = existingIndex.latestRevision;
+    } else if (revisions.length === 1) {
+      resolvedLatest = revisions[0].revision;
+    } else {
+      throw new Error(
+        'Cannot infer latestRevision with multiple snapshots when data/index.json does not specify one. Pass --latest-revision explicitly.',
+      );
+    }
+  }
+
   let resolvedBuildMap = buildMap;
   if (!resolvedBuildMap) {
-    const existingIndexPath = path.join(REPO_ROOT, 'data', 'index.json');
-    if (fs.existsSync(existingIndexPath)) {
-      resolvedBuildMap = readJson(existingIndexPath).buildMap;
+    if (existingIndex?.buildMap) {
+      resolvedBuildMap = existingIndex.buildMap;
     } else {
       resolvedBuildMap = {};
       for (const r of revisions) {
@@ -629,6 +670,8 @@ export async function buildIndexAndEmbeddedOutputs({
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const onlyIndex = args.includes('--index-only');
+  const latestIdx = args.indexOf('--latest-revision');
+  const latestArg = latestIdx !== -1 ? args[latestIdx + 1] : undefined;
 
   if (!onlyIndex) {
     const snapFiles = await buildSingleSnapshotFiles();
@@ -640,7 +683,9 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
     }
   }
 
-  const indexFiles = await buildIndexAndEmbeddedOutputs();
+  const indexFiles = await buildIndexAndEmbeddedOutputs({
+    ...(latestArg ? { latestRevision: latestArg } : {}),
+  });
   for (const [relPath, content] of Object.entries(indexFiles)) {
     const absPath = path.join(REPO_ROOT, relPath);
     fs.mkdirSync(path.dirname(absPath), { recursive: true });

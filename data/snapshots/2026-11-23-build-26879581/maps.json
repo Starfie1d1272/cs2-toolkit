@@ -101,7 +101,7 @@
         "lower": null
       },
       "compatibilitySha256": "40e1af738d608391bcdab0da42088803fa363809c5727a976b369826d367613e",
-      "sourceRef": "valve-vpk-overviews",
+      "sourceRef": "valve-map-vpk-ar-pool-day",
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",
@@ -600,7 +600,7 @@
         "lower": null
       },
       "compatibilitySha256": "e022247a15896b4df6e1e888f23cf0d1adeba7a83da370f062b353dcfe87d929",
-      "sourceRef": "valve-vpk-overviews",
+      "sourceRef": "community-addon-vpk-de-poseidon",
       "fieldSources": {
         "name": "community-aliases",
         "aliases": "community-aliases",

@@ -20,16 +20,18 @@ function run(cmd, args, cwd) {
 
 const args = process.argv.slice(2);
 const skipBuild = args.includes('--skip-build');
-const outTarballIdx = args.indexOf('--out-tarball');
-const outTarballArg = outTarballIdx !== -1 ? args[outTarballIdx + 1] : null;
+const outDirIdx = args.indexOf('--out-dir');
+const outDirArg = outDirIdx !== -1 ? args[outDirIdx + 1] : null;
 
-// 1. Reuse existing build when --skip-build is set and dist/index.js exists
 const distEntry = path.join(PKG_DIR, 'dist', 'index.js');
-if (!skipBuild || !fs.existsSync(distEntry)) {
+if (skipBuild) {
+  if (!fs.existsSync(distEntry)) {
+    throw new Error(`--skip-build specified, but built entrypoint is missing: ${distEntry}`);
+  }
+} else {
   run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], ROOT);
 }
 
-// 2. Pack tarball into isolated temp directory
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-smoke-'));
 try {
   const packOut = run('pnpm', ['pack', '--pack-destination', tmpRoot], PKG_DIR).trim();
@@ -37,11 +39,11 @@ try {
   if (tgzFiles.length !== 1) {
     throw new Error(`Expected 1 tarball in ${tmpRoot}, found: ${tgzFiles.join(', ')}`);
   }
-  const tgzPath = path.join(tmpRoot, tgzFiles[0]);
+  const tgzName = tgzFiles[0];
+  const tgzPath = path.join(tmpRoot, tgzName);
   const tgzBytes = fs.readFileSync(tgzPath);
   const tgzSha256 = crypto.createHash('sha256').update(tgzBytes).digest('hex');
 
-  // Verify tarball contents only include dist/, README.md, LICENSE-MIT, LICENSE-APACHE, package.json
   const tarList = run('tar', ['-tzf', tgzPath], tmpRoot).trim().split('\n').filter(Boolean);
   for (const entry of tarList) {
     const rel = entry.replace(/^package\//, '');
@@ -62,7 +64,6 @@ try {
     throw new Error('Tarball is missing LICENSE-MIT or LICENSE-APACHE');
   }
 
-  // 3. Create isolated consumer project outside monorepo
   const consumerDir = path.join(tmpRoot, 'consumer');
   fs.mkdirSync(consumerDir, { recursive: true });
   fs.writeFileSync(
@@ -92,7 +93,6 @@ try {
     consumerDir,
   );
 
-  // 4. Node.js ESM runtime check
   const esmScript = `
 import assert from 'node:assert/strict';
 import {
@@ -122,7 +122,6 @@ console.log('ESM runtime check passed');
   fs.writeFileSync(path.join(consumerDir, 'smoke.mjs'), esmScript);
   const esmOut = run(process.execPath, ['smoke.mjs'], consumerDir).trim();
 
-  // 5. TypeScript type resolution check
   const tsConsumer = `
 import {
   resolveSnapshot,
@@ -161,7 +160,6 @@ if (res.status === 'exact' || res.status === 'realtime-fallback') {
   const tscBin = path.join(ROOT, 'node_modules', '.bin', 'tsc');
   run(tscBin, ['-p', 'tsconfig.json'], consumerDir);
 
-  // 6. Browser-target bundler check (esbuild)
   const esbuildBin = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
   const bundleOutPath = path.join(consumerDir, 'browser-bundle.js');
   const browserEntry = `
@@ -190,8 +188,8 @@ export {
   const bundleSize = fs.statSync(bundleOutPath).size;
 
   let persistedTarball = null;
-  if (outTarballArg) {
-    const destPath = path.resolve(ROOT, outTarballArg);
+  if (outDirArg) {
+    const destPath = path.join(path.resolve(ROOT, outDirArg), tgzName);
     fs.mkdirSync(path.dirname(destPath), { recursive: true });
     fs.copyFileSync(tgzPath, destPath);
     persistedTarball = path.relative(ROOT, destPath);
@@ -200,7 +198,7 @@ export {
   console.log(
     JSON.stringify(
       {
-        tarball: tgzFiles[0],
+        tarball: tgzName,
         tarballBytes: tgzBytes.length,
         tarballSha256: tgzSha256,
         persistedTarball,

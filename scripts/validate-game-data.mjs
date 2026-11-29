@@ -2,7 +2,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import {
@@ -22,23 +21,145 @@ function assert(cond, msg) {
   }
 }
 
-// 1. Determinism check (Step 1: Build 26879581 snapshot; Step 2: index & embedded TS)
-const expectedSnapFiles = await buildSingleSnapshotFiles();
-const expectedIndexFiles = await buildIndexAndEmbeddedOutputs();
-const allExpected = { ...expectedSnapFiles, ...expectedIndexFiles };
+function runGit(args) {
+  return execFileSync('git', args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+}
 
-for (const [relPath, expectedContent] of Object.entries(allExpected)) {
-  const absPath = path.join(REPO_ROOT, relPath);
-  assert(fs.existsSync(absPath), `Missing generated file: ${relPath}`);
-  const actualContent = fs.readFileSync(absPath, 'utf8');
-  assert(
-    actualContent === expectedContent,
-    `Generated file out of date (run pnpm game-data:generate): ${relPath}`,
+function refExists(ref) {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', ref], {
+      cwd: REPO_ROOT,
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveBaselineCommit() {
+  const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
+
+  if (isCI) {
+    if (process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.GITHUB_BASE_REF) {
+      const target = `origin/${process.env.GITHUB_BASE_REF}`;
+      return runGit(['merge-base', 'HEAD', target]);
+    }
+    if (process.env.GITHUB_EVENT_NAME === 'push') {
+      const before = process.env.GITHUB_EVENT_BEFORE;
+      if (before && !/^0+$/.test(before) && refExists(before)) {
+        return before;
+      }
+      if (refExists('HEAD^')) {
+        return runGit(['rev-parse', 'HEAD^']);
+      }
+    }
+    throw new Error('CI baseline resolution failed: unable to determine trusted base commit.');
+  }
+
+  for (const ref of ['main', 'origin/main']) {
+    if (refExists(ref)) {
+      return runGit(['merge-base', 'HEAD', ref]);
+    }
+  }
+  return null;
+}
+
+// 1. Resolve baseline commit & frozen snapshots
+const baseCommit = resolveBaselineCommit();
+const frozenSnapshots = new Set();
+const frozenFiles = [];
+
+if (baseCommit) {
+  const lsOut = runGit(['ls-tree', '-r', '--name-only', baseCommit, 'data/snapshots']);
+  for (const file of lsOut ? lsOut.split('\n').filter(Boolean) : []) {
+    frozenFiles.push(file);
+    const parts = file.split('/');
+    if (parts.length >= 3 && parts[2]) {
+      frozenSnapshots.add(parts[2]);
+    }
+  }
+
+  if (frozenFiles.length > 0) {
+    const committedDiff = runGit([
+      'diff',
+      '--name-only',
+      baseCommit,
+      'HEAD',
+      '--',
+      'data/snapshots',
+    ]);
+    const workingDiff = runGit(['diff', '--name-only', 'HEAD', '--', 'data/snapshots']);
+    const statusOut = runGit(['status', '--porcelain', '--', 'data/snapshots']);
+    const porcelainPaths = statusOut
+      ? statusOut
+          .split('\n')
+          .filter(Boolean)
+          .map((line) => line.slice(3).trim())
+      : [];
+
+    const changedSet = new Set([
+      ...(committedDiff ? committedDiff.split('\n').filter(Boolean) : []),
+      ...(workingDiff ? workingDiff.split('\n').filter(Boolean) : []),
+      ...porcelainPaths,
+    ]);
+    const violations = frozenFiles.filter((f) => changedSet.has(f));
+    assert(
+      violations.length === 0,
+      `Frozen snapshot files from baseline were modified or deleted: ${violations.join(', ')}`,
+    );
+    console.log(
+      `[ok] Frozen snapshot immutability check passed (${frozenSnapshots.size} snapshot(s), ${frozenFiles.length} file(s))`,
+    );
+  } else {
+    console.log('[ok] Frozen snapshot immutability check passed (no prior snapshots on baseline)');
+  }
+} else {
+  console.log(
+    '[warn] Local main/origin/main not found; skipped frozen snapshot immutability check',
   );
 }
-console.log(`[ok] Determinism check passed (${Object.keys(allExpected).length} files)`);
 
-// 2. JSON Schema validation
+// 2. Determinism check:
+// - Candidate snapshots (not yet frozen on main) are verified against Step 1 generator
+// - Index & embedded TS (Step 2) are always verified against data/snapshots/*
+const indexData = readJson('data/index.json');
+const candidateRevisions = indexData.revisions
+  .map((r) => r.revision)
+  .filter((rev) => !frozenSnapshots.has(rev));
+
+if (candidateRevisions.includes('2026-11-23-build-26879581')) {
+  const expectedSnapFiles = await buildSingleSnapshotFiles({
+    revision: '2026-11-23-build-26879581',
+  });
+  for (const [relPath, expectedContent] of Object.entries(expectedSnapFiles)) {
+    const absPath = path.join(REPO_ROOT, relPath);
+    assert(fs.existsSync(absPath), `Missing candidate snapshot file: ${relPath}`);
+    assert(
+      fs.readFileSync(absPath, 'utf8') === expectedContent,
+      `Candidate snapshot out of date (run pnpm game-data:generate): ${relPath}`,
+    );
+  }
+}
+
+const expectedIndexFiles = await buildIndexAndEmbeddedOutputs();
+for (const [relPath, expectedContent] of Object.entries(expectedIndexFiles)) {
+  const absPath = path.join(REPO_ROOT, relPath);
+  assert(fs.existsSync(absPath), `Missing generated file: ${relPath}`);
+  assert(
+    fs.readFileSync(absPath, 'utf8') === expectedContent,
+    `Generated index/embedded file out of date (run pnpm game-data:generate -- --index-only): ${relPath}`,
+  );
+}
+console.log(
+  `[ok] Determinism check passed (${candidateRevisions.length} candidate snapshot(s), ${frozenSnapshots.size} frozen snapshot(s))`,
+);
+
+// 3. JSON Schema validation & referential integrity for ALL snapshots (frozen + candidate)
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 addFormats(ajv);
 
@@ -57,10 +178,8 @@ function checkSchema(validate, data, label) {
   }
 }
 
-const indexData = readJson('data/index.json');
 checkSchema(validateIndex, indexData, 'data/index.json');
 
-// 3. Referential integrity, buildMap history-correction support, and unambiguity checks
 const revisionMap = new Map();
 for (const rev of indexData.revisions) {
   assert(!revisionMap.has(rev.revision), `Duplicate revision in index.json: ${rev.revision}`);
@@ -71,11 +190,15 @@ assert(
   `latestRevision "${indexData.latestRevision}" not found in revisions[]`,
 );
 
-// Every buildMap entry must point to a valid revision in index.revisions
-// (Corrective revisions may take over buildMap while older revisions remain accessible by explicit revision;
-// new builds with identical facts may also append to buildMap pointing to an existing revision.)
+// Validate buildMap format and verified evidence backing
 for (const [buildId, revId] of Object.entries(indexData.buildMap)) {
-  assert(revisionMap.has(revId), `buildMap[${buildId}] points to missing revision "${revId}"`);
+  assert(/^[0-9]+$/.test(buildId), `Invalid gameBuild key "${buildId}" in buildMap`);
+  const targetRev = revisionMap.get(revId);
+  assert(targetRev, `buildMap[${buildId}] points to missing revision "${revId}"`);
+  assert(
+    targetRev.gameBuilds.includes(buildId),
+    `buildMap[${buildId}] -> "${revId}", but ${revId}.gameBuilds does not declare verified build "${buildId}"`,
+  );
 }
 
 for (const rev of indexData.revisions) {
@@ -95,6 +218,10 @@ for (const rev of indexData.revisions) {
     manifest.contentSha256 === rev.contentSha256,
     `index vs manifest contentSha256 mismatch in ${baseDir}`,
   );
+  assert(
+    JSON.stringify(manifest.gameBuilds) === JSON.stringify(rev.gameBuilds),
+    `index vs manifest gameBuilds mismatch in ${baseDir}`,
+  );
 
   const computedContentSha = sha256Hex({ maps, items, competitive });
   assert(
@@ -107,7 +234,6 @@ for (const rev of indexData.revisions) {
     assert(validSources.has(ref), `Unknown sourceRef "${ref}" at ${ctx}`);
   };
 
-  // Maps integrity
   checkSourceRef(
     maps.pools.localActiveDuty.sourceRef,
     `${baseDir}/maps.json pools.localActiveDuty`,
@@ -135,7 +261,6 @@ for (const rev of indexData.revisions) {
     );
   }
 
-  // Items integrity & global unambiguity
   const seenDefIds = new Set();
   const seenGsi = new Map();
   const seenDemo = new Map();
@@ -186,7 +311,6 @@ for (const rev of indexData.revisions) {
     }
   }
 
-  // Competitive integrity
   checkSourceRef(competitive.sourceRef, `${baseDir}/competitive.json`);
   for (const [f, ref] of Object.entries(competitive.fieldSources ?? {})) {
     checkSourceRef(ref, `${baseDir}/competitive.json fieldSources.${f}`);
@@ -195,74 +319,3 @@ for (const rev of indexData.revisions) {
 console.log(
   `[ok] Schema, referential integrity, and hash checks passed (${indexData.revisions.length} snapshot(s))`,
 );
-
-// 4. Strict Git immutability check against main / PR base ref
-function tryGit(args) {
-  try {
-    return execFileSync('git', args, {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-  } catch {
-    return null;
-  }
-}
-
-const isCI = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
-const candidateBaseRefs = [
-  ...(process.env.GITHUB_BASE_REF
-    ? [`origin/${process.env.GITHUB_BASE_REF}`, process.env.GITHUB_BASE_REF]
-    : []),
-  'main',
-  'origin/main',
-];
-
-let baseRef = null;
-for (const ref of candidateBaseRefs) {
-  const mb = tryGit(['merge-base', 'HEAD', ref]);
-  if (mb) {
-    baseRef = mb;
-    break;
-  }
-}
-
-if (!baseRef) {
-  if (isCI) {
-    throw new Error(
-      'CI frozen snapshot immutability check failed: unable to resolve PR base ref merge-base.',
-    );
-  }
-  console.log(
-    '[warn] Could not resolve main merge-base locally; skipped frozen snapshot immutability check',
-  );
-} else {
-  const frozenFilesRaw = tryGit(['ls-tree', '-r', '--name-only', baseRef, 'data/snapshots']);
-  const frozenFiles = frozenFilesRaw ? frozenFilesRaw.split('\n').filter(Boolean) : [];
-  if (frozenFiles.length > 0) {
-    const committedDiffRaw =
-      tryGit(['diff', '--name-only', baseRef, 'HEAD', '--', 'data/snapshots']) ?? '';
-    const workingDiffRaw = tryGit(['diff', '--name-only', 'HEAD', '--', 'data/snapshots']) ?? '';
-    const untrackedOrStagedRaw = tryGit(['status', '--porcelain', '--', 'data/snapshots']) ?? '';
-    const porcelainPaths = untrackedOrStagedRaw
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => line.slice(3).trim());
-
-    const changedSet = new Set([
-      ...committedDiffRaw.split('\n').filter(Boolean),
-      ...workingDiffRaw.split('\n').filter(Boolean),
-      ...porcelainPaths,
-    ]);
-    const violations = frozenFiles.filter((f) => changedSet.has(f));
-    assert(
-      violations.length === 0,
-      `Frozen snapshot files from base ref were modified or deleted: ${violations.join(', ')}`,
-    );
-    console.log(
-      `[ok] Frozen snapshot immutability check passed (${frozenFiles.length} frozen files untouched)`,
-    );
-  } else {
-    console.log('[ok] Frozen snapshot immutability check passed (no prior snapshots on base ref)');
-  }
-}

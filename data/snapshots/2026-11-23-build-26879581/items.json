@@ -37,7 +37,7 @@
       "buyable": false,
       "price": null,
       "killAward": null,
-      "buyTeams": ["CT"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -48,7 +48,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "killAward": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
@@ -91,7 +91,7 @@
       "buyable": false,
       "price": null,
       "killAward": null,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -102,7 +102,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "killAward": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
@@ -156,6 +156,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "killAward": "verified-mechanic",
         "buyable": "verified-mechanic",
         "aliases": "community-aliases"
@@ -245,7 +246,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -256,7 +257,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -296,7 +297,7 @@
       "buyable": false,
       "price": null,
       "killAward": 0,
-      "buyTeams": ["T"],
+      "buyTeams": [],
       "carryLimit": 1,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -307,7 +308,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "killAward": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
@@ -576,7 +577,7 @@
       "buyable": false,
       "price": null,
       "killAward": null,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -587,7 +588,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "killAward": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
@@ -681,7 +682,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -692,7 +693,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -707,7 +708,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -718,7 +719,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -733,7 +734,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -744,7 +745,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -759,7 +760,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -770,7 +771,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -785,7 +786,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -796,7 +797,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -811,7 +812,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -822,7 +823,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -837,7 +838,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -848,7 +849,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -863,7 +864,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -874,7 +875,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -889,7 +890,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -900,7 +901,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -915,7 +916,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -926,7 +927,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -941,7 +942,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -952,7 +953,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -967,7 +968,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -978,7 +979,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -993,7 +994,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1004,7 +1005,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1019,7 +1020,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1030,7 +1031,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1045,7 +1046,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1056,7 +1057,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1071,7 +1072,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1082,7 +1083,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1097,7 +1098,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1108,7 +1109,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1123,7 +1124,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1134,7 +1135,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1149,7 +1150,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1160,7 +1161,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1185,7 +1186,8 @@
       },
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
-        "killAward": "verified-mechanic",
+        "buyTeams": "verified-mechanic",
+        "killAward": "unverified-twinblade-economy",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1200,7 +1202,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1211,7 +1213,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1226,7 +1228,7 @@
       "buyable": false,
       "price": null,
       "killAward": 1500,
-      "buyTeams": ["CT", "T"],
+      "buyTeams": [],
       "carryLimit": null,
       "mutuallyExclusiveWith": [],
       "aliases": {
@@ -1237,7 +1239,7 @@
       "sourceRef": "valve-vpk-weapons-vdata",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
-        "buyTeams": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "price": "verified-mechanic",
         "aliases": "community-aliases"
@@ -1263,6 +1265,7 @@
       "sourceRef": "valve-vpk-items-game",
       "fieldSources": {
         "itemDefinitionId": "valve-vpk-items-game",
+        "buyTeams": "verified-mechanic",
         "buyable": "verified-mechanic",
         "aliases": "community-aliases"
       }

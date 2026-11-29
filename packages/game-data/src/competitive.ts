@@ -5,15 +5,16 @@ export function getCompetitiveRules(snapshot: GameDataSnapshot): CompetitiveSnap
 }
 
 /**
- * Pure table lookup for Competitive/Premier loss bonus by integer consecutive loss level.
+ * Pure table lookup for Competitive/Premier loss bonus by non-negative integer loss level.
+ * Levels above the maximum table index are capped at the highest tier.
  */
 export function getLossBonus(snapshot: GameDataSnapshot, consecutiveLosses: number): number {
-  if (!Number.isInteger(consecutiveLosses)) {
+  if (!Number.isInteger(consecutiveLosses) || consecutiveLosses < 0) {
     throw new RangeError(
-      `consecutiveLosses must be a finite integer, received ${consecutiveLosses}`,
+      `consecutiveLosses must be a non-negative integer, received ${consecutiveLosses}`,
     );
   }
   const table = snapshot.competitive.constants.lossBonusTable;
-  const index = Math.max(0, Math.min(table.length - 1, consecutiveLosses));
+  const index = Math.min(table.length - 1, consecutiveLosses);
   return table[index]!;
 }

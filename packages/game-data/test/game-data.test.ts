@@ -324,6 +324,17 @@ describe('@cs2-toolkit/game-data', () => {
     it('uses buyTeams and limits mutuallyExclusiveWith to verified incendiary pair', () => {
       expect(getItem(latest, 'weapon_ak47')?.buyTeams).toEqual(['T']);
       expect(getItem(latest, 'weapon_m4a1')?.buyTeams).toEqual(['CT']);
+      expect(getItem(latest, 'weapon_c4')?.buyTeams).toEqual([]);
+      expect(getItem(latest, 'weapon_healthshot')?.buyTeams).toEqual([]);
+      expect(getItem(latest, 'weapon_knife')?.buyTeams).toEqual([]);
+      expect(getItem(latest, 'item_cutters')?.buyTeams).toEqual([]);
+
+      // Specific provenance sourceRef checks
+      expect(getMap(latest, 'ar_pool_day')?.sourceRef).toBe('valve-map-vpk-ar-pool-day');
+      expect(getMap(latest, 'de_poseidon')?.sourceRef).toBe('community-addon-vpk-de-poseidon');
+      expect(getItem(latest, 'weapon_knife_twinblade')?.fieldSources?.killAward).toBe(
+        'unverified-twinblade-economy',
+      );
       expect(getItem(latest, 'weapon_flashbang')?.carryLimit).toBe(2);
       expect(getItem(latest, 'weapon_hegrenade')?.carryLimit).toBe(1);
       expect(getItem(latest, 'weapon_incgrenade')?.mutuallyExclusiveWith).toEqual([
@@ -345,7 +356,7 @@ describe('@cs2-toolkit/game-data', () => {
       expect(rules.constants.grenadeLimitDefault).toBe(1);
       expect(rules.constants.lossBonusTable).toEqual([1400, 1900, 2400, 2900, 3400]);
 
-      expect(getLossBonus(latest, -1)).toBe(1400);
+      expect(() => getLossBonus(latest, -1)).toThrow(RangeError);
       expect(getLossBonus(latest, 0)).toBe(1400);
       expect(getLossBonus(latest, 1)).toBe(1900);
       expect(getLossBonus(latest, 2)).toBe(2400);

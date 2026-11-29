@@ -6,6 +6,7 @@ import {
   buildIndexAndEmbeddedOutputs,
   buildSingleSnapshotFiles,
 } from '../../../scripts/generate-game-data.mjs';
+import { sha256Hex } from '../../../scripts/lib/canonical.mjs';
 import {
   getItem,
   getLatestSnapshot,
@@ -15,8 +16,8 @@ import {
   resolveMapId,
   worldToNormalized,
 } from '../src/index.js';
-import { resolveSnapshot, type SnapshotRegistry } from '../src/resolve.js';
-import type { GameDataSnapshot } from '../src/types.js';
+import { resolveSnapshotWithRegistry, type SnapshotRegistry } from '../src/resolve.js';
+import type { GameDataIndex, GameDataSnapshot } from '../src/types.js';
 
 function createSyntheticSnapshot(opts: {
   revision: string;
@@ -28,7 +29,7 @@ function createSyntheticSnapshot(opts: {
   lossBonusTable: number[];
 }): GameDataSnapshot {
   const base = structuredClone(getLatestSnapshot()) as unknown as {
-    manifest: { revision: string; gameBuilds: string[] };
+    manifest: { revision: string; gameBuilds: string[]; contentSha256: string };
     items: { items: { weapon_ak47: { price: number; aliases: { short: string[] } } } };
     maps: { maps: { de_mirage: { calibration: { posX: number }; aliases: string[] } } };
     competitive: { constants: { lossBonusTable: number[] } };
@@ -43,6 +44,11 @@ function createSyntheticSnapshot(opts: {
   base.maps.maps.de_mirage.aliases = [opts.mirageAlias];
 
   base.competitive.constants.lossBonusTable = opts.lossBonusTable;
+  base.manifest.contentSha256 = sha256Hex({
+    maps: base.maps,
+    items: base.items,
+    competitive: base.competitive,
+  });
   return base as unknown as GameDataSnapshot;
 }
 
@@ -59,7 +65,7 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
 
   const snapB = createSyntheticSnapshot({
     revision: 'synth-rev-b',
-    build: '1000001', // corrective revision taking over build 1000001
+    build: '1000001',
     akPrice: 3100,
     akShortAlias: 'ak_beta',
     miragePosX: -4000,
@@ -78,7 +84,7 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
           patchVersions: ['1.0.0.1'],
           clientVersions: ['1000001'],
           effectiveFrom: null,
-          contentSha256: 'a'.repeat(64),
+          contentSha256: snapA.manifest.contentSha256,
         },
         {
           revision: 'synth-rev-b',
@@ -86,12 +92,12 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
           patchVersions: ['1.0.0.1'],
           clientVersions: ['1000001'],
           effectiveFrom: null,
-          contentSha256: 'b'.repeat(64),
+          contentSha256: snapB.manifest.contentSha256,
         },
       ],
       buildMap: {
         '1000001': 'synth-rev-b',
-        '1000002': 'synth-rev-b', // appended no-fact-change build
+        '1000002': 'synth-rev-b',
       },
     },
     snapshots: {
@@ -101,16 +107,24 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
   };
 
   it('alternates between two snapshots with zero cross-version leakage', () => {
-    const resA = resolveSnapshot({ mode: 'historical', revision: 'synth-rev-a' }, registry);
-    const resB = resolveSnapshot({ mode: 'historical', gameBuild: '1000001' }, registry);
-    const resB2 = resolveSnapshot({ mode: 'historical', gameBuild: '1000002' }, registry);
+    const resA = resolveSnapshotWithRegistry(
+      { mode: 'historical', revision: 'synth-rev-a' },
+      registry,
+    );
+    const resB = resolveSnapshotWithRegistry(
+      { mode: 'historical', gameBuild: '1000001' },
+      registry,
+    );
+    const resB2 = resolveSnapshotWithRegistry(
+      { mode: 'historical', gameBuild: '1000002' },
+      registry,
+    );
 
     expect(resA.status).toBe('exact');
     expect(resB.status).toBe('exact');
     expect(resB2.status).toBe('exact');
     if (resA.status !== 'exact' || resB.status !== 'exact' || resB2.status !== 'exact') return;
 
-    // Corrective revision took over buildMap['1000001'], while old revision remains accessible explicitly
     expect(resA.revision).toBe('synth-rev-a');
     expect(resB.revision).toBe('synth-rev-b');
     expect(resB2.revision).toBe('synth-rev-b');
@@ -134,12 +148,11 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
     expect(getLossBonus(resB.snapshot, 0)).toBe(1500);
   });
 
-  it('runs end-to-end two-step generator pipeline for two snapshots and resolves both independently', async () => {
+  it('runs end-to-end two-step generator pipeline with valid contentSha256 and resolves both snapshots', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-e2e-'));
     try {
       const snapshotsDir = path.join(tmpDir, 'data', 'snapshots');
 
-      // Generate two snapshot revisions via Step 1
       const files1 = await buildSingleSnapshotFiles({ revision: '2026-11-23-build-26879581' });
       const files2 = await buildSingleSnapshotFiles({ revision: '2026-11-24-build-26879581-r2' });
 
@@ -149,32 +162,64 @@ describe('multi-snapshot isolation and corrective buildMap takeover', () => {
         fs.writeFileSync(abs, content, 'utf8');
       }
 
-      // Modify price in r2 snapshot to distinguish them
-      const r2ItemsPath = path.join(snapshotsDir, '2026-11-24-build-26879581-r2', 'items.json');
-      const r2Items = JSON.parse(fs.readFileSync(r2ItemsPath, 'utf8'));
+      // Mutate r2 snapshot and recompute its manifest.contentSha256 to keep it valid
+      const r2Dir = path.join(snapshotsDir, '2026-11-24-build-26879581-r2');
+      const r2Manifest = JSON.parse(fs.readFileSync(path.join(r2Dir, 'manifest.json'), 'utf8'));
+      const r2Maps = JSON.parse(fs.readFileSync(path.join(r2Dir, 'maps.json'), 'utf8'));
+      const r2Items = JSON.parse(fs.readFileSync(path.join(r2Dir, 'items.json'), 'utf8'));
+      const r2Comp = JSON.parse(fs.readFileSync(path.join(r2Dir, 'competitive.json'), 'utf8'));
       r2Items.items.weapon_ak47.price = 2850;
-      fs.writeFileSync(r2ItemsPath, JSON.stringify(r2Items, null, 2));
+      r2Manifest.contentSha256 = sha256Hex({ maps: r2Maps, items: r2Items, competitive: r2Comp });
+      fs.writeFileSync(path.join(r2Dir, 'items.json'), JSON.stringify(r2Items, null, 2));
+      fs.writeFileSync(path.join(r2Dir, 'manifest.json'), JSON.stringify(r2Manifest, null, 2));
 
-      // Run Step 2 across both snapshots
       const indexOutputs = await buildIndexAndEmbeddedOutputs({
         snapshotsDir,
+        indexPath: path.join(tmpDir, 'data', 'index.json'),
         buildMap: { '26879581': '2026-11-24-build-26879581-r2' },
         latestRevision: '2026-11-24-build-26879581-r2',
       });
 
-      const generatedIndex = JSON.parse(indexOutputs['data/index.json']);
-      expect(generatedIndex.revisions.map((r: { revision: string }) => r.revision)).toEqual([
+      const generatedIndex = JSON.parse(indexOutputs['data/index.json']) as GameDataIndex;
+      expect(generatedIndex.revisions.map((r) => r.revision)).toEqual([
         '2026-11-23-build-26879581',
         '2026-11-24-build-26879581-r2',
       ]);
-      expect(generatedIndex.buildMap['26879581']).toBe('2026-11-24-build-26879581-r2');
+      expect(generatedIndex.revisions[0]!.contentSha256).not.toBe(
+        generatedIndex.revisions[1]!.contentSha256,
+      );
 
-      // Verify generated-data.ts embeds both revisions
-      const embeddedTs = indexOutputs['packages/game-data/src/generated-data.ts'];
-      expect(embeddedTs).toContain("'2026-11-23-build-26879581'");
-      expect(embeddedTs).toContain("'2026-11-24-build-26879581-r2'");
-      expect(embeddedTs).toContain('price: 2850');
-      expect(embeddedTs).toContain('price: 2700');
+      // Load both snapshots from disk alongside generated index into resolveSnapshotWithRegistry
+      const loadSnap = (rev: string): GameDataSnapshot => {
+        const d = path.join(snapshotsDir, rev);
+        return {
+          manifest: JSON.parse(fs.readFileSync(path.join(d, 'manifest.json'), 'utf8')),
+          maps: JSON.parse(fs.readFileSync(path.join(d, 'maps.json'), 'utf8')),
+          items: JSON.parse(fs.readFileSync(path.join(d, 'items.json'), 'utf8')),
+          competitive: JSON.parse(fs.readFileSync(path.join(d, 'competitive.json'), 'utf8')),
+        };
+      };
+      const e2eRegistry: SnapshotRegistry = {
+        index: generatedIndex,
+        snapshots: {
+          '2026-11-23-build-26879581': loadSnap('2026-11-23-build-26879581'),
+          '2026-11-24-build-26879581-r2': loadSnap('2026-11-24-build-26879581-r2'),
+        },
+      };
+
+      const r1 = resolveSnapshotWithRegistry(
+        { mode: 'historical', revision: '2026-11-23-build-26879581' },
+        e2eRegistry,
+      );
+      const r2 = resolveSnapshotWithRegistry(
+        { mode: 'historical', gameBuild: '26879581' },
+        e2eRegistry,
+      );
+      expect(r1.status).toBe('exact');
+      expect(r2.status).toBe('exact');
+      if (r1.status !== 'exact' || r2.status !== 'exact') return;
+      expect(getItem(r1.snapshot, 'weapon_ak47')?.price).toBe(2700);
+      expect(getItem(r2.snapshot, 'weapon_ak47')?.price).toBe(2850);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

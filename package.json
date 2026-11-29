@@ -12,7 +12,7 @@
     "format:check": "prettier --check .",
     "game-data:generate": "node scripts/generate-game-data.mjs",
     "game-data:validate": "node scripts/validate-game-data.mjs",
-    "game-data:smoke": "node scripts/smoke-game-data.mjs --skip-build --out-tarball dist/cs2-toolkit-game-data-0.1.0.tgz",
+    "game-data:smoke": "node scripts/smoke-game-data.mjs --skip-build --out-dir dist",
     "check": "pnpm format:check && pnpm game-data:validate && pnpm --filter @cs2-toolkit/game-data build && pnpm --filter @cs2-toolkit/game-data test && pnpm game-data:smoke"
   },
   "devDependencies": {
