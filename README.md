@@ -26,14 +26,14 @@ npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 ```
 
-| 模块                                             | 定位                                                | 当前状态                                                                      |
-| ------------------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema） | 已发布 `0.1.1`（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
-| [`@cs2-toolkit/assets`](./packages/assets)       | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/assets)）    |
-| [`@cs2-toolkit/radar`](./packages/radar)         | 数据源无关的 WebGL 2 雷达渲染核、回放采样与坐标投影 | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/radar)）     |
-| `@cs2-toolkit/gsi`                               | GSI 协议校验、接收器与录制底座                      | 规划中（未发布）                                                              |
-| `@cs2-toolkit/economy`                           | 确定性经济规则与下回合现金预测纯函数                | 规划中（未发布）                                                              |
-| `crates/spatial` / `crates/desktop`              | 经基准与边界审计验证后的 Rust 原生扩展（按需）      | 待评估（未立项）                                                              |
+| 模块                                             | 定位                                                     | 当前状态                                                                      |
+| ------------------------------------------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema）      | 已发布 `0.1.1`（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
+| [`@cs2-toolkit/assets`](./packages/assets)       | 独立可选的雷达底图/图标与本地 VPK 提取工具               | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/assets)）    |
+| [`@cs2-toolkit/radar`](./packages/radar)         | 数据源无关的 WebGL 2 雷达渲染核、回放采样与坐标投影      | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/radar)）     |
+| `@cs2-toolkit/gsi`                               | 零依赖 GSI 容错解析、接收器与 CFG 生成（`.` / `./node`） | 设计已定稿，下一阶段落地（未发布）                                            |
+| `@cs2-toolkit/economy`                           | 确定性经济规则纯函数                                     | 已收敛暂缓发包（等待第二消费者，先由 RoundSense 内部解耦）                    |
+| `crates/spatial`                                 | DAK 空间算子 Rust 候选（Track 4）                        | 改道 DAK 内部基线与纯 TS 优化（原 Track 5 `crates/desktop` 已审计取消）       |
 
 ## Quick Start（推荐接入方式）
 

@@ -26,14 +26,14 @@ npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar
 ```
 
-| Module                                           | Scope                                                                    | Status                                                                          |
-| ------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published `0.1.1` ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)) |
-| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling              | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/assets))    |
-| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry    | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/radar))     |
-| `@cs2-toolkit/gsi`                               | GSI payload validation, receiver, and recording primitives               | Planned (unpublished)                                                           |
-| `@cs2-toolkit/economy`                           | Deterministic economy rules and next-round cash prediction               | Planned (unpublished)                                                           |
-| `crates/spatial` / `crates/desktop`              | Rust crates gated on benchmark and duplication audits                    | Pending evaluation                                                              |
+| Module                                           | Scope                                                                    | Status                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published `0.1.1` ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data))  |
+| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling              | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/assets))     |
+| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry    | Published `0.1.0` ([npm](https://www.npmjs.com/package/@cs2-toolkit/radar))      |
+| `@cs2-toolkit/gsi`                               | Zero-dependency GSI parser, receiver, and CFG renderer (`.` / `./node`)  | Design finalized; next up (unpublished)                                          |
+| `@cs2-toolkit/economy`                           | Deterministic economy rule primitives                                    | Scoped down & deferred (awaiting 2nd consumer; decoupled in RoundSense first)    |
+| `crates/spatial`                                 | Candidate Rust spatial crate (Track 4)                                   | Redirected to DAK baseline & TS optimization (Track 5 `crates/desktop` canceled) |
 
 ## Quick Start
 
