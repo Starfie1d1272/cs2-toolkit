@@ -15,7 +15,9 @@ export type {
   RadarDiagnosticCode,
   RadarFlamePoint,
   RadarFramePayload,
+  RadarFrameRenderedInfo,
   RadarLifeState,
+  RadarMapInfo,
   RadarPlayer,
   RadarPoint,
   RadarRenderBomb,
@@ -32,6 +34,7 @@ export type {
   RadarViewSource,
   RadarVisualEvent,
 } from './types.js';
+export { createRadarMapInfo } from './types.js';
 
 export type {
   RadarTheme,
@@ -43,6 +46,7 @@ export type {
 export { broadcastTheme, cleanTheme, resolveTheme } from './theme.js';
 
 export type {
+  RadarMapResolver,
   RealtimePresenterEventAuthority,
   RealtimePresenterOptions,
   ResolvedMapCalibrationInfo,
@@ -55,13 +59,14 @@ export {
   compressTrail,
   grenadeIconItemId,
   isActiveSmoke,
+  isPointsContinuous,
   layerOpacity,
   onLayer,
   radarBoundary,
   radarPlayerMarkerKind,
   radarPlayerMarkerVisualRole,
   radarUtilityPhase,
-  resolveMapCalibrationInfo,
+  resolveExplicitMapInfo,
   shortestAngle,
   smokeRemaining,
 } from './realtime-presenter.js';

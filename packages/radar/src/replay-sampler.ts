@@ -1,18 +1,20 @@
-import type { MapCalibration, MapLayer } from '@cs2-toolkit/game-data';
+import type { MapLayer } from '@cs2-toolkit/game-data';
 import {
   RADAR_PRESENTATION,
   SMOKE_PRESENTATION_DURATION_SECONDS,
   compressTrail,
   grenadeIconItemId,
+  isPointsContinuous,
   radarPlayerMarkerKind,
   radarPlayerMarkerVisualRole,
   radarUtilityPhase,
-  resolveMapCalibrationInfo,
+  resolveExplicitMapInfo,
   shortestAngle,
-  type RealtimePresenterOptions,
+  type RadarMapResolver,
 } from './realtime-presenter.js';
 import type {
   RadarFramePayload,
+  RadarMapInfo,
   RadarPoint,
   RadarRenderBomb,
   RadarRenderExit,
@@ -38,8 +40,11 @@ export interface RadarReplaySample {
 export interface RadarReplayTimeline {
   readonly mapId: string;
   readonly calibrationRevision?: string | null;
-  readonly calibration?: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'> | null;
+  /** Explicit map calibration & floor metadata resolved by the host. */
+  readonly mapInfo?: RadarMapInfo | null;
   readonly layers?: readonly MapLayer[];
+  /** Optional single-continuity boundary identifier for this timeline. */
+  readonly boundary?: string;
   /** Samples sorted in ascending order of sourceTimeMs. */
   readonly samples: readonly RadarReplaySample[];
   /** Optional explicit visual events sorted in ascending order of atMs. */
@@ -49,7 +54,7 @@ export interface RadarReplayTimeline {
 export interface ReplaySampleOptions {
   readonly autoZoom?: boolean;
   readonly reducedMotion?: boolean;
-  readonly resolveMapInfo?: RealtimePresenterOptions['resolveMapInfo'];
+  readonly resolveMap?: RadarMapResolver;
 }
 
 function findBracketingSampleIndex(samples: readonly RadarReplaySample[], timeMs: number): number {
@@ -68,25 +73,28 @@ function findBracketingSampleIndex(samples: readonly RadarReplaySample[], timeMs
   return result;
 }
 
-function playerAngleDeg(facing: { readonly x: number; readonly y: number } | null): number {
-  return facing ? (Math.atan2(facing.y, facing.x) * 180) / Math.PI : 0;
+function findFirstEventIndexAtOrAfter(
+  events: readonly RadarVisualEvent[],
+  minTimeMs: number,
+): number {
+  let lo = 0;
+  let hi = events.length - 1;
+  let result = events.length;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const atMs = events[mid]!.atMs ?? Number.NEGATIVE_INFINITY;
+    if (atMs >= minTimeMs) {
+      result = mid;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return result;
 }
 
-function isPlayerContinuous(
-  a: RadarPoint,
-  b: RadarPoint,
-  dtMs: number,
-  unitRadius: number,
-): boolean {
-  if (a.outOfBounds || b.outOfBounds) return false;
-  if (a.layer !== b.layer) return false;
-  const dist = Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0));
-  return (
-    dist <=
-    unitRadius *
-      (RADAR_PRESENTATION.teleportBaseWorld +
-        (RADAR_PRESENTATION.teleportSpeedWorldPerSecond * dtMs) / 1000)
-  );
+function playerAngleDeg(facing: { readonly x: number; readonly y: number } | null): number {
+  return facing ? (Math.atan2(facing.y, facing.x) * 180) / Math.PI : 0;
 }
 
 function infernoCentroid(grenade: RadarUtility): RadarPoint | null {
@@ -112,17 +120,18 @@ function infernoCentroid(grenade: RadarUtility): RadarPoint | null {
  * Deterministic, path-independent replay sampler.
  * Produces identical RadarRenderState whether played sequentially to
  * presentationTimeMs or seeked directly to presentationTimeMs, with zero extrapolation.
+ * Never falls back to a default/latest game-data snapshot on unknown maps.
  */
 export function sampleReplayState(
   timeline: RadarReplayTimeline,
   presentationTimeMs: number,
   options: ReplaySampleOptions = {},
 ): RadarRenderState {
-  const mapInfo = resolveMapCalibrationInfo(
+  const mapInfo = resolveExplicitMapInfo(
     timeline.mapId,
-    timeline.calibration,
+    timeline.mapInfo,
     timeline.calibrationRevision,
-    options.resolveMapInfo,
+    options.resolveMap,
   );
 
   if (
@@ -134,7 +143,10 @@ export function sampleReplayState(
   ) {
     return {
       mapId: null,
-      calibrationRevision: null,
+      requiredFloors: [],
+      calibrationSha256: null,
+      expectedVtexSha256: null,
+      hostVerified: false,
       layers: [],
       activeLayer: 'unknown',
       unitRadius: 1,
@@ -151,7 +163,7 @@ export function sampleReplayState(
       sourceTimeMs: null,
       diagnostic: {
         code: 'unsupported-map',
-        message: `Unsupported map or layer mismatch for "${timeline.mapId}"`,
+        message: `Unsupported or unresolved map "${timeline.mapId}"`,
         mapId: timeline.mapId,
       },
     };
@@ -162,7 +174,10 @@ export function sampleReplayState(
   if (prevIdx === -1) {
     return {
       mapId: mapInfo.mapId,
-      calibrationRevision: mapInfo.calibrationRevision,
+      requiredFloors: mapInfo.requiredFloors,
+      calibrationSha256: mapInfo.calibrationSha256,
+      expectedVtexSha256: mapInfo.expectedVtexSha256 ?? null,
+      hostVerified: mapInfo.hostVerified ?? false,
       layers: mapInfo.layers,
       activeLayer: mapInfo.layers[0] ?? 'unknown',
       unitRadius: mapInfo.unitRadius,
@@ -173,7 +188,7 @@ export function sampleReplayState(
       exits: [],
       bomb: null,
       activeMotion: false,
-      boundary: null,
+      boundary: timeline.boundary ?? null,
       sequence: null,
       sampleSequence: null,
       sourceTimeMs: null,
@@ -182,12 +197,13 @@ export function sampleReplayState(
   }
 
   const prev = samples[prevIdx]!;
+  const activeBoundary = timeline.boundary ?? prev.boundary;
   const candidateNext = prevIdx + 1 < samples.length ? samples[prevIdx + 1]! : null;
   const maxGapMs = prev.sampleGapMs ?? RADAR_PRESENTATION.sampleGapMs;
   const nextDtMs = candidateNext ? candidateNext.sourceTimeMs - prev.sourceTimeMs : 0;
   const hasContinuousNext =
     candidateNext !== null &&
-    candidateNext.boundary === prev.boundary &&
+    candidateNext.boundary === activeBoundary &&
     nextDtMs > 0 &&
     nextDtMs <= maxGapMs &&
     prev.payload.playersComplete !== false &&
@@ -198,26 +214,28 @@ export function sampleReplayState(
       ? Math.max(0, Math.min(1, (presentationTimeMs - prev.sourceTimeMs) / nextDtMs))
       : 0;
 
-  // Scan explicit visual events within the active animation window.
+  // Binary-search explicit visual events in [presentationTimeMs - maxWindowMs, presentationTimeMs]
   const events = timeline.events ?? [];
   const shootingAlphaByPlayer = new Map<string, number>();
   const damageAlphaByPlayer = new Map<string, number>();
   const exits: RadarRenderExit[] = [];
-  let bombTerminalAtMs: number | null = null;
 
   const maxWindowMs = Math.max(
     RADAR_PRESENTATION.damageMs,
     RADAR_PRESENTATION.shootingMs,
     RADAR_PRESENTATION.projectileExitMs,
-    RADAR_PRESENTATION.exitMs,
   );
+  const minEventMs = presentationTimeMs - maxWindowMs;
+  const startEventIdx = findFirstEventIndexAtOrAfter(events, minEventMs);
 
-  for (const ev of events) {
+  for (let i = startEventIdx; i < events.length; i += 1) {
+    const ev = events[i]!;
     const atMs = ev.atMs;
     if (atMs === undefined) continue;
-    if (atMs > presentationTimeMs) continue;
+    if (atMs > presentationTimeMs) break;
+    if (ev.boundary !== undefined && ev.boundary !== activeBoundary) continue;
     const ageMs = presentationTimeMs - atMs;
-    if (ageMs > maxWindowMs) continue;
+    if (ageMs < 0 || ageMs > maxWindowMs) continue;
 
     if (ev.type === 'shot' && ageMs <= RADAR_PRESENTATION.shootingMs) {
       shootingAlphaByPlayer.set(ev.sourcePlayerId, 1);
@@ -226,19 +244,18 @@ export function sampleReplayState(
       const cur = damageAlphaByPlayer.get(ev.sourcePlayerId) ?? 0;
       if (dmgAlpha > cur) damageAlphaByPlayer.set(ev.sourcePlayerId, dmgAlpha);
     } else if (
-      (ev.type === 'grenade-detonate' || ev.type === 'flash') &&
+      ev.type === 'grenade-detonate' &&
       !options.reducedMotion &&
       ageMs <= RADAR_PRESENTATION.projectileExitMs
     ) {
-      const kind = ev.type === 'flash' ? 'flashbang' : ev.kind;
       const exitAlpha = Math.max(0, Math.min(1, 1 - ageMs / RADAR_PRESENTATION.projectileExitMs));
       exits.push({
-        sourceEntityId: ev.sourceEntityId ?? `ev:${atMs}:${kind}`,
-        kind,
+        sourceEntityId: ev.sourceEntityId ?? `ev:${atMs}:${ev.kind}`,
+        kind: ev.kind,
         side: 'unknown',
         phase: 'projectile',
         position: ev.position,
-        iconItemId: grenadeIconItemId(kind, 'unknown'),
+        iconItemId: grenadeIconItemId(ev.kind, 'unknown'),
         includeProjectileIcon: false,
         trail: [],
         alpha: exitAlpha,
@@ -246,8 +263,6 @@ export function sampleReplayState(
         flames: [],
         showDetonation: true,
       });
-    } else if (ev.type === 'bomb-defused' || ev.type === 'bomb-exploded') {
-      bombTerminalAtMs = atMs;
     }
   }
 
@@ -277,7 +292,8 @@ export function sampleReplayState(
         np.lifeState === 'alive' &&
         np.side === p.side &&
         np.position &&
-        isPlayerContinuous(p.position, np.position, nextDtMs, mapInfo.unitRadius)
+        !np.position.outOfBounds &&
+        isPointsContinuous(p.position, np.position, nextDtMs, mapInfo.unitRadius)
       ) {
         pos = {
           x: p.position.x + (np.position.x - p.position.x) * alpha,
@@ -339,23 +355,45 @@ export function sampleReplayState(
     const trail: RadarTrailPoint[] = [];
 
     if (phase === 'projectile') {
-      // Reconstruct projectile trail deterministically from prior samples in the same boundary.
-      for (let i = prevIdx; i >= 0; i -= 1) {
+      // Reconstruct projectile trail deterministically within the same boundary & entity lifecycle.
+      let laterGrenade: RadarUtility = g;
+      let laterPos: RadarPoint = basePos;
+      let laterTimeMs = prev.sourceTimeMs;
+      trail.unshift({ x: basePos.x, y: basePos.y, atMs: prev.sourceTimeMs });
+
+      for (let i = prevIdx - 1; i >= 0; i -= 1) {
         const s = samples[i]!;
-        if (s.boundary !== prev.boundary) break;
+        if (s.boundary !== activeBoundary) break;
+        const dtBetween = laterTimeMs - s.sourceTimeMs;
+        if (dtBetween <= 0 || dtBetween > (s.sampleGapMs ?? RADAR_PRESENTATION.sampleGapMs)) break;
+
         const sg = s.payload.grenades.find((item) => item.sourceEntityId === g.sourceEntityId);
         if (
           !sg ||
+          sg.kind !== g.kind ||
+          sg.ownerSourceId !== g.ownerSourceId ||
           radarUtilityPhase(sg) !== 'projectile' ||
           !sg.position ||
-          sg.position.outOfBounds
+          sg.position.outOfBounds ||
+          !isPointsContinuous(sg.position, laterPos, dtBetween, mapInfo.unitRadius)
         ) {
           break;
         }
-        const prevPt = trail[0];
-        if (!prevPt || prevPt.x !== sg.position.x || prevPt.y !== sg.position.y) {
+        // Detect entity ID reuse via lifetime restart.
+        if (
+          sg.lifetimeSeconds !== null &&
+          laterGrenade.lifetimeSeconds !== null &&
+          sg.lifetimeSeconds > laterGrenade.lifetimeSeconds
+        ) {
+          break;
+        }
+        const head = trail[0]!;
+        if (head.x !== sg.position.x || head.y !== sg.position.y) {
           trail.unshift({ x: sg.position.x, y: sg.position.y, atMs: s.sourceTimeMs });
         }
+        laterGrenade = sg;
+        laterPos = sg.position;
+        laterTimeMs = s.sourceTimeMs;
       }
 
       if (alpha > 0) {
@@ -363,9 +401,11 @@ export function sampleReplayState(
         if (
           ng &&
           ng.kind === g.kind &&
+          ng.ownerSourceId === g.ownerSourceId &&
           radarUtilityPhase(ng) === 'projectile' &&
           ng.position &&
-          isPlayerContinuous(basePos, ng.position, nextDtMs, mapInfo.unitRadius)
+          !ng.position.outOfBounds &&
+          isPointsContinuous(basePos, ng.position, nextDtMs, mapInfo.unitRadius)
         ) {
           pos = {
             x: basePos.x + (ng.position.x - basePos.x) * alpha,
@@ -379,17 +419,18 @@ export function sampleReplayState(
         }
       }
       compressTrail(trail);
-    } else if (phase === 'effect' && g.kind === 'smoke' && g.effectTimeSeconds !== null) {
+    } else if (phase === 'effect' && g.kind === 'smoke') {
+      const baseEffectTime = g.effectTimeSeconds ?? 0;
       const elapsedExtraSec = next !== null ? (presentationTimeMs - prev.sourceTimeMs) / 1000 : 0;
       const effectiveTimeSec = Math.min(
         SMOKE_PRESENTATION_DURATION_SECONDS,
-        g.effectTimeSeconds + Math.max(0, elapsedExtraSec),
+        baseEffectTime + Math.max(0, elapsedExtraSec),
       );
       const remaining = Math.max(0, SMOKE_PRESENTATION_DURATION_SECONDS - effectiveTimeSec);
       smokeRemainingRatio = remaining / SMOKE_PRESENTATION_DURATION_SECONDS;
       enterAlpha = options.reducedMotion
         ? 1
-        : Math.min(1, Math.max(0, (effectiveTimeSec * 1000) / RADAR_PRESENTATION.smokeEnterMs));
+        : Math.min(1, Math.max(0.25, (effectiveTimeSec * 1000) / RADAR_PRESENTATION.smokeEnterMs));
     }
 
     grenades.push({
@@ -414,20 +455,15 @@ export function sampleReplayState(
     !bomb.position.outOfBounds &&
     (bomb.state === 'dropped' || bomb.state === 'planted' || bomb.state === 'defusing')
   ) {
-    const bombStillVisible =
-      bombTerminalAtMs === null ||
-      presentationTimeMs - bombTerminalAtMs < RADAR_PRESENTATION.exitMs;
-    if (bombStillVisible) {
-      const active = bomb.state === 'planted' || bomb.state === 'defusing';
-      const pulse = options.reducedMotion
-        ? 1
-        : 0.88 + 0.12 * Math.sin((presentationTimeMs * Math.PI) / 1000);
-      renderBomb = {
-        position: bomb.position,
-        state: bomb.state,
-        alpha: active ? pulse : 1,
-      };
-    }
+    const active = bomb.state === 'planted' || bomb.state === 'defusing';
+    const pulse = options.reducedMotion
+      ? 1
+      : 0.88 + 0.12 * Math.sin((presentationTimeMs * Math.PI) / 1000);
+    renderBomb = {
+      position: bomb.position,
+      state: bomb.state,
+      alpha: active ? pulse : 1,
+    };
   }
 
   let zoom = { x: 0.5, y: 0.5, scale: 1 };
@@ -449,7 +485,10 @@ export function sampleReplayState(
 
   return {
     mapId: mapInfo.mapId,
-    calibrationRevision: mapInfo.calibrationRevision,
+    requiredFloors: mapInfo.requiredFloors,
+    calibrationSha256: mapInfo.calibrationSha256,
+    expectedVtexSha256: mapInfo.expectedVtexSha256 ?? null,
+    hostVerified: mapInfo.hostVerified ?? false,
     layers: mapInfo.layers,
     activeLayer: prev.activeLayer ?? mapInfo.layers[0] ?? 'unknown',
     unitRadius: mapInfo.unitRadius,
@@ -460,7 +499,7 @@ export function sampleReplayState(
     exits,
     bomb: renderBomb,
     activeMotion: false,
-    boundary: prev.boundary,
+    boundary: activeBoundary,
     sequence: prev.sequence,
     sampleSequence: prev.sampleSequence ?? null,
     sourceTimeMs: prev.sourceTimeMs,

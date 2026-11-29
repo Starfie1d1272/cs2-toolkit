@@ -1,4 +1,5 @@
-import type { MapCalibration, MapLayer, TeamSide } from '@cs2-toolkit/game-data';
+import type { MapCalibration, MapDefinition, MapLayer, TeamSide } from '@cs2-toolkit/game-data';
+import type { RadarAssetFloor } from './assets.js';
 import type { RadarZoomState } from './geometry.js';
 
 export type RadarSide = TeamSide | 'unknown';
@@ -6,12 +7,50 @@ export type RadarLifeState = 'alive' | 'dead' | 'unknown';
 export type RadarCoverage = 'full' | 'partial' | 'unknown';
 export type RadarUtilityPhase = 'projectile' | 'effect' | 'terminal';
 
+export interface RadarMapInfo {
+  readonly mapId: string;
+  readonly requiredFloors: readonly RadarAssetFloor[];
+  readonly layers: readonly MapLayer[];
+  readonly calibration: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'>;
+  readonly calibrationSha256: string;
+  readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>>;
+  readonly hostVerified?: boolean;
+}
+
+/** Convert a @cs2-toolkit/game-data MapDefinition into a RadarMapInfo descriptor. */
+export function createRadarMapInfo(
+  mapDef: Pick<MapDefinition, 'id' | 'calibration' | 'radarAssets'>,
+): RadarMapInfo {
+  const hasLower = mapDef.calibration.splitZ != null || mapDef.radarAssets?.lower != null;
+  const requiredFloors: readonly RadarAssetFloor[] = hasLower ? ['default', 'lower'] : ['default'];
+  const layers: readonly MapLayer[] = hasLower ? ['default', 'lower'] : ['single'];
+  const expectedVtexSha256 = mapDef.radarAssets
+    ? {
+        default: mapDef.radarAssets.default?.vtexSha256 ?? null,
+        ...(hasLower ? { lower: mapDef.radarAssets.lower?.vtexSha256 ?? null } : {}),
+      }
+    : undefined;
+  return {
+    mapId: mapDef.id,
+    requiredFloors,
+    layers,
+    calibration: {
+      posX: mapDef.calibration.posX,
+      posY: mapDef.calibration.posY,
+      scale: mapDef.calibration.scale,
+      referenceSize: mapDef.calibration.referenceSize,
+    },
+    calibrationSha256: mapDef.calibration.calibrationSha256,
+    expectedVtexSha256,
+  };
+}
+
 export interface RadarPoint {
   readonly x: number;
   readonly y: number;
   readonly layer: MapLayer;
   readonly outOfBounds?: boolean;
-  /** Optional calibrated vertical displacement, used only for local motion continuity. */
+  /** Optional calibrated vertical displacement in world units, used only for local motion continuity. */
   readonly z?: number;
 }
 
@@ -44,6 +83,8 @@ export interface RadarUtility {
   readonly position: RadarPoint | null;
   readonly lifetimeSeconds: number | null;
   readonly effectTimeSeconds: number | null;
+  /** Optional explicit lifecycle phase for deterministic replay adapters. */
+  readonly phase?: RadarUtilityPhase;
   /** Absent on public Live: never invent local velocity. */
   readonly moving?: boolean | null;
   readonly flames: readonly RadarFlamePoint[];
@@ -61,6 +102,7 @@ export type RadarVisualEvent =
       readonly sourcePlayerId: string;
       readonly weapon?: string | null;
       readonly atMs?: number;
+      readonly boundary?: string;
     }
   | {
       readonly type: 'damage';
@@ -68,18 +110,7 @@ export type RadarVisualEvent =
       readonly attackerSourceId?: string | null;
       readonly amount?: number | null;
       readonly atMs?: number;
-    }
-  | {
-      readonly type: 'death';
-      readonly sourcePlayerId: string;
-      readonly position?: RadarPoint | null;
-      readonly atMs?: number;
-    }
-  | {
-      readonly type: 'flash';
-      readonly sourceEntityId?: string | null;
-      readonly position: RadarPoint;
-      readonly atMs?: number;
+      readonly boundary?: string;
     }
   | {
       readonly type: 'grenade-detonate';
@@ -87,21 +118,7 @@ export type RadarVisualEvent =
       readonly kind: 'hegrenade' | 'flashbang' | 'smoke' | 'decoy' | 'firebomb';
       readonly position: RadarPoint;
       readonly atMs?: number;
-    }
-  | {
-      readonly type: 'bomb-planted';
-      readonly position: RadarPoint;
-      readonly atMs?: number;
-    }
-  | {
-      readonly type: 'bomb-defused';
-      readonly position: RadarPoint;
-      readonly atMs?: number;
-    }
-  | {
-      readonly type: 'bomb-exploded';
-      readonly position: RadarPoint;
-      readonly atMs?: number;
+      readonly boundary?: string;
     };
 
 export interface RadarFramePayload {
@@ -127,7 +144,8 @@ export interface RadarViewFrame {
   readonly sourceTimeMs?: number | null;
   readonly mapId: string;
   readonly calibrationRevision?: string | null;
-  readonly calibration?: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'> | null;
+  /** Explicit map calibration & floor metadata resolved by the host. */
+  readonly mapInfo?: RadarMapInfo | null;
   readonly layers: readonly MapLayer[];
   readonly activeLayer: MapLayer | null;
   /** Expected host sampling cadence, used only to detect visual discontinuity. */
@@ -157,6 +175,12 @@ export interface RadarDiagnostic {
   readonly mapId?: string;
   readonly url?: string;
   readonly detail?: string;
+}
+
+export interface RadarFrameRenderedInfo {
+  readonly sequence: number | null;
+  readonly sampleSequence: number | null;
+  readonly mapId: string | null;
 }
 
 export interface RadarTrailPoint {
@@ -219,7 +243,10 @@ export interface RadarRenderBomb {
 
 export interface RadarRenderState {
   readonly mapId: string | null;
-  readonly calibrationRevision: string | null;
+  readonly requiredFloors: readonly RadarAssetFloor[];
+  readonly calibrationSha256: string | null;
+  readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>> | null;
+  readonly hostVerified?: boolean;
   readonly layers: readonly MapLayer[];
   readonly activeLayer: MapLayer;
   readonly unitRadius: number;

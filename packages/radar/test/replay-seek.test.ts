@@ -10,7 +10,9 @@ import {
 } from '@cs2-toolkit/game-data';
 import {
   ReplaySampler,
+  createRadarMapInfo,
   sampleReplayState,
+  type RadarMapInfo,
   type RadarReplaySample,
   type RadarReplayTimeline,
   type RadarUtility,
@@ -68,10 +70,14 @@ interface Cs2dfRoundFixture {
   }[];
 }
 
+const snap = getLatestSnapshot();
+const anubisDef = getMap(snap, 'de_anubis')!;
+const anubisInfo: RadarMapInfo = createRadarMapInfo(anubisDef);
+const nukeDef = getMap(snap, 'de_nuke')!;
+const nukeInfo: RadarMapInfo = createRadarMapInfo(nukeDef);
+
 function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayTimeline {
-  const snap = getLatestSnapshot();
-  const mapDef = getMap(snap, fixture.mapId)!;
-  const calibration = mapDef.calibration;
+  const calibration = anubisDef.calibration;
   const msPerTick = 1000 / fixture.tickrate;
   const tickToMs = (tick: number) => (tick - fixture.startTick) * msPerTick;
 
@@ -110,6 +116,7 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
         position: { x: norm.x, y: norm.y, layer, z: pr.z[prIdx]! },
         lifetimeSeconds: (tick - pr.startTick) / fixture.tickrate,
         effectTimeSeconds: null,
+        phase: 'projectile',
         moving: true,
         flames: [],
       });
@@ -128,6 +135,7 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
           position: { x: norm.x, y: norm.y, layer, z: g.effectPosition.z },
           lifetimeSeconds: (tick - g.throwTick) / fixture.tickrate,
           effectTimeSeconds: (tick - g.effectTick) / fixture.tickrate,
+          phase: 'effect',
           moving: false,
           flames: [],
         });
@@ -139,6 +147,7 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
           position: { x: norm.x, y: norm.y, layer, z: g.effectPosition.z },
           lifetimeSeconds: (tick - g.effectTick) / fixture.tickrate,
           effectTimeSeconds: (tick - g.effectTick) / fixture.tickrate,
+          phase: 'effect',
           moving: false,
           flames: [
             {
@@ -150,7 +159,6 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
       }
     }
 
-    // Latest bomb state up to this tick
     let bomb = null;
     for (const b of fixture.bombs) {
       if (b.tick > tick) break;
@@ -196,6 +204,7 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
       attackerSourceId: d.attackerId,
       amount: d.dmgHealth,
       atMs: tickToMs(d.tick),
+      boundary: `round-${fixture.roundNumber}`,
     });
   }
   for (const g of fixture.grenades) {
@@ -212,6 +221,7 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
         kind,
         position: { x: norm.x, y: norm.y, layer },
         atMs: tickToMs(g.effectTick),
+        boundary: `round-${fixture.roundNumber}`,
       });
     }
   }
@@ -219,13 +229,15 @@ function buildTimelineFromCs2dfFixture(fixture: Cs2dfRoundFixture): RadarReplayT
 
   return {
     mapId: fixture.mapId,
+    mapInfo: anubisInfo,
     layers: ['single'],
+    boundary: `round-${fixture.roundNumber}`,
     samples,
     events,
   };
 }
 
-describe('Deterministic ReplaySampler contract on real cs2df fixture', () => {
+describe('Deterministic ReplaySampler contract on real cs2df fixture and edge semantics', () => {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const fixturePath = path.join(__dirname, 'fixtures', 'cs2df-round.fixture.json');
   const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as Cs2dfRoundFixture;
@@ -233,29 +245,18 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture', () => {
 
   it('produces identical RadarRenderState when playing sequentially vs seeking directly to T', () => {
     const sampler = new ReplaySampler(timeline);
-    const stepMs = (fixture.tickStep / fixture.tickrate) * 1000; // 125 ms (8 Hz)
+    const stepMs = (fixture.tickStep / fixture.tickrate) * 1000; // 125 ms
     const maxTimeMs = (fixture.frameCount - 1) * stepMs;
 
-    // Probe sub-sample timestamps across active smoke, inferno, projectile trails, and damage events.
-    const probeTimesMs = [
-      60, // between sample 0 and 1
-      1800, // during molotov flight
-      4200, // during active inferno
-      6150, // during active smoke + projectile trails + bomb pickup
-      9500, // late window with active smoke remaining time
-      maxTimeMs, // final sample (zero extrapolation)
-    ];
-
+    const probeTimesMs = [60, 1800, 4200, 6150, 9500, maxTimeMs];
     const sequentialResults = new Map<number, ReturnType<typeof sampleReplayState>>();
     for (let t = 0; t <= maxTimeMs; t += 50) {
-      const state = sampler.sample(t, { autoZoom: true });
+      sampler.sample(t, { autoZoom: true });
       for (const probe of probeTimesMs) {
         if (Math.abs(t - probe) < 25 && !sequentialResults.has(probe)) {
-          // Sample at exact probe timestamp during sequential pass
           sequentialResults.set(probe, sampler.sample(probe, { autoZoom: true }));
         }
       }
-      void state;
     }
 
     for (const probe of probeTimesMs) {
@@ -267,16 +268,208 @@ describe('Deterministic ReplaySampler contract on real cs2df fixture', () => {
       expect(directSeek.activeMotion).toBe(false);
     }
 
-    // Verify smoke remaining ratio & projectile trail reconstruction at 6150 ms
+    // Verify smoke remaining ratio & zero extrapolation past the last sample
     const atSmoke = sampleReplayState(timeline, 6150);
     const activeSmokes = atSmoke.grenades.filter((g) => g.kind === 'smoke' && g.phase === 'effect');
     expect(activeSmokes.length).toBeGreaterThan(0);
     expect(activeSmokes[0]!.smokeRemainingRatio).toBeGreaterThan(0);
     expect(activeSmokes[0]!.smokeRemainingRatio).toBeLessThan(1);
 
-    // Verify zero extrapolation past the last sample
     const atEnd = sampleReplayState(timeline, maxTimeMs);
     const pastEnd = sampleReplayState(timeline, maxTimeMs + 5000);
     expect(pastEnd.players).toEqual(atEnd.players);
+  });
+
+  it('interpolates coordinates, shortest angle (359° -> 1°), and z-step jumps without false teleport', () => {
+    const angleRad = (deg: number) => (deg * Math.PI) / 180;
+    const t: RadarReplayTimeline = {
+      mapId: 'de_anubis',
+      mapInfo: anubisInfo,
+      boundary: 'r1',
+      samples: [
+        {
+          boundary: 'r1',
+          sequence: 1,
+          sourceTimeMs: 0,
+          activeLayer: 'single',
+          payload: {
+            players: [
+              {
+                sourcePlayerId: 'p1',
+                side: 'CT',
+                lifeState: 'alive',
+                // Step/jump: z changes by 48 world units over 125ms (well within 160 + 1100*0.125 = 297.5)
+                position: { x: 0.4, y: 0.5, layer: 'single', z: 10 },
+                facing: { x: Math.cos(angleRad(359)), y: Math.sin(angleRad(359)) },
+              },
+            ],
+            bomb: null,
+            grenades: [],
+          },
+        },
+        {
+          boundary: 'r1',
+          sequence: 2,
+          sourceTimeMs: 125,
+          activeLayer: 'single',
+          payload: {
+            players: [
+              {
+                sourcePlayerId: 'p1',
+                side: 'CT',
+                lifeState: 'alive',
+                position: { x: 0.42, y: 0.52, layer: 'single', z: 58 },
+                facing: { x: Math.cos(angleRad(1)), y: Math.sin(angleRad(1)) },
+              },
+            ],
+            bomb: null,
+            grenades: [],
+          },
+        },
+      ],
+    };
+
+    const mid = sampleReplayState(t, 62.5);
+    const p1 = mid.players[0]!;
+    expect(p1.position.x).toBeCloseTo(0.41, 6);
+    expect(p1.position.y).toBeCloseTo(0.51, 6);
+    expect(p1.position.z).toBeCloseTo(34, 6);
+    // 359 -> 1 shortest angle midpoint is 360 (0 deg), not 180 deg!
+    const wrappedAngle = ((p1.angleDeg % 360) + 360) % 360;
+    expect(Math.min(wrappedAngle, 360 - wrappedAngle)).toBeLessThan(0.01);
+  });
+
+  it('isolates cross-round events, prevents projectile ID reuse trail stitching, and handles smoke first tick & kill', () => {
+    const t: RadarReplayTimeline = {
+      mapId: 'de_nuke',
+      mapInfo: nukeInfo,
+      layers: ['default', 'lower'],
+      samples: [
+        // Round 4 sample with projectile g1
+        {
+          boundary: 'r4',
+          sequence: 1,
+          sourceTimeMs: 100,
+          activeLayer: 'default',
+          payload: {
+            players: [
+              {
+                sourcePlayerId: 'p1',
+                side: 'CT',
+                lifeState: 'alive',
+                position: { x: 0.5, y: 0.5, layer: 'default', z: -100 },
+                facing: { x: 1, y: 0 },
+              },
+            ],
+            bomb: null,
+            grenades: [
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.2, y: 0.2, layer: 'default' },
+                lifetimeSeconds: 1.5,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+            ],
+          },
+        },
+        // Round 5 sample with same entity ID g-reused (new throw), smoke at first tick (effectTimeSeconds === 0), and killed player
+        {
+          boundary: 'r5',
+          sequence: 2,
+          sourceTimeMs: 200,
+          activeLayer: 'lower',
+          payload: {
+            players: [
+              {
+                sourcePlayerId: 'p1',
+                side: 'CT',
+                lifeState: 'dead',
+                position: { x: 0.55, y: 0.55, layer: 'lower', z: -600 },
+                facing: null,
+              },
+            ],
+            bomb: null,
+            grenades: [
+              {
+                sourceEntityId: 'g-reused',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.7, y: 0.7, layer: 'lower' },
+                lifetimeSeconds: 0.1,
+                effectTimeSeconds: null,
+                phase: 'projectile',
+                flames: [],
+              },
+              {
+                sourceEntityId: 'smoke-first-tick',
+                kind: 'smoke',
+                ownerSourceId: 'p1',
+                position: { x: 0.6, y: 0.6, layer: 'lower' },
+                lifetimeSeconds: 1.0,
+                effectTimeSeconds: 0,
+                phase: 'effect',
+                flames: [],
+              },
+            ],
+          },
+        },
+        // Round 5 sample after smoke expires (>20s)
+        {
+          boundary: 'r5',
+          sequence: 3,
+          sourceTimeMs: 25000,
+          activeLayer: 'lower',
+          payload: {
+            players: [],
+            bomb: null,
+            grenades: [],
+          },
+        },
+      ],
+      events: [
+        {
+          type: 'damage',
+          sourcePlayerId: 'p1',
+          amount: 50,
+          atMs: 180,
+          boundary: 'r4',
+        },
+      ],
+    };
+
+    const atR5 = sampleReplayState(t, 200);
+    // Cross-round event from r4 must NOT bleed into r5!
+    expect(atR5.players[0]!.lifeState).toBe('dead');
+    expect(atR5.players[0]!.position.layer).toBe('lower');
+    expect(atR5.players[0]!.damageAlpha).toBe(0);
+    expect(atR5.activeLayer).toBe('lower');
+
+    // Reused projectile ID must NOT contain r4 point (0.2, 0.2) in its trail
+    const proj = atR5.grenades.find((g) => g.sourceEntityId === 'g-reused')!;
+    expect(proj.trail).toHaveLength(1);
+    expect(proj.trail[0]!.x).toBe(0.7);
+
+    // Smoke first tick (effectTimeSeconds === 0, phase === 'effect') is visible immediately
+    const smoke = atR5.grenades.find((g) => g.sourceEntityId === 'smoke-first-tick')!;
+    expect(smoke.phase).toBe('effect');
+    expect(smoke.enterAlpha).toBeGreaterThan(0);
+    expect(smoke.smokeRemainingRatio).toBe(1);
+
+    // After 20s smoke is gone
+    const afterExpire = sampleReplayState(t, 25000);
+    expect(afterExpire.grenades).toHaveLength(0);
+
+    // Unknown historical map rejects rendering
+    const unknownHist = sampleReplayState(
+      { mapId: 'de_nuke', calibrationRevision: 'missing-build', samples: [] },
+      0,
+      { resolveMap: () => null },
+    );
+    expect(unknownHist.mapId).toBeNull();
+    expect(unknownHist.diagnostic?.code).toBe('unsupported-map');
   });
 });

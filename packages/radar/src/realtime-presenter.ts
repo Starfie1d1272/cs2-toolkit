@@ -1,13 +1,9 @@
-import {
-  getLatestSnapshot,
-  getMap,
-  resolveMapId,
-  type MapCalibration,
-  type MapLayer,
-} from '@cs2-toolkit/game-data';
+import type { MapLayer } from '@cs2-toolkit/game-data';
+import type { RadarAssetFloor } from './assets.js';
 import type {
   RadarBomb,
   RadarDiagnostic,
+  RadarMapInfo,
   RadarPlayer,
   RadarPoint,
   RadarRenderExit,
@@ -55,17 +51,14 @@ export interface RealtimePresenterEventAuthority {
   readonly grenadeDetonate?: 'state-diff' | 'events';
 }
 
+export type RadarMapResolver = (
+  mapId: string,
+  calibrationRevision?: string | null,
+) => RadarMapInfo | null;
+
 export interface RealtimePresenterOptions {
   readonly eventAuthority?: RealtimePresenterEventAuthority;
-  readonly resolveMapInfo?: (
-    mapId: string,
-    calibrationRevision?: string | null,
-  ) => {
-    readonly mapId: string;
-    readonly layers: readonly MapLayer[];
-    readonly calibration: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'>;
-    readonly calibrationRevision?: string | null;
-  } | null;
+  readonly resolveMap?: RadarMapResolver;
 }
 
 /**
@@ -214,8 +207,9 @@ export function grenadeIconItemId(kind: string | null, side: RadarSide = 'unknow
 }
 
 export function radarUtilityPhase(
-  g: Pick<RadarUtility, 'kind' | 'moving' | 'position' | 'effectTimeSeconds' | 'flames'>,
+  g: Pick<RadarUtility, 'kind' | 'moving' | 'position' | 'effectTimeSeconds' | 'flames' | 'phase'>,
 ): RadarUtilityPhase {
+  if (g.phase !== undefined) return g.phase;
   const moving = g.moving === undefined ? g.position !== null : g.moving === true;
   switch (g.kind) {
     case 'smoke':
@@ -247,6 +241,7 @@ function transitionSmokePhase(
   previousPhase: RadarUtilityPhase,
   source: RadarUtility,
 ): RadarUtilityPhase {
+  if (source.phase !== undefined) return source.phase;
   if (previousPhase === 'terminal') return 'terminal';
   if (
     source.effectTimeSeconds !== null &&
@@ -312,6 +307,26 @@ function direction(player: RadarPlayer): number {
   return d ? (Math.atan2(d.y, d.x) * 180) / Math.PI : 0;
 }
 
+export function isPointsContinuous(
+  prev: RadarPoint,
+  next: RadarPoint,
+  dtMs: number,
+  unitRadius: number,
+): boolean {
+  if (prev.layer !== next.layer) return false;
+  const maxWorldDist =
+    RADAR_PRESENTATION.teleportBaseWorld +
+    (RADAR_PRESENTATION.teleportSpeedWorldPerSecond * Math.max(0, dtMs)) / 1000;
+  // Horizontal coordinates are normalized [0, 1]; z is calibrated in world units.
+  const planarDist = Math.hypot(next.x - prev.x, next.y - prev.y);
+  if (planarDist > unitRadius * maxWorldDist) return false;
+  if (prev.z !== undefined && next.z !== undefined) {
+    const zDist = Math.abs(next.z - prev.z);
+    if (zDist > maxWorldDist) return false;
+  }
+  return true;
+}
+
 function discontinuous(
   previous: Motion,
   world: RadarPoint,
@@ -321,20 +336,9 @@ function discontinuous(
   sampleGapMs: number,
 ): boolean {
   const dt = now - previous.sampledAt;
-  const distance = Math.hypot(
-    world.x - previous.world.x,
-    world.y - previous.world.y,
-    (world.z ?? 0) - (previous.world.z ?? 0),
-  );
-  return (
-    dt < 0 ||
-    dt > sampleGapMs ||
-    previous.target.layer !== point.layer ||
-    distance >
-      unitRadius *
-        (RADAR_PRESENTATION.teleportBaseWorld +
-          (RADAR_PRESENTATION.teleportSpeedWorldPerSecond * dt) / 1000)
-  );
+  if (dt < 0 || dt > sampleGapMs) return true;
+  if (previous.target.layer !== point.layer) return true;
+  return !isPointsContinuous(previous.world, world, dt, unitRadius);
 }
 
 function motion(world: RadarPoint, point: RadarPoint, angle: number, now: number): Motion {
@@ -402,59 +406,47 @@ function isShooting(before: RadarPlayer, after: RadarPlayer): boolean {
 
 export interface ResolvedMapCalibrationInfo {
   readonly mapId: string;
+  readonly requiredFloors: readonly RadarAssetFloor[];
   readonly layers: readonly MapLayer[];
   readonly unitRadius: number;
-  readonly calibrationRevision: string | null;
+  readonly calibrationSha256: string;
+  readonly expectedVtexSha256?: Readonly<Partial<Record<RadarAssetFloor, string | null>>>;
+  readonly hostVerified?: boolean;
 }
 
-export function resolveMapCalibrationInfo(
+export function resolveExplicitMapInfo(
   mapId: string,
-  calibrationOverride?: Pick<MapCalibration, 'posX' | 'posY' | 'scale' | 'referenceSize'> | null,
+  explicitInfo?: RadarMapInfo | null,
   calibrationRevision?: string | null,
-  customResolver?: RealtimePresenterOptions['resolveMapInfo'],
+  resolver?: RadarMapResolver,
 ): ResolvedMapCalibrationInfo | null {
-  if (customResolver) {
-    const custom = customResolver(mapId, calibrationRevision);
-    if (!custom) return null;
-    return {
-      mapId: custom.mapId,
-      layers: custom.layers,
-      unitRadius: 1 / (custom.calibration.scale * custom.calibration.referenceSize),
-      calibrationRevision: custom.calibrationRevision ?? calibrationRevision ?? null,
-    };
+  const info = explicitInfo ?? resolver?.(mapId, calibrationRevision) ?? null;
+  if (!info || info.mapId !== mapId) return null;
+  if (
+    !Number.isFinite(info.calibration.scale) ||
+    !Number.isFinite(info.calibration.referenceSize) ||
+    info.calibration.scale <= 0 ||
+    info.calibration.referenceSize <= 0 ||
+    !info.calibrationSha256 ||
+    info.requiredFloors.length === 0
+  ) {
+    return null;
   }
-
-  const latest = getLatestSnapshot();
-  const canonicalId = resolveMapId(latest, mapId) ?? mapId;
-  const mapDef = getMap(latest, canonicalId);
-  if (calibrationOverride) {
-    const layers: MapLayer[] =
-      mapDef?.calibration.splitZ != null || mapDef?.radarAssets?.lower != null
-        ? ['default', 'lower']
-        : ['single'];
-    return {
-      mapId: mapDef?.id ?? canonicalId,
-      layers,
-      unitRadius: 1 / (calibrationOverride.scale * calibrationOverride.referenceSize),
-      calibrationRevision: calibrationRevision ?? mapDef?.calibration.calibrationSha256 ?? null,
-    };
-  }
-  if (!mapDef) return null;
-  const layers: MapLayer[] =
-    mapDef.calibration.splitZ != null || mapDef.radarAssets?.lower != null
-      ? ['default', 'lower']
-      : ['single'];
   return {
-    mapId: mapDef.id,
-    layers,
-    unitRadius: 1 / (mapDef.calibration.scale * mapDef.calibration.referenceSize),
-    calibrationRevision: calibrationRevision ?? mapDef.calibration.calibrationSha256,
+    mapId: info.mapId,
+    requiredFloors: info.requiredFloors,
+    layers: info.layers,
+    unitRadius: 1 / (info.calibration.scale * info.calibration.referenceSize),
+    calibrationSha256: info.calibrationSha256,
+    expectedVtexSha256: info.expectedVtexSha256,
+    hostVerified: info.hostVerified,
   };
 }
 
 /**
  * Stateful real-time radar presenter. Accumulates bounded motion/trail/effect
  * history from live RadarViewFrame updates and emits RadarRenderState snapshots.
+ * Never falls back to a default/latest game-data snapshot on unknown maps.
  */
 export class RealtimePresenter {
   snapshot: RadarViewFrame | null = null;
@@ -519,11 +511,11 @@ export class RealtimePresenter {
       return;
     }
 
-    const mapInfo = resolveMapCalibrationInfo(
+    const mapInfo = resolveExplicitMapInfo(
       snapshot.mapId,
-      snapshot.calibration,
+      snapshot.mapInfo,
       snapshot.calibrationRevision,
-      this.options.resolveMapInfo,
+      this.options.resolveMap,
     );
     if (
       !mapInfo ||
@@ -534,7 +526,7 @@ export class RealtimePresenter {
       this.unsupportedMap = snapshot.mapId;
       this.reset({
         code: 'unsupported-map',
-        message: `Unsupported map or layer mismatch for "${snapshot.mapId}"`,
+        message: `Unsupported or unresolved map "${snapshot.mapId}"`,
         mapId: snapshot.mapId,
       });
       return;
@@ -605,6 +597,7 @@ export class RealtimePresenter {
     const explicitDamagePlayers = new Set<string>();
     if (shotAuthority === 'events' || damageAuthority === 'events') {
       for (const ev of events) {
+        if (ev.boundary !== undefined && ev.boundary !== snapshot.boundary) continue;
         if (ev.type === 'shot' && shotAuthority === 'events') {
           explicitShotPlayers.add(ev.sourcePlayerId);
         } else if (ev.type === 'damage' && damageAuthority === 'events') {
@@ -883,12 +876,12 @@ export class RealtimePresenter {
     if (detonateAuthority === 'events') {
       for (let i = 0; i < events.length; i += 1) {
         const ev = events[i]!;
-        if (ev.type !== 'grenade-detonate' && ev.type !== 'flash') continue;
-        const kind = ev.type === 'flash' ? 'flashbang' : ev.kind;
+        if (ev.boundary !== undefined && ev.boundary !== snapshot.boundary) continue;
+        if (ev.type !== 'grenade-detonate') continue;
         const exitId = ev.sourceEntityId ?? `ev:${snapshot.sequence}:${i}`;
         const syntheticSource: RadarUtility = {
           sourceEntityId: exitId,
-          kind,
+          kind: ev.kind,
           ownerSourceId: null,
           position: ev.position,
           lifetimeSeconds: null,
@@ -903,7 +896,7 @@ export class RealtimePresenter {
           trail: [],
           phase: 'projectile',
           phaseStartedAt: now,
-          iconItemId: grenadeIconItemId(kind, 'unknown'),
+          iconItemId: grenadeIconItemId(ev.kind, 'unknown'),
           positionAvailable: true,
         };
         this.beginExit(exitId, syntheticMarker, now, false, true);
@@ -1175,7 +1168,10 @@ export class RealtimePresenter {
 
     return {
       mapId: this.mapInfo?.mapId ?? null,
-      calibrationRevision: this.mapInfo?.calibrationRevision ?? null,
+      requiredFloors: this.mapInfo?.requiredFloors ?? [],
+      calibrationSha256: this.mapInfo?.calibrationSha256 ?? null,
+      expectedVtexSha256: this.mapInfo?.expectedVtexSha256 ?? null,
+      hostVerified: this.mapInfo?.hostVerified ?? false,
       layers: this.mapInfo?.layers ?? [],
       activeLayer: this.layer,
       unitRadius: this.mapInfo?.unitRadius ?? 1,

@@ -3,11 +3,16 @@
 import { useEffect, useRef } from 'react';
 import type { RadarAssetProvider } from './assets.js';
 import { createRadarRenderer, type RadarRenderer } from './renderer.js';
-import type { RadarTheme, RadarThemeInput } from './theme.js';
-import type { RadarDiagnostic, RadarRenderState, RadarStatus } from './types.js';
+import { cleanTheme, type RadarTheme, type RadarThemeInput } from './theme.js';
+import type {
+  RadarDiagnostic,
+  RadarFrameRenderedInfo,
+  RadarRenderState,
+  RadarStatus,
+} from './types.js';
 
 export interface RadarRenderSource {
-  getState(now: number): RadarRenderState | null;
+  getState(now: number, options?: { readonly reducedMotion?: boolean }): RadarRenderState | null;
   subscribe?(listener: () => void): () => void;
 }
 
@@ -23,11 +28,12 @@ export interface RadarViewProps {
   readonly ariaLabel?: string;
   readonly onStatusChange?: (status: RadarStatus) => void;
   readonly onDiagnostic?: (diagnostic: RadarDiagnostic) => void;
+  readonly onFrameRendered?: (info: RadarFrameRenderedInfo) => void;
 }
 
 /**
  * Lightweight React canvas wrapper around createRadarRenderer().
- * Syncs props/source/theme and disposes the WebGL 2 renderer on unmount.
+ * Syncs props/source/theme and disposes the WebGL 2 renderer only on unmount.
  */
 export function RadarView({
   state,
@@ -41,10 +47,12 @@ export function RadarView({
   ariaLabel = 'Radar',
   onStatusChange,
   onDiagnostic,
+  onFrameRendered,
 }: RadarViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<RadarRenderer | null>(null);
   const scheduleRef = useRef<(() => void) | null>(null);
+  const frozenAtRef = useRef<number | null>(null);
   const latestProps = useRef({
     state,
     source,
@@ -53,6 +61,7 @@ export function RadarView({
     staticFrame,
     onStatusChange,
     onDiagnostic,
+    onFrameRendered,
   });
   latestProps.current = {
     state,
@@ -62,6 +71,7 @@ export function RadarView({
     staticFrame,
     onStatusChange,
     onDiagnostic,
+    onFrameRendered,
   };
 
   useEffect(() => {
@@ -85,6 +95,7 @@ export function RadarView({
       theme,
       onStatusChange: (s) => latestProps.current.onStatusChange?.(s),
       onDiagnostic: (d) => latestProps.current.onDiagnostic?.(d),
+      onFrameRendered: (info) => latestProps.current.onFrameRendered?.(info),
       onNeedsRender: scheduleFrame,
     });
     rendererRef.current = renderer;
@@ -94,7 +105,16 @@ export function RadarView({
       rafId = 0;
       const props = latestProps.current;
       const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-      const nextState = props.source ? props.source.getState(now) : (props.state ?? null);
+      if (props.paused || props.staticFrame) {
+        frozenAtRef.current ??= now;
+      } else {
+        frozenAtRef.current = null;
+      }
+      const effectiveNow = frozenAtRef.current ?? now;
+      const nextState = props.source
+        ? props.source.getState(effectiveNow, { reducedMotion: props.reducedMotion })
+        : (props.state ?? null);
+
       if (nextState) {
         renderer.render(nextState);
         if (
@@ -106,6 +126,8 @@ export function RadarView({
         ) {
           scheduleFrame();
         }
+      } else {
+        renderer.clear();
       }
     }
 
@@ -131,7 +153,6 @@ export function RadarView({
       document.addEventListener('visibilitychange', handleVisibility);
     }
 
-    const unsubscribe = source?.subscribe?.(scheduleFrame);
     scheduleFrame();
 
     return () => {
@@ -139,13 +160,22 @@ export function RadarView({
       scheduleRef.current = null;
       rendererRef.current = null;
       if (rafId !== 0) cancelAnimationFrame(rafId);
-      unsubscribe?.();
       resizeObserver?.disconnect();
       if (typeof window !== 'undefined') window.removeEventListener('resize', handleResize);
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibility);
       }
       renderer.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    const schedule = scheduleRef.current;
+    if (!schedule) return;
+    const unsubscribe = source?.subscribe?.(schedule);
+    schedule();
+    return () => {
+      unsubscribe?.();
     };
   }, [source]);
 
@@ -155,10 +185,8 @@ export function RadarView({
   }, [assetProvider]);
 
   useEffect(() => {
-    if (theme) {
-      rendererRef.current?.setTheme(theme);
-      scheduleRef.current?.();
-    }
+    rendererRef.current?.setTheme(theme ?? cleanTheme);
+    scheduleRef.current?.();
   }, [theme]);
 
   useEffect(() => {

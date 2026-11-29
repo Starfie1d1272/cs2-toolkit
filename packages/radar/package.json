@@ -51,7 +51,8 @@
     "dist",
     "README.md",
     "LICENSE-MIT",
-    "LICENSE-APACHE"
+    "LICENSE-APACHE",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "engines": {
     "node": ">=24.0.0"

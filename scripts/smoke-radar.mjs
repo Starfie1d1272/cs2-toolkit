@@ -62,6 +62,7 @@ try {
       rel === 'README.md' ||
       rel === 'LICENSE-MIT' ||
       rel === 'LICENSE-APACHE' ||
+      rel === 'THIRD-PARTY-NOTICES.md' ||
       rel.startsWith('dist/');
     if (!allowed) {
       throw new Error(`Unexpected file in tarball: ${entry}`);
@@ -73,6 +74,7 @@ try {
   for (const required of [
     'package/LICENSE-MIT',
     'package/LICENSE-APACHE',
+    'package/THIRD-PARTY-NOTICES.md',
     'package/dist/index.js',
     'package/dist/geometry.js',
     'package/dist/react.js',
@@ -115,11 +117,13 @@ try {
 
   const esmScript = `
 import assert from 'node:assert/strict';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
 import {
   RealtimePresenter,
   ReplaySampler,
-  cleanTheme,
   broadcastTheme,
+  cleanTheme,
+  createRadarMapInfo,
   createRadarRenderer,
   sampleReplayState,
 } from '@cs2-toolkit/radar';
@@ -134,7 +138,12 @@ assert.equal(cleanTheme.id, 'clean');
 assert.equal(broadcastTheme.id, 'broadcast');
 assert.equal(typeof createRadarRenderer, 'function');
 
-const presenter = new RealtimePresenter();
+const snap = getLatestSnapshot();
+const mirageInfo = createRadarMapInfo(getMap(snap, 'de_mirage'));
+
+const presenter = new RealtimePresenter({
+  resolveMap: (id) => (id === 'de_mirage' ? mirageInfo : null),
+});
 presenter.accept({
   boundary: 'b1',
   sequence: 1,
@@ -145,6 +154,7 @@ presenter.accept({
 }, 1000);
 const renderState = presenter.getRenderState(1000);
 assert.equal(renderState.mapId, 'de_mirage');
+assert.deepEqual(renderState.requiredFloors, ['default']);
 
 const placement = resolveRadarCanvasPlacement('de_nuke', 'lower', 'broadcast');
 assert.ok(placement);
@@ -157,7 +167,7 @@ const recovered = clientPointToNormalized(
 assert.ok(Math.abs(recovered.x - 0.55) < 1e-6);
 assert.ok(Math.abs(recovered.y - 0.52) < 1e-6);
 
-const replayState = sampleReplayState({ mapId: 'de_mirage', samples: [] }, 0);
+const replayState = sampleReplayState({ mapId: 'de_mirage', mapInfo: mirageInfo, samples: [] }, 0);
 assert.equal(replayState.mapId, 'de_mirage');
 assert.equal(typeof ReplaySampler, 'function');
 assert.equal(typeof worldToCanvasPoint, 'function');
@@ -172,10 +182,12 @@ import {
   ReplaySampler,
   cleanTheme,
   broadcastTheme,
+  createRadarMapInfo,
   createRadarRenderer,
   sampleReplayState,
   type RadarAssetProvider,
   type RadarDiagnostic,
+  type RadarMapInfo,
   type RadarRenderState,
   type RadarStatus,
 } from '@cs2-toolkit/radar';
@@ -199,11 +211,12 @@ void pt;
 void norm;
 void cleanTheme;
 void broadcastTheme;
+void createRadarMapInfo;
 void createRadarRenderer;
 void sampleReplayState;
 void RealtimePresenter;
 void ReplaySampler;
-type _Check = [RadarAssetProvider, RadarDiagnostic, RadarRenderState, RadarStatus];
+type _Check = [RadarAssetProvider, RadarDiagnostic, RadarMapInfo, RadarRenderState, RadarStatus];
 `;
   fs.writeFileSync(path.join(consumerDir, 'smoke.ts'), tsConsumer);
   fs.writeFileSync(
@@ -232,6 +245,7 @@ export {
   ReplaySampler,
   broadcastTheme,
   cleanTheme,
+  createRadarMapInfo,
   createRadarRenderer,
   sampleReplayState,
 } from '@cs2-toolkit/radar';
