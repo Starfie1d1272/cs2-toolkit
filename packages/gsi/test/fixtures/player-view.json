@@ -1,0 +1,78 @@
+{
+  "provider": {
+    "name": "Counter-Strike Global Offensive",
+    "appid": 730,
+    "version": 14174,
+    "steamid": "76561198000000007",
+    "timestamp": 1732900020
+  },
+  "map": {
+    "mode": "premier",
+    "name": "de_ancient",
+    "phase": "live",
+    "round": 8,
+    "team_ct": {
+      "score": 4,
+      "consecutive_round_losses": 2,
+      "timeouts_remaining": 1,
+      "matches_won_this_series": 0
+    },
+    "team_t": {
+      "score": 4,
+      "consecutive_round_losses": 0,
+      "timeouts_remaining": 1,
+      "matches_won_this_series": 0
+    },
+    "num_matches_to_win_series": 1,
+    "round_wins": {
+      "1": "ct_win_elimination"
+    }
+  },
+  "round": {
+    "phase": "freezetime"
+  },
+  "player": {
+    "steamid": "76561198000000007",
+    "name": "SoloQPlayer",
+    "team": "CT",
+    "activity": "playing",
+    "state": {
+      "health": 100,
+      "armor": 100,
+      "helmet": true,
+      "defusekit": true,
+      "flashed": 0,
+      "smoked": 0,
+      "burning": 0,
+      "money": 4150,
+      "round_kills": 0,
+      "round_killhs": 0,
+      "round_totaldmg": 0,
+      "equip_value": 4550
+    },
+    "weapons": {
+      "weapon_0": {
+        "name": "weapon_knife",
+        "paintkit": "default",
+        "type": "Knife",
+        "state": "holstered"
+      },
+      "weapon_1": {
+        "name": "weapon_m4a1_silencer",
+        "paintkit": "default",
+        "type": "Rifle",
+        "ammo_clip": 20,
+        "ammo_clip_max": 20,
+        "ammo_reserve": 80,
+        "state": "active"
+      }
+    },
+    "match_stats": {
+      "kills": 7,
+      "assists": 2,
+      "deaths": 5,
+      "mvps": 1,
+      "score": 18
+    }
+  }
+}

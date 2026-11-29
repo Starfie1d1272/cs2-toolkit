@@ -1,0 +1,24 @@
+{
+  "provider": {
+    "name": "Counter-Strike Global Offensive",
+    "appid": 730,
+    "version": 14174,
+    "steamid": "76561198000000001",
+    "timestamp": 1732900010
+  },
+  "player": {
+    "steamid": "76561198000000001",
+    "name": "LocalPlayer",
+    "team": "CT",
+    "activity": "playing",
+    "state": {
+      "health": 42,
+      "armor": 65,
+      "helmet": false,
+      "defusekit": true,
+      "money": 2400,
+      "equip_value": 3900,
+      "health_c4_preview": 0
+    }
+  }
+}
