@@ -18,7 +18,7 @@ For frozen architecture boundaries, versioning rules, and the roadmap, see [SPEC
 
 ## Modules & Installation
 
-> `@cs2-toolkit/game-data` is now published on npm; remaining modules will be introduced on demand when backed by real consumers.
+> `@cs2-toolkit/game-data` is published on npm; `@cs2-toolkit/assets` and `@cs2-toolkit/radar` (Track 2B / 2C candidate packages) are ready in-repo and awaiting Task 2D (Mizar + RivalHub integration verification) before `0.1.0` npm publication. Remaining modules will be introduced on demand when backed by real consumers.
 
 ```bash
 npm install @cs2-toolkit/game-data
@@ -29,8 +29,8 @@ pnpm add @cs2-toolkit/game-data
 | Module                                           | Scope                                                                    | Status                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | [`@cs2-toolkit/game-data`](./packages/game-data) | Versioned map calibration, weapon, and economy snapshots (JSON + Schema) | Published ([npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)) |
-| `@cs2-toolkit/assets`                            | Optional radar/icon assets and local VPK extraction tooling              | Planned (unpublished)                                                   |
-| `@cs2-toolkit/radar`                             | Data-source-agnostic 2D radar rendering core (Canvas / WebGL)            | Planned (unpublished)                                                   |
+| [`@cs2-toolkit/assets`](./packages/assets)       | Optional radar/icon assets and local VPK extraction tooling              | Candidate ready (pending 2D integration before `0.1.0` release)         |
+| [`@cs2-toolkit/radar`](./packages/radar)         | Data-source-agnostic WebGL 2 radar renderer, replay sampler, geometry    | Candidate ready (pending 2D integration before `0.1.0` release)         |
 | `@cs2-toolkit/gsi`                               | GSI payload validation, receiver, and recording primitives               | Planned (unpublished)                                                   |
 | `@cs2-toolkit/economy`                           | Deterministic economy rules and next-round cash prediction               | Planned (unpublished)                                                   |
 | `crates/spatial` / `crates/desktop`              | Rust crates gated on benchmark and duplication audits                    | Pending evaluation                                                      |

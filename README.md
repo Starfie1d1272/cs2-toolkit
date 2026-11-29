@@ -18,7 +18,7 @@
 
 ## 模块状态与安装
 
-> `@cs2-toolkit/game-data` 已正式发布至 npm；其余模块将按真实下游需求分阶段落地，不提前创建空包。
+> `@cs2-toolkit/game-data` 已正式发布至 npm；`@cs2-toolkit/assets` 与 `@cs2-toolkit/radar`（Track 2B / 2C 候选包）已在仓库内就绪，待 Task 2D（Mizar + RivalHub 实机集成验收）完成后正式发布 `0.1.0`。其余模块按真实下游需求分阶段落地，不提前创建空包。
 
 ```bash
 npm install @cs2-toolkit/game-data
@@ -29,8 +29,8 @@ pnpm add @cs2-toolkit/game-data
 | 模块                                             | 定位                                                | 当前状态                                                              |
 | ------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------------- |
 | [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema） | 已发布（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
-| `@cs2-toolkit/assets`                            | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 规划中（未发布）                                                      |
-| `@cs2-toolkit/radar`                             | 数据源无关的 2D 雷达渲染核（Canvas / WebGL）        | 规划中（未发布）                                                      |
+| [`@cs2-toolkit/assets`](./packages/assets)       | 独立可选的雷达底图/图标与本地 VPK 提取工具          | 候选包已就绪（待 2D 实机验收后发版 `0.1.0`）                          |
+| [`@cs2-toolkit/radar`](./packages/radar)         | 数据源无关的 WebGL 2 雷达渲染核、回放采样与坐标投影 | 候选包已就绪（待 2D 实机验收后发版 `0.1.0`）                          |
 | `@cs2-toolkit/gsi`                               | GSI 协议校验、接收器与录制底座                      | 规划中（未发布）                                                      |
 | `@cs2-toolkit/economy`                           | 确定性经济规则与下回合现金预测纯函数                | 规划中（未发布）                                                      |
 | `crates/spatial` / `crates/desktop`              | 经基准与边界审计验证后的 Rust 原生扩展（按需）      | 待评估（未立项）                                                      |

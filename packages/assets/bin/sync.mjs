@@ -122,16 +122,13 @@ export function syncAssets({
     if (!fs.existsSync(src)) {
       throw new Error(`Missing source asset file: ${src}`);
     }
-    const stat = fs.lstatSync(src);
-    if (stat.isSymbolicLink()) {
-      const realSrc = fs.realpathSync(src);
-      if (!isSameOrInside(realSrc, canonicalSource)) {
-        throw new Error(`Symlink escapes source directory: ${entry.filePath}`);
-      }
-    }
     const realSrcFile = fs.realpathSync(src);
     if (!isSameOrInside(realSrcFile, canonicalSource)) {
       throw new Error(`Resolved source file escapes source directory: ${entry.filePath}`);
+    }
+    const realDestFile = realpathWithNearestAncestor(dest);
+    if (!isSameOrInside(realDestFile, canonicalTarget)) {
+      throw new Error(`Resolved target file escapes target directory: ${entry.filePath}`);
     }
     const actualSha = sha256File(src);
     if (actualSha !== entry.outputSha256) {
@@ -140,6 +137,22 @@ export function syncAssets({
       );
     }
     copyPlan.push({ src, dest });
+  }
+
+  const assertTargetInside = (destPath, label) => {
+    const realDest = realpathWithNearestAncestor(destPath);
+    if (!isSameOrInside(realDest, canonicalTarget)) {
+      throw new Error(`Resolved ${label} escapes target directory: ${destPath}`);
+    }
+  };
+  const noticeSrc = path.join(resolvedSource, 'ASSETS-NOTICE.md');
+  const noticeDest = path.join(resolvedTarget, 'ASSETS-NOTICE.md');
+  if (fs.existsSync(noticeSrc)) {
+    assertTargetInside(noticeDest, 'ASSETS-NOTICE.md');
+  }
+  const defaultManifestPath = path.join(resolvedTarget, 'manifest.json');
+  if (!manifestOut) {
+    assertTargetInside(defaultManifestPath, 'manifest.json');
   }
 
   // Step 3: All validations passed — now execute --clean and write files
@@ -156,9 +169,8 @@ export function syncAssets({
     totalBytes += fs.statSync(dest).size;
   }
 
-  const noticeSrc = path.join(resolvedSource, 'ASSETS-NOTICE.md');
   if (fs.existsSync(noticeSrc)) {
-    fs.copyFileSync(noticeSrc, path.join(resolvedTarget, 'ASSETS-NOTICE.md'));
+    fs.copyFileSync(noticeSrc, noticeDest);
   }
 
   const syncedManifest = {
@@ -168,9 +180,7 @@ export function syncAssets({
     icons: selectedIcons,
   };
 
-  const outManifestPath = manifestOut
-    ? path.resolve(manifestOut)
-    : path.join(resolvedTarget, 'manifest.json');
+  const outManifestPath = manifestOut ? path.resolve(manifestOut) : defaultManifestPath;
   fs.mkdirSync(path.dirname(outManifestPath), { recursive: true });
   fs.writeFileSync(outManifestPath, JSON.stringify(syncedManifest, null, 2) + '\n');
 

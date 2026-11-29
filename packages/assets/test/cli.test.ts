@@ -203,7 +203,15 @@ describe('cs2-assets sync CLI', () => {
     );
     expect(() =>
       syncAssets({ profile: 'radar', source: symSource, target: makeTempDir() }),
-    ).toThrow(/Symlink escapes source directory/);
+    ).toThrow(/escapes source directory/);
+
+    // Target subdirectory symlink escaping target directory must fail even without --clean
+    const symTarget = makeTempDir();
+    const symOutsideDir = makeTempDir();
+    fs.symlinkSync(symOutsideDir, path.join(symTarget, 'maps'));
+    expect(() => syncAssets({ profile: 'radar', target: symTarget, clean: false })).toThrow(
+      /escapes target directory/,
+    );
 
     // radar source manifest cannot be upgraded to competitive
     const radarSource = makeTempDir();
