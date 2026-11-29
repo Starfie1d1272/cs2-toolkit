@@ -1,5 +1,6 @@
 # @cs2-toolkit/gsi
 
+[![npm version](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
 
@@ -24,7 +25,7 @@ pnpm add @cs2-toolkit/gsi
   - `toPlayerView(payload)` & `isLocalPlayer(payload)` — Whitelist-based player perspective isolation and `provider.steamid === player.steamid` check.
   - `renderGsiCfg(options)`, `PLAYER_COMPONENTS`, `OBSERVER_COMPONENTS` — BOM-free Valve VDF CFG generator with strict input validation and default `timeout: 1.1`.
 - `@cs2-toolkit/gsi/node` — Node.js 24+ runtime helpers:
-  - `createGsiReceiver(options)` — Native `node:http` receiver with loopback default (`127.0.0.1`), explicit `auth` (`{ token }` or `{ mode: 'none' }`), body size limit (`65536` bytes), request timeout (`5000` ms), `GET /health`, ingress `auth` sanitization, and L2 degraded `204` handling.
+  - `createGsiReceiver(options)` — Native `node:http` receiver with loopback default (`127.0.0.1`), explicit `auth` (`{ token }` or `{ mode: 'none' }`), body size limit (`65536` bytes), request timeout (`5000` ms), `POST /` & `POST /gsi` routes (override via `path`, other POST paths get `404`), `GET /health`, ingress `auth` sanitization, synchronous callback isolation via `onError`, and L2 degraded `204` handling.
   - `generateGsiToken(bytes?)` & `verifyGsiToken(provided, expected)` — Constant-time SHA-256 + `timingSafeEqual` verification.
   - `captureGsiTimestamps()` — Wall-clock ISO-8601 + monotonic `process.hrtime.bigint()`.
 
