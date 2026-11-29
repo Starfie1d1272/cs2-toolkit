@@ -1,0 +1,27 @@
+# Node & pnpm
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+coverage/
+dist/
+build/
+.turbo/
+
+# Environment & logs
+.env
+.env.local
+*.log
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+
+# Editors & IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
