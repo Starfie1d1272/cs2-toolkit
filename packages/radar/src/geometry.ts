@@ -178,7 +178,8 @@ function selectLayerPlacement(
   const layerKey = (
     layer === 'default' || layer === 'lower' || layer === 'single' ? layer : 'default'
   ) as MapLayer;
-  return fitPlacement(entry[layerKey] ?? entry.default ?? null);
+  const layerEntry = entry[layerKey] !== undefined ? entry[layerKey] : entry.default;
+  return fitPlacement(layerEntry ?? null);
 }
 
 /**

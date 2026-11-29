@@ -83,6 +83,18 @@ describe('@cs2-toolkit/radar/geometry', () => {
       viewport: { x: 0.4, y: 0.4, width: 0.2, height: 0.2 },
       rect: { x: 100, y: 100, width: 200, height: 200 },
     });
+
+    // Explicit null for a floor disables cropping for that floor instead of falling back to default
+    const explicitNullFloor = resolveRadarCanvasPlacement('de_nuke', 'lower', 'clean', {
+      de_nuke: {
+        default: {
+          viewport: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 },
+          rect: { x: 0, y: 0, width: 500, height: 500 },
+        },
+        lower: null,
+      },
+    });
+    expect(explicitNullFloor).toBeNull();
   });
 
   it('round-trips clientPointToNormalized across canonical, detached-floor, and zoomed views', () => {

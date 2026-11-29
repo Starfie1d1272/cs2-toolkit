@@ -593,7 +593,7 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     expect(closeCalls).toBe(0);
   });
 
-  it('emits unavailable on WebGL absent/init-failed and rejects unresolved historical maps without fallback', () => {
+  it('emits unavailable on WebGL absent/init-failed and rejects unresolved historical maps without fallback', async () => {
     const statuses: RadarStatus[] = [];
     const diagnostics: RadarDiagnostic[] = [];
     const nullCanvas = {
@@ -618,6 +618,45 @@ describe('WebGL 2 radar renderer and lifecycle', () => {
     expect(r2.getStatus()).toBe('unavailable');
     expect(d2.map((d) => d.code)).toEqual(['webgl-init-failed']);
     r2.dispose();
+
+    // Loaded image with 0x0 dimensions fails texture creation -> unavailable (never stuck in loading)
+    const mockTexFail = createMockCanvasAndGl();
+    cleanup = mockTexFail.restore;
+    const d3: RadarDiagnostic[] = [];
+    const badDesc = {
+      mapId: 'de_ancient',
+      floor: 'default' as const,
+      url: 'mock://zero-dim.png',
+      width: 1024,
+      height: 1024,
+      origin: 'official' as const,
+      vtexSha256: null,
+      outputSha256: null,
+      calibrationSha256: ancientInfo.calibrationSha256,
+    };
+    const r3 = createRadarRenderer(mockTexFail.canvas, {
+      assetProvider: {
+        getItemIconAsset: () => null,
+        loadImage: async () => ({ width: 0, height: 0 }) as unknown as ImageBitmap,
+      },
+      verifiedAssets: {
+        mapId: 'de_ancient',
+        calibrationSha256: ancientInfo.calibrationSha256,
+        requiredFloors: ['default'],
+        floors: { default: badDesc },
+      },
+      onDiagnostic: (d) => d3.push(d),
+    });
+    const p3 = new RealtimePresenter();
+    p3.accept(makeFrame(1, 0.5), 1000);
+    p3.tick(1000, false, false);
+    r3.render(p3.getRenderState(1000, false));
+    await Promise.resolve();
+    await Promise.resolve();
+    r3.render(p3.getRenderState(1000, false));
+    expect(r3.getStatus()).toBe('unavailable');
+    expect(d3.at(-1)?.code).toBe('webgl-init-failed');
+    r3.dispose();
 
     // Unresolved historical map (even for a known mapId like de_ancient if resolver returns null)
     const presenter = new RealtimePresenter({ resolveMap: () => null });

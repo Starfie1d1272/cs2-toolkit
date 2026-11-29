@@ -35,10 +35,8 @@ export interface RadarIconAssetDescriptor {
 export type RadarImageSource = HTMLImageElement | ImageBitmap;
 
 export interface RadarAssetProvider {
-  readonly buildId?: string;
-  getMapAsset(mapId: string, floor: RadarAssetFloor): RadarMapAssetDescriptor | null;
   getItemIconAsset(itemId: string): RadarIconAssetDescriptor | null;
-  loadImage?(url: string, signal?: AbortSignal): Promise<RadarImageSource>;
+  loadImage(url: string, signal?: AbortSignal): Promise<RadarImageSource>;
 }
 
 /**

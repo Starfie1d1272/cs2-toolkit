@@ -223,16 +223,17 @@ import {
 const snap = getLatestSnapshot();
 const nukeDef = getMap(snap, 'de_nuke');
 if (nukeDef) {
-  const provider: RadarAssetProvider = createAssetProvider();
+  const provider = createAssetProvider();
+  const radarProvider: RadarAssetProvider = provider;
   const compat = checkMapAssetCompatibility(nukeDef, provider);
   const verified: RadarVerifiedMapAssets | null = compat.verifiedAssets;
   const info: RadarMapInfo = createRadarMapInfo(nukeDef);
   const bindToCanvas = (canvas: HTMLCanvasElement) => {
     const renderer = createRadarRenderer(canvas, {
-      assetProvider: provider,
+      assetProvider: radarProvider,
       verifiedAssets: verified,
     });
-    renderer.setMapResources(provider, verified);
+    renderer.setMapResources(radarProvider, verified);
     return renderer;
   };
   void info;

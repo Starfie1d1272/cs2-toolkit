@@ -29,6 +29,7 @@ import type {
 
 export type RadarReplayEvent = RadarVisualEvent & {
   readonly boundary: string;
+  readonly atMs: number;
 };
 
 export interface RadarReplaySample {
@@ -76,7 +77,7 @@ function findBracketingSampleIndex(samples: readonly RadarReplaySample[], timeMs
 }
 
 function findFirstEventIndexAtOrAfter(
-  events: readonly RadarVisualEvent[],
+  events: readonly RadarReplayEvent[],
   minTimeMs: number,
 ): number {
   let lo = 0;
@@ -84,7 +85,7 @@ function findFirstEventIndexAtOrAfter(
   let result = events.length;
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1;
-    const atMs = events[mid]!.atMs ?? Number.NEGATIVE_INFINITY;
+    const atMs = events[mid]!.atMs;
     if (atMs >= minTimeMs) {
       result = mid;
       hi = mid - 1;
@@ -229,7 +230,6 @@ export function sampleReplayState(
   for (let i = startEventIdx; i < events.length; i += 1) {
     const ev = events[i]!;
     const atMs = ev.atMs;
-    if (atMs === undefined) continue;
     if (atMs > presentationTimeMs) break;
     if (ev.boundary !== activeBoundary) continue;
     const ageMs = presentationTimeMs - atMs;

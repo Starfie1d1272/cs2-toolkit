@@ -161,6 +161,7 @@ export function createRadarRenderer(
   let disposed = false;
   let contextLost = false;
   let glRestoreFailed = false;
+  let textureUploadFailed = false;
   let lastState: RadarRenderState | null = null;
   let lastMapIdentity: string | null = null;
   let lastGameBoundary: string | null = null;
@@ -190,6 +191,7 @@ export function createRadarRenderer(
     pendingLoads.clear();
     activeImages.clear();
     failedUrls.clear();
+    textureUploadFailed = false;
     floorsUploadedForState = false;
   };
 
@@ -270,7 +272,7 @@ export function createRadarRenderer(
     if (lastState === null) return 'loading';
     if (lastState.diagnostic) return 'unavailable';
     if (!checkBinding(lastState, boundProvider, boundVerifiedAssets).ok) return 'unavailable';
-    if (hasFailedRequiredFloor(lastState)) return 'unavailable';
+    if (hasFailedRequiredFloor(lastState) || textureUploadFailed) return 'unavailable';
     return floorsUploadedForState ? 'ready' : 'loading';
   };
 
@@ -342,25 +344,11 @@ export function createRadarRenderer(
       options.onNeedsRender?.();
     };
 
-    if (boundProvider?.loadImage) {
-      void boundProvider.loadImage(url, controller.signal).then(onLoaded, onFailed);
-      return { image: null, failed: false };
-    }
-
-    if (typeof Image === 'undefined') {
+    if (!boundProvider) {
       pendingLoads.delete(url);
       return { image: null, failed: false };
     }
-
-    const img = new Image();
-    img.onload = () => onLoaded(img);
-    img.onerror = () => onFailed(new Error(`Image load error for ${url}`));
-    img.src = url;
-    if (img.complete && img.naturalWidth > 0) {
-      pendingLoads.delete(url);
-      activeImages.set(url, img);
-      return { image: img, failed: false };
-    }
+    void boundProvider.loadImage(url, controller.signal).then(onLoaded, onFailed);
     return { image: null, failed: false };
   };
 
@@ -389,6 +377,8 @@ export function createRadarRenderer(
   const handleContextRestored = () => {
     if (disposed) return;
     contextLost = false;
+    glRestoreFailed = false;
+    textureUploadFailed = false;
     floorsUploadedForState = false;
     if (!glRenderer.handleContextRestored()) {
       glRestoreFailed = true;
@@ -575,6 +565,14 @@ export function createRadarRenderer(
     if (!allFloorsUploaded || !glRenderer.isReady()) {
       glRenderer.endFrame();
       floorsUploadedForState = false;
+      if (!contextLost && !allFloorsUploaded) {
+        textureUploadFailed = true;
+        emitDiagnostic({
+          code: 'webgl-init-failed',
+          message: `Failed to upload WebGL 2 radar map texture for "${mapId}".`,
+          mapId,
+        });
+      }
       syncStatus();
       return;
     }
@@ -1007,13 +1005,19 @@ export function createRadarRenderer(
     }
 
     glRenderer.endFrame();
-    floorsUploadedForState = true;
-    syncStatus();
-    options.onFrameRendered?.({
-      sequence: state.sequence,
-      sampleSequence: state.sampleSequence,
-      mapId: state.mapId,
-    });
+    if (glRenderer.isReady() && !contextLost) {
+      textureUploadFailed = false;
+      floorsUploadedForState = true;
+      syncStatus();
+      options.onFrameRendered?.({
+        sequence: state.sequence,
+        sampleSequence: state.sampleSequence,
+        mapId: state.mapId,
+      });
+    } else {
+      floorsUploadedForState = false;
+      syncStatus();
+    }
   }
 
   return {
