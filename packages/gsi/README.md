@@ -1,9 +1,9 @@
 # @cs2-toolkit/gsi
 
-[![](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
-[![](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
-[![](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
+[![npm version](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
+[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
+[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
 
 Zero-dependency Counter-Strike 2 Game State Integration (GSI) protocol parser, player-view filter, Valve VDF CFG generator, and Node.js HTTP receiver.
 
@@ -61,6 +61,8 @@ const cfg = renderGsiCfg({
 console.log(`Listening on http://${host}:${port}/gsi`);
 console.log(cfg);
 ```
+
+Save the rendered CFG to CS2's config directory as `game/csgo/cfg/gamestate_integration_<name>.cfg` (for example, `gamestate_integration_myapp.cfg`). For long-lived apps, pass an explicit `port` and reuse a persisted `token` so the CFG does not need to be regenerated on restart.
 
 ## Entry Points & API
 

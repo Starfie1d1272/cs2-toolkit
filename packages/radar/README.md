@@ -1,9 +1,9 @@
 # @cs2-toolkit/radar
 
-[![](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)
-[![](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
-[![](<https://img.shields.io/badge/dependencies-1%20(game--data)-blue.svg>)](https://www.npmjs.com/package/@cs2-toolkit/radar)
+[![npm version](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)
+[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
+[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![dependencies](<https://img.shields.io/badge/dependencies-1%20(game--data)-blue.svg>)](https://www.npmjs.com/package/@cs2-toolkit/radar)
 
 Framework-agnostic WebGL 2 Counter-Strike 2 radar renderer, real-time presenter, deterministic replay sampler, and coordinate geometry.
 
@@ -31,7 +31,7 @@ For React applications, sync radar assets (`npx cs2-assets sync --profile radar 
 
 ```tsx
 import { useEffect, useState } from 'react';
-import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import type { MapDefinition } from '@cs2-toolkit/game-data';
 import {
   checkMapAssetCompatibility,
   loadAssetProvider,
@@ -40,7 +40,15 @@ import {
 import { cleanTheme, type RadarViewSource } from '@cs2-toolkit/radar';
 import { RadarView, useRealtimeRadarSource } from '@cs2-toolkit/radar/react';
 
-export function LiveRadar({ feed, paused }: { feed: RadarViewSource; paused?: boolean }) {
+export function LiveRadar({
+  feed,
+  mapDef,
+  paused,
+}: {
+  feed: RadarViewSource;
+  mapDef: MapDefinition;
+  paused?: boolean;
+}) {
   const [provider, setProvider] = useState<RadarAssetProvider | null>(null);
 
   useEffect(() => {
@@ -48,7 +56,6 @@ export function LiveRadar({ feed, paused }: { feed: RadarViewSource; paused?: bo
   }, []);
 
   const radarSource = useRealtimeRadarSource({ source: feed, paused });
-  const mapDef = getMap(getLatestSnapshot(), 'de_mirage')!;
   const compat = provider ? checkMapAssetCompatibility(mapDef, provider) : null;
 
   return (
@@ -116,7 +123,11 @@ const scheduleDraw = () => {
   rafId = requestAnimationFrame((now) => {
     rafId = 0;
     presenter.tick(now, false);
-    renderer.render(presenter.getRenderState(now));
+    const state = presenter.getRenderState(now);
+    renderer.render(state);
+    if (renderer.getStatus() === 'ready' && state.activeMotion) {
+      scheduleDraw();
+    }
   });
 };
 
@@ -129,6 +140,7 @@ const renderer = createRadarRenderer(canvas, {
   onDiagnostic: (diag) => console.warn(diag.code, diag.message),
 });
 
+// Call `presenter.accept(...)` and `scheduleDraw()` whenever a new live frame arrives:
 presenter.accept(
   {
     boundary: 'match-1:round-1',

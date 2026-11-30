@@ -1,9 +1,9 @@
 # @cs2-toolkit/assets
 
-[![](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)
-[![](https://img.shields.io/badge/code%20license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
-[![](<https://img.shields.io/badge/dependencies-1%20(game--data)-blue.svg>)](https://www.npmjs.com/package/@cs2-toolkit/assets)
+[![npm version](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)
+[![code license](https://img.shields.io/badge/code%20license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
+[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![dependencies](<https://img.shields.io/badge/dependencies-1%20(game--data)-blue.svg>)](https://www.npmjs.com/package/@cs2-toolkit/assets)
 
 Competitive Counter-Strike 2 radar maps and equipment SVG icons with build provenance, semantic compatibility checks, shared image loading, and the `cs2-assets` sync/extract CLI.
 
@@ -64,7 +64,8 @@ if (compat.compatible) {
 ### Deployed Trimmed Manifest vs. Bundled Competitive Manifest
 
 - **Deployed / trimmed profile (recommended for web apps)**: Run `cs2-assets sync --profile radar --target public/assets/cs2 --clean` and call `loadAssetProvider({ baseUrl: '/assets/cs2' })`. This serves only the 13 competitive radar PNGs + 7 core radar icons (~1.8 MB) and validates the deployed `manifest.json` at runtime.
-- **Bundled competitive manifest**: Call `createAssetProvider({ baseUrl: '/assets/cs2' })` when you serve the full `competitive` profile (13 radar PNGs + 70 weapon/item SVGs, ~2.5 MB) or already hold a validated `AssetsManifest` in memory.
+- **Bundled competitive manifest**: Call `createAssetProvider({ baseUrl: '/assets/cs2' })` when serving the full `competitive` profile (13 radar PNGs + 70 weapon/item SVGs, ~2.5 MB) with the bundled `COMPETITIVE_ASSETS_MANIFEST`.
+- **Custom in-memory manifest**: Pass your validated `AssetsManifest` explicitly via `createAssetProvider({ manifest, baseUrl: '/assets/cs2' })` so it does not fall back to the bundled manifest.
 
 ### Shared Image Cache Ownership
 
