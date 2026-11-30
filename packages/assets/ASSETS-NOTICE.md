@@ -2,7 +2,7 @@
 
 ## 1. 自有代码与游戏素材的许可隔离
 
-- **自有代码**：`cs2-toolkit` 内的所有原创代码（含 `@cs2-toolkit/assets` 的 TypeScript 运行时、兼容校验、图像加载器与 `cs2-assets` CLI）采用 `MIT OR Apache-2.0` 双许可（见 [LICENSE-MIT](./LICENSE-MIT) 与 [LICENSE-APACHE](./LICENSE-APACHE)）。
+- **自有代码**：`cs2-toolkit` 内的所有原创代码（含 `@cs2-toolkit/assets` 的 TypeScript 运行时、兼容校验、图像加载器与 `cs2-assets` CLI）采用 `MIT OR Apache-2.0` 双许可（见 [LICENSE-MIT](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT) 与 [LICENSE-APACHE](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-APACHE)）。
 - **核心包零二进制隔离**：`@cs2-toolkit/game-data`（纯 JSON）与 `@cs2-toolkit/radar`（纯 TypeScript / WebGL 2 渲染核）保持**零二进制游戏素材**。
 - **Valve / Counter-Strike 2 提取素材**：本仓库 `assets/cs2/` 归档及 `@cs2-toolkit/assets` 随包分发的雷达底图 PNG 与 `vsvg_c` 武器/道具图标 SVG **不适用** `MIT OR Apache-2.0` 代码许可（manifest 中显式标记 `coveredByToolkitCodeLicense: false`、`sourceTier: "valve-extracted"`、`rightsHolder: "Valve Corporation and applicable licensors"`）；相关知识产权、商标与版权归 **Valve Corporation** 及适用权利人所有。
 - **非官方背书声明**：本仓库及 `@cs2-toolkit/assets` 对 Valve 提取素材的归档、分发、工具支持或元数据记录，**不代表也不构成** Valve Corporation 的官方背书、赞助或关联关系。
@@ -22,7 +22,7 @@
 
 ### Build `26879581`（CS2 AppID 730）
 
-- **完整清单**：[assets/cs2/build-26879581/assets-manifest.json](./assets/cs2/build-26879581/assets-manifest.json)（共 158 项：57 张雷达底图 PNG + 101 个设备/图标 SVG；全部雷达条目已记录 `geometricTransform: "none"`）。
+- **完整清单**：[assets/cs2/build-26879581/assets-manifest.json](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/assets/cs2/build-26879581/assets-manifest.json)（共 158 项：57 张雷达底图 PNG + 101 个设备/图标 SVG；全部雷达条目已记录 `geometricTransform: "none"`）。
 - **`@cs2-toolkit/assets` 竞技核心底图（10 张竞技地图 / 13 个 `main` 图层，与 `@cs2-toolkit/game-data@0.1.1` 100% 对齐）**：
 
 | 地图与楼层                | VPK 源路径                                                                               | `vtexSha256`                                                       | `outputSha256` (PNG)                                               |
@@ -41,4 +41,4 @@
 | `de_vertigo` (`default`)  | `game/csgo/pak01_dir.vpk:panorama/images/overheadmaps/de_vertigo_radar_psd.vtex_c`       | `fe1a2e5ceb0c251ee4525a541166de77c9ed733d678e979529c6465274ac8352` | `ad9617e1c98491fbbbef15c5c7a46f66926923f69d6732a9fc9bad23077a302a` |
 | `de_vertigo` (`lower`)    | `game/csgo/pak01_dir.vpk:panorama/images/overheadmaps/de_vertigo_lower_radar_psd.vtex_c` | `8624b80f3adcff621082b279e34e1fb289cff16c02f020f8ac75ecae82839f0f` | `2b6a90f19d3009bd9f97457f99f7d17cde70d2a4793b5db56bff97586c2eadbb` |
 
-- **`@cs2-toolkit/assets` 竞技物品图标**：共 70 个 SVG（按 `@cs2-toolkit/game-data` 物品目录过滤，覆盖全部 7 个雷达核心图标 `weapon_smokegrenade`、`weapon_flashbang`、`weapon_hegrenade`、`weapon_decoy`、`weapon_molotov`、`weapon_incgrenade`、`weapon_c4` 及竞技枪械/匕首/装备），逐项 `vpkPath`、源 `.vsvg_c` SHA-256 与输出 `.svg` SHA-256 均登记于 [assets-manifest.json](./assets/cs2/build-26879581/assets-manifest.json) 与 `@cs2-toolkit/assets/manifest`。
+- **`@cs2-toolkit/assets` 竞技物品图标**：共 70 个 SVG（按 `@cs2-toolkit/game-data` 物品目录过滤，覆盖全部 7 个雷达核心图标 `weapon_smokegrenade`、`weapon_flashbang`、`weapon_hegrenade`、`weapon_decoy`、`weapon_molotov`、`weapon_incgrenade`、`weapon_c4` 及竞技枪械/匕首/装备），逐项 `vpkPath`、源 `.vsvg_c` SHA-256 与输出 `.svg` SHA-256 均登记于 [assets-manifest.json](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/assets/cs2/build-26879581/assets-manifest.json) 与 `@cs2-toolkit/assets/manifest`。

@@ -1,6 +1,7 @@
 # Track 1（Game Data）跨仓库事实调查与 2B 设计基线
 
 > **状态**：**Track 1（M1：单一事实来源）已全部闭环完成**——`@cs2-toolkit/game-data@0.1.1` 已通过 GitHub Actions OIDC Trusted Publishing 正式发布（附 SLSA Provenance），`Mizar`（PR #1068）与 `cs2-roundsense`（PR #25）均已锁定精确版本并删除旧重复事实表。  
+> **文档性质**：历史跨仓调查与设计决策记录；当前公开 API 与接入方式以 [packages/game-data/README.md](../packages/game-data/README.md) 为准。
 > **规范依据**：[SPEC.md](../SPEC.md)（v1.0 冻结基线）与 [AGENTS.md](../AGENTS.md)  
 > **调查范围**：`Mizar`、`cs2-demo-analysis-kit`（DAK）、`cs2-roundsense`、`RivalHub`、`cs2-demo-format`（`cs2df`）  
 > **更新日期**：2026-11-30
@@ -158,7 +159,7 @@ cs2-toolkit/
 | **2C** | **Mizar** 接入 `@cs2-toolkit/game-data@0.1.1` + 删除旧重复表与公式 + 直播/雷达回归                                         | **已完成（Mizar PR #1068 已合并）**                        |
 | **2D** | **RoundSense** 接入 `@cs2-toolkit/game-data@0.1.1` + 删除旧规则/武器表 + 策略回归（完成 SPEC §7.3 闭环）                   | **已完成（RoundSense PR #25 已合并）**                     |
 
-> 2B 不提前发布正式 npm 包；2C 与 2D 先使用同一份候选 tarball 验证，待两个真实消费者全部通过后再正式发版。DAK 迁移（含调整 `scripts/maps-package-smoke.mjs:69` 的零 import 断言）与 `cs2df` 透传 `patch_version` 安排在闭环之后独立推进。注：当前 `buildMap` 校验要求目标快照的 `manifest.gameBuilds` 已声明该 Build，未来遇到「新 Build 但游戏事实未变化、直接复用旧快照」时再按需扩展登记机制。
+> （历史 2A 规划注记：当时采用先候选 tarball 验证再发版；现行仓库发版惯例以 [SPEC.md](../SPEC.md) §7.3 为准，公共包自身校验与独立冒烟通过后即可正式发版，再由下游锁版完成真实集成与旧代码退役。）DAK 迁移（含调整 `scripts/maps-package-smoke.mjs:69` 的零 import 断言）与 `cs2df` 透传 `patch_version` 安排在闭环之后独立推进。注：当前 `buildMap` 校验要求目标快照的 `manifest.gameBuilds` 已声明该 Build，未来遇到「新 Build 但游戏事实未变化、直接复用旧快照」时再按需扩展登记机制。
 
 ### 5.2 首批消费者删代码清单与必须保留的回归测试
 

@@ -1,6 +1,7 @@
 # Track 2（Radar & Assets）跨仓库调研收敛与设计基线
 
-> **状态**：**Track 2A 调研与设计基线已定稿**——所有核心架构与交付决策均已确认，作为 Task 2B–2E 的正式实施基线；不替代 [SPEC.md](../SPEC.md) 的长期规范地位。  
+> **状态**：Track 2B/2C 已正式发布（`@cs2-toolkit/assets@0.1.0`、`@cs2-toolkit/radar@0.1.0`），Track 2D（Mizar #1069、RivalHub #1606）已完成闭环；Track 2E 已并入 DAK 专项独立推进。
+> **文档性质**：历史跨仓调研与架构决策记录，保留原始候选接口与实施计划作为决策依据；当前公开 API 与接入方式以 [assets README](../packages/assets/README.md) 与 [radar README](../packages/radar/README.md) 为准。
 > **规范依据**：[SPEC.md](../SPEC.md)（v1.0 冻结基线）、[AGENTS.md](../AGENTS.md) 与 [ASSETS-NOTICE.md](../ASSETS-NOTICE.md)  
 > **上游前置状态**：Track 1（M1）已全部闭环（`@cs2-toolkit/game-data@0.1.1` 已正式发布，Mizar PR #1068 与 RoundSense PR #25 均已合入）。  
 > **更新日期**：2026-11-30
@@ -159,7 +160,7 @@ Track 1 解决的是多产品重复维护**客观游戏事实**的问题；Track
   1. **仓库全量归档（`assets/cs2/build-<id>/`）**：衔接 Draft PR #3（57 张雷达底图 PNG + 101 个装备/图标 SVG）与 [assets-manifest.json](../assets/cs2/build-26879581/assets-manifest.json)，在本仓库统一维护全量已提取官方素材，避免未来扩展地图时重复解包。
   2. **npm 分级分发**：
      - **`@cs2-toolkit/assets`（默认精简竞技版，预计 ~2.5 MB）**：收录 `game-data` 已校准的 **10 张竞技地图（13 张 `main` 底图 PNG，~1.8 MB）** + **全部竞技局内核心武器/匕首/道具/装备图标（~65 个 SVG，~750 KB）**；剔除 31 张 `alternate` 备用纹理、无校准的非竞技/调试图及约 35 个 Danger Zone/引擎杂项图标。
-     - **`@cs2-toolkit/assets-full`（完整归档版，可选）**：收录仓库全量 57 张雷达底图 + 101 个图标，与精简版共享完全一致的 manifest schema 与 `AssetProvider` 接口。
+     - **`@cs2-toolkit/assets-full`（完整归档版，可选）**：收录仓库全量 57 张雷达底图 + 101 个图标，与精简版共享完全一致的 manifest schema 与 `AssetProvider` 接口。（历史候选方案，未独立发包；实际通过仓库全量归档 `assets/cs2/`、单一 `@cs2-toolkit/assets` 竞技包及 `cs2-assets sync --profile radar|competitive` 满足资源分级需求。）
   3. **产品部署裁剪（`cs2-assets sync --profile ...`）**：下游产品安装 `@cs2-toolkit/assets` 后，可按场景一键同步至自身 `public/` 目录（如 `--profile radar` 仅同步 13 张底图 + 7 个雷达道具/C4 图标约 1.85 MB；`--profile competitive` 同步全部竞技底图与武器图标约 2.5 MB），彻底取代手写复制脚本。
 - **代码与素材许可严格隔离**：`cs2-toolkit` 所有自有代码采用 `MIT OR Apache-2.0`；`@cs2-toolkit/game-data`（纯 JSON）与 `@cs2-toolkit/radar`（纯 TS 渲染核）保持**零二进制素材**；所有 Valve 提取素材仅存在于 `assets/cs2/` 及素材包中，在 `assets-manifest.json` 中显式标记 `coveredByToolkitCodeLicense: false` 与 `rightsHolder: "Valve Corporation and applicable licensors"`，并在 [ASSETS-NOTICE.md](../ASSETS-NOTICE.md) 逐项登记 `buildId`、VPK 源路径与 SHA-256 provenance，明确排除出代码开源许可。
 - **统一命名与身份**：
@@ -235,7 +236,7 @@ Track 2A（本文档冻结）
 
 ## 9. 决策确认记录
 
-1. **官方素材全量入仓 + 分级分发（已拍板）**：官方提取素材（衔接 Draft PR #3）全量归档入本仓库 `assets/cs2/`；npm 分发拆分为默认精简竞技版 `@cs2-toolkit/assets`（10 张已校准竞技图 13 张 `main` 底图 + ~65 个竞技核心武器/道具图标，约 2.5 MB）与可选完整归档版 `@cs2-toolkit/assets-full`（57 图 + 101 图标），并支持 `cs2-assets sync --profile radar|competitive` 按产品裁剪同步。代码许可与 Valve 素材许可通过 `ASSETS-NOTICE.md` 与 `coveredByToolkitCodeLicense: false` 严格隔离，`game-data` 与 `radar` 保持零二进制素材。
+1. **官方素材全量入仓 + 分级分发（已拍板）**：官方提取素材（衔接 Draft PR #3）全量归档入本仓库 `assets/cs2/`；npm 分发拆分为默认精简竞技版 `@cs2-toolkit/assets`（10 张已校准竞技图 13 张 `main` 底图 + ~65 个竞技核心武器/道具图标，约 2.5 MB）与可选完整归档版 `@cs2-toolkit/assets-full`（57 图 + 101 图标），并支持 `cs2-assets sync --profile radar|competitive` 按产品裁剪同步。代码许可与 Valve 素材许可通过 `ASSETS-NOTICE.md` 与 `coveredByToolkitCodeLicense: false` 严格隔离，`game-data` 与 `radar` 保持零二进制素材。（历史候选方案，未独立发包；实际通过仓库全量归档 `assets/cs2/`、单一 `@cs2-toolkit/assets` 竞技包及 `cs2-assets sync --profile radar|competitive` 满足资源分级需求。）
 2. **Mizar 代码重新授权（已拍板）**：待迁入的 `packages/radar-view` 与提取脚本确认可按 `MIT OR Apache-2.0` 重新授权，并在 `THIRD-PARTY-NOTICES.md` 保留 `M3MONs/CS2-HUD` MIT 署名。
 3. **`@mizar-hud/radar-view` 退场方式（已拍板）**：Task 2D 闭环后直接冻结并退役，不维护薄转发过渡壳。
 4. **Source2Viewer-CLI 固定版本（Task 2B 实测核定）**：落地 Task 2B 时结合 Draft PR #3 产物实测确定固定工具链版本并锁版，后续升级独立评估。
