@@ -111,44 +111,45 @@
 
 **硬约束**：代码许可证（`MIT OR Apache-2.0`）永远不覆盖 Valve 游戏美术资产或第三方赛事素材；**仅附带 `NOTICE` 文件并不等于获得第三方素材的分发授权**。
 
-| 素材类别                                                                                                                                                                      | `cs2-toolkit` 处理策略                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 自绘矢量图形 / 程序化 Canvas 绘制                                                                                                                                             | 直接随代码以 `MIT OR Apache-2.0` 分发                                                                                                                                                                                                                                                                                                                                                                                   |
-| 明确拥有开源许可的素材（如 OFL 字体、MIT 图标）                                                                                                                               | 保留原许可与署名后分发                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Valve / CS2 官方提取素材（雷达底图、`vsvg_c` 武器图标）                                                                                                                       | **核心 `game-data` 保持纯 JSON，`radar` 保持零二进制素材**。官方提取素材统一归档于本仓库 `assets/cs2/` 并通过独立素材包（`@cs2-toolkit/assets` 精简竞技版 / `@cs2-toolkit/assets-full` 完整版）提供开箱即用与本地 VPK 提取/同步工具；每份素材必须记录 `buildId`、VPK 路径与 SHA-256 provenance，并在 `ASSETS-NOTICE.md` 与 manifest 中显式标记 `coveredByToolkitCodeLicense: false` 排除出 `MIT OR Apache-2.0` 代码许可 |
-| 第三方字体 / 图标 / 赛事品牌资产及权利不明的第三方图（如 ESL `legend-bold.woff2` 字体、战队 Logo、内置音乐、LexoRadar `overlay4.zip` 来源的 `playerBg.png`、`shootFire.png`） | **未明确许可前严禁迁入 `cs2-toolkit`**。迁移雷达前必须替换掉上述权利不明的素材（留在宿主仓库自行管理，公共包使用程序化绘制与系统/OFL 字体）                                                                                                                                                                                                                                                                             |
+| 素材类别                                                                                                                                                                      | `cs2-toolkit` 处理策略                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 自绘矢量图形 / 程序化 Canvas 绘制                                                                                                                                             | 直接随代码以 `MIT OR Apache-2.0` 分发                                                                                                                                                                                                                 |
+| 明确拥有开源许可的素材（如 OFL 字体、MIT 图标）                                                                                                                               | 保留原许可与署名后分发                                                                                                                                                                                                                                |
+| Valve / CS2 官方提取素材（雷达底图、`vsvg_c` 武器图标）                                                                                                                       | **核心 `game-data` 保持纯 JSON，`radar` 保持零二进制素材**。官方提取素材全量归档于本仓库 `assets/cs2/`，并通过单一独立素材包 `@cs2-toolkit/assets`（默认打包 10 张竞技地图 13 个 main 图层与 70 个竞技物品图标，配合 `cs2-assets sync --profile radar | competitive`裁剪同步及本地 VPK 提取工具）提供开箱即用支持；每份素材必须记录`buildId`、VPK 路径与 SHA-256 provenance，并在 `ASSETS-NOTICE.md`与 manifest 中显式标记`coveredByToolkitCodeLicense: false`排除出`MIT OR Apache-2.0` 代码许可 |
+| 第三方字体 / 图标 / 赛事品牌资产及权利不明的第三方图（如 ESL `legend-bold.woff2` 字体、战队 Logo、内置音乐、LexoRadar `overlay4.zip` 来源的 `playerBg.png`、`shootFire.png`） | **未明确许可前严禁迁入 `cs2-toolkit`**。迁移雷达前必须替换掉上述权利不明的素材（留在宿主仓库自行管理，公共包使用程序化绘制与系统/OFL 字体）                                                                                                           |
 
 ---
 
 ## 6. Monorepo 目录演进（按需生长，不建空壳）
 
-### 6.1 按需生长的初始化骨架
+### 6.1 现行仓库结构（已落地）
 
-仓库坚持按需创建目录，**不建任何空包、空 crate 或多余发布流水线**。Day-1 仅建立工程底座；`data/`、`schemas/`、`packages/game-data/`、`scripts/` 随 Track 1 落地按需创建：
+仓库坚持按需生长，不建空包或空 crate。当前已落地的纯 pnpm / TypeScript Monorepo 结构如下：
 
 ```text
 cs2-toolkit/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── README.md
-├── SPEC.md
-├── AGENTS.md
-├── LICENSE-MIT
-├── LICENSE-APACHE
-├── THIRD-PARTY-NOTICES.md
-├── ASSETS-NOTICE.md
-├── .gitignore
-├── package.json
-└── pnpm-workspace.yaml
+├── .github/workflows/       # ci.yml（Gatekeeper）及 4 套独立 OIDC 发版工作流
+├── assets/cs2/              # Valve 官方提取全量归档与 assets-manifest.json
+├── data/                    # 版本化游戏事实快照（index.json + snapshots/）
+├── docs/                    # 历史跨仓设计与审计记录、原始 Build 核验报告
+├── packages/
+│   ├── game-data/           # @cs2-toolkit/game-data
+│   ├── assets/              # @cs2-toolkit/assets
+│   ├── radar/               # @cs2-toolkit/radar
+│   └── gsi/                 # @cs2-toolkit/gsi
+├── schemas/                 # JSON Schema 契约
+├── scripts/                 # 确定性生成、校验与独立打包冒烟脚本
+├── README.md / README.en.md
+├── SPEC.md / AGENTS.md
+├── LICENSE-MIT / LICENSE-APACHE
+└── ASSETS-NOTICE.md / THIRD-PARTY-NOTICES.md
 ```
 
-### 6.2 稳态扩展结构（仅在出现真实消费者时追加）
+### 6.2 按需扩展边界（仅在出现真实消费者与实测证据时追加）
 
-- `packages/{game-data, assets, radar, gsi}`：随 Track 1–3a 按需加入（`packages/economy` 暂缓独立发包，待第二消费者出现时按需引入）。
-- `crates/{game-data, spatial}` + 根目录 `Cargo.toml`：仅在 Track 4 性能门禁通过或出现真实 Rust 消费者时引入（原 Track 5 `crates/desktop` 已审计取消，短期不引入 Rust 工具链）。
-- `bindings/{wasm, napi, python}`：**仅在有明确非 Rust 消费者时**建设，每个目标语言统一维护一个绑定入口，不为每个 crate 各自建绑定工程。
-- `tools/`：本地 VPK 提取工具、`gsi-recorder`、统一性能基准套件。
+- `packages/economy`：等待第二个真实消费者出现时按需引入。
+- `crates/{game-data, spatial}` + 根目录 `Cargo.toml`：仅在 Track 4 性能门禁通过或出现真实 Rust 消费者时引入（Track 5 已取消）。
+- `bindings/{wasm, napi, python}`：仅在有明确非 Rust 消费者时建设，每个目标语言统一维护一个绑定入口。
 
 ---
 
@@ -173,9 +174,9 @@ cs2-toolkit/
 
 1. 核对原实现行为、边界条件与许可/素材来源；
 2. 在 `cs2-toolkit` 中实现并沉淀 Golden Fixtures；
-3. 打包候选制品（`pnpm pack` tarball / 本地 crate）并跑独立消费者冒烟测试；
-4. 在真实下游仓库（Mizar / DAK / RoundSense / RivalHub）中集成验证；
-5. 发布正式版本，下游仓库锁定精确依赖版本；
+3. 打包制品（`pnpm pack` tarball）并通过 Gatekeeper 全量校验与独立消费者冒烟测试；
+4. 公共包自身检查与独立制品冒烟通过后，即可通过 OIDC 工作流正式发布 npm 版本（必要时可先用候选 tarball 做下游联调）；
+5. 下游仓库（Mizar / DAK / RoundSense / RivalHub）锁定精确正式版本，完成真实集成与回归验证；
 6. **删除**下游仓库中的旧重复实现、过时资源与冗余底层单元测试，**但必须保留产品级集成与行为回归测试**（公共库正确不等于产品集成正确）；
 7. 对已有公开 npm 包（如 `@mizar-hud/radar-view`、`@cs2dak/maps`），保留历史发布版本（不删包），明确采用薄转发过渡或冻结声明，不永久维护两套实现。
 

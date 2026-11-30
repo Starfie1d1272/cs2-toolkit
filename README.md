@@ -2,94 +2,119 @@
 
 # cs2-toolkit
 
-面向 Counter-Strike 2 开发者的模块化、语言中立基础设施 Monorepo。
+[![CI](https://github.com/Starfie1d1272/cs2-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Starfie1d1272/cs2-toolkit/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](./LICENSE-MIT)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-12.23.0-F69220.svg)](https://pnpm.io/)
 
-## 定位与生态关联
+面向 Counter-Strike 2 开发者的共享基础设施，提供版本化游戏数据、官方雷达与装备素材、WebGL 2 实时/回放雷达渲染，以及零依赖 GSI 协议解析与接收器。
 
-`cs2-toolkit` 用于收敛跨产品共享的 CS2 基础能力，避免地图校准、武器与经济常数、雷达绘制、GSI 接收等事实与底座在不同仓库间漂移。主要服务以下生态项目及第三方开发者：
+## 生态架构
 
-- **Mizar**：实时观战与赛事制播
-- **cs2-demo-analysis-kit（DAK）**：赛后 Demo 分析与战术研究
-- **cs2-roundsense**：玩家局内经济助手
-- **RivalHub**：赛事运营与数据平台
-- **cs2df / cs2-headless-observer**：保持独立原生运行时仓库，按需消费 `game-data` 契约与快照
+箭头表示数据流或依赖的供给方向；虚线表示可选素材组合。
 
-架构边界、版本模型与路线图以 [SPEC.md](./SPEC.md) 为准。
-
-## 模块状态与安装
-
-> `@cs2-toolkit/game-data`、`@cs2-toolkit/assets`、`@cs2-toolkit/radar` 与 `@cs2-toolkit/gsi` 均已正式发布至 npm。其余模块按真实下游需求分阶段落地，不提前创建空包。
-
-```bash
-npm install @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar @cs2-toolkit/gsi
-# or
-pnpm add @cs2-toolkit/game-data @cs2-toolkit/assets @cs2-toolkit/radar @cs2-toolkit/gsi
+```mermaid
+flowchart TB
+  subgraph Products["终端产品"]
+    Mizar["Mizar"]
+    RivalHub["RivalHub"]
+    RoundSense["RoundSense"]
+    Studio["DAK Studio"]
+  end
+  subgraph Domain["分析 SDK 与原生运行时"]
+    DAK["cs2-demo-analysis-kit"]
+    Rating["rival-rating"]
+    CS2DF["cs2-demo-format"]
+    Observer["cs2-headless-observer"]
+  end
+  subgraph Toolkit["cs2-toolkit"]
+    Data["game-data"] --> Assets["assets"]
+    Data --> Radar["radar"]
+    Assets -. "可选" .-> Radar
+    GSI["gsi"]
+  end
+  CS2DF --> DAK
+  Rating --> DAK
+  DAK --> Studio
+  DAK --> RivalHub
+  Observer --> Mizar
+  Mizar -->|"实时赛况"| RivalHub
+  Data --> Mizar
+  Radar --> Mizar
+  GSI --> Mizar
+  Radar --> RivalHub
+  Data --> RoundSense
+  GSI --> RoundSense
+  Data --> DAK
+  Assets --> Studio
 ```
 
-| 模块                                             | 定位                                                                    | 当前状态                                                                      |
-| ------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器与经济常数快照（JSON + Schema）                     | 已发布 `0.1.1`（[npm](https://www.npmjs.com/package/@cs2-toolkit/game-data)） |
-| [`@cs2-toolkit/assets`](./packages/assets)       | 独立可选的雷达底图/图标与本地 VPK 提取工具                              | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/assets)）    |
-| [`@cs2-toolkit/radar`](./packages/radar)         | 数据源无关的 WebGL 2 雷达渲染核、回放采样与坐标投影                     | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/radar)）     |
-| [`@cs2-toolkit/gsi`](./packages/gsi)             | 零依赖 GSI 容错解析、视角隔离、CFG 生成与 Node 接收器（`.` / `./node`） | 已发布 `0.1.0`（[npm](https://www.npmjs.com/package/@cs2-toolkit/gsi)）       |
-| `@cs2-toolkit/economy`                           | 确定性经济规则纯函数                                                    | 已收敛暂缓发包（等待第二消费者，先由 RoundSense 内部解耦）                    |
-| `crates/spatial`                                 | DAK 空间算子 Rust 候选（Track 4）                                       | 改道 DAK 内部基线与纯 TS 优化（原 Track 5 `crates/desktop` 已审计取消）       |
+## 公共包
 
-## Quick Start（推荐接入方式）
+四个公共包均已正式发布至 npm，彼此低耦合，可按实际需求独立安装：
 
-先通过 CLI 将雷达底图与核心图标同步到静态资源目录：
+| 包                                               | 职责                                                      | 版本                                                                                                                | 文档                                     |
+| ------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| [`@cs2-toolkit/game-data`](./packages/game-data) | 版本化地图校准、武器/道具元数据与竞技经济常数（零依赖）   | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/game-data)](https://www.npmjs.com/package/@cs2-toolkit/game-data) | [README](./packages/game-data/README.md) |
+| [`@cs2-toolkit/assets`](./packages/assets)       | 竞技雷达底图与装备 SVG 图标、兼容校验、图像加载器与 CLI   | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)       | [README](./packages/assets/README.md)    |
+| [`@cs2-toolkit/radar`](./packages/radar)         | 无框架 WebGL 2 雷达渲染核、实时呈现、回放采样与坐标几何   | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)         | [README](./packages/radar/README.md)     |
+| [`@cs2-toolkit/gsi`](./packages/gsi)             | 零依赖 GSI 容错解析、玩家视角过滤、CFG 生成与 Node 接收器 | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)             | [README](./packages/gsi/README.md)       |
 
-```bash
-npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
-```
+> `@cs2-toolkit/game-data` 与 `@cs2-toolkit/gsi` 为零运行时依赖；`@cs2-toolkit/radar` 与 `@cs2-toolkit/assets` 仅依赖 `@cs2-toolkit/game-data`，`radar` 不强制依赖 `assets`（可注入自定义底图与图标）。
 
-在 React 应用中推荐使用 `loadAssetProvider()` 与 `useRealtimeRadarSource()` 完成资源加载与实时帧接线：
+## 按需安装与快速接入
 
-```tsx
-import { useEffect, useState } from 'react';
-import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
-import {
-  checkMapAssetCompatibility,
-  loadAssetProvider,
-  type RadarAssetProvider,
-} from '@cs2-toolkit/assets';
-import { cleanTheme, type RadarViewSource } from '@cs2-toolkit/radar';
-import { RadarView, useRealtimeRadarSource } from '@cs2-toolkit/radar/react';
+按场景仅安装所需的包，避免引入不必要的二进制素材或框架依赖：
 
-function LiveRadar({ feed, paused }: { feed: RadarViewSource; paused?: boolean }) {
-  const [provider, setProvider] = useState<RadarAssetProvider | null>(null);
+- **查询地图校准、武器价格与经济常数**（无需素材或雷达）：
 
-  useEffect(() => {
-    void loadAssetProvider({ baseUrl: '/assets/cs2' }).then(setProvider);
-  }, []);
+  ```bash
+  npm install @cs2-toolkit/game-data
+  ```
 
-  const radarSource = useRealtimeRadarSource({ source: feed, paused });
-  const mapDef = getMap(getLatestSnapshot(), 'de_mirage')!;
-  const compat = provider ? checkMapAssetCompatibility(mapDef, provider) : null;
+- **解析与接收 CS2 Game State Integration（GSI）**（完全独立，零外部依赖）：
 
-  return (
-    <RadarView
-      source={radarSource}
-      assetProvider={provider}
-      verifiedAssets={compat?.verifiedAssets ?? null}
-      theme={cleanTheme}
-      paused={paused}
-    />
-  );
-}
-```
+  ```bash
+  npm install @cs2-toolkit/gsi
+  ```
 
-- **无头 / 非 React 场景**：可直接使用 `@cs2-toolkit/radar` 的 `createRadarRenderer`、`RealtimePresenter` 与 `ReplaySampler`（零 React 依赖），详见 [packages/radar/README.md](./packages/radar/README.md)。
-- **GSI 协议解析与接收**：`@cs2-toolkit/gsi` 根入口提供纯 JS 解析、`toPlayerView` 与 `renderGsiCfg`（浏览器 / Node 通用），`@cs2-toolkit/gsi/node` 提供 `createGsiReceiver`、Token 校验与双时钟采样，详见 [packages/gsi/README.md](./packages/gsi/README.md)。
+- **构建实时或回放 2D 雷达**（`@cs2-toolkit/assets` 可选，支持改用自定义素材）：
 
-## 开发与轻量检查
+  ```bash
+  npm install @cs2-toolkit/radar @cs2-toolkit/game-data @cs2-toolkit/assets
+  ```
 
-- 环境要求：Node.js `>=24.0.0`（CI 使用 Node 26 LTS），`pnpm@12.23.0`。
+  同步精简雷达底图与核心图标至静态目录：
+
+  ```bash
+  npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
+  ```
+
+各包的完整接入示例与 API 说明请查阅对应 README：[`game-data`](./packages/game-data/README.md) · [`assets`](./packages/assets/README.md) · [`radar`](./packages/radar/README.md) · [`gsi`](./packages/gsi/README.md)。
+
+## 生态项目
+
+- [**Mizar**](https://github.com/Starfie1d1272/Mizar)：CS2 实时观战与赛事制播系统
+- [**cs2-demo-analysis-kit（DAK）**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit)：赛后 Demo 分析 SDK 与 DAK Studio 工作台
+- [**cs2-roundsense**](https://github.com/Starfie1d1272/cs2-roundsense)：基于只读 GSI 的玩家局内经济助手
+- [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)：高校电竞赛事运营与数据平台
+- [**rival-rating**](https://github.com/Starfie1d1272/rival-rating)：RR 评分与 PRISM 打法画像库
+- [**cs2-demo-format（cs2df）**](https://github.com/Starfie1d1272/cs2-demo-format) / [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer)：离线 Demo 导出与无头 GOTV 采集运行时
+
+## 开发与检查
+
+- 环境要求：Node.js `>=24.0.0`（CI 运行 Node 26 LTS），`pnpm@12.23.0`。
 - 安装依赖：`pnpm install`
-- 格式化与检查：`pnpm format`、`pnpm check`
+- 格式化与全量检查：`pnpm format`、`pnpm check`
+
+## 架构与文档
+
+- [SPEC.md](./SPEC.md)：架构边界、版本模型、合规红线与当前状态
+- [AGENTS.md](./AGENTS.md)：工程执行约束与检查流程
+- [docs/](./docs/)：历史跨仓设计、审计决策记录与 [Build 26879581 原始数据核验报告](./docs/evidence/build-26879581/REPORT.md)
 
 ## 许可证与素材边界
 
 - **自有代码**：采用 `MIT OR Apache-2.0` 双许可（见 [LICENSE-MIT](./LICENSE-MIT) 与 [LICENSE-APACHE](./LICENSE-APACHE)）。
-- **Valve / CS2 提取素材**：不属于代码许可范围，权利归 Valve Corporation，详见 [ASSETS-NOTICE.md](./ASSETS-NOTICE.md)。
-- **第三方声明**：宽松许可第三方代码与资源署名记录于 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
+- **Valve / CS2 提取素材**：不属于代码许可范围，权利归 Valve Corporation 及适用权利人所有，详见 [ASSETS-NOTICE.md](./ASSETS-NOTICE.md)。
+- **第三方声明**：宽松许可第三方代码署名记录于 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。
