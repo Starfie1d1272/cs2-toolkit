@@ -9,45 +9,14 @@
 
 Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, and a zero-dependency GSI parser and receiver.
 
-## Ecosystem architecture
+## Package Architecture
 
-Arrows show the direction of data flow or dependency supply; the dashed line denotes optional assets.
-
-```mermaid
-flowchart TB
-  subgraph Products["Products"]
-    Mizar["Mizar"]
-    RivalHub["RivalHub"]
-    RoundSense["RoundSense"]
-    Studio["DAK Studio"]
-  end
-  subgraph Domain["Analysis SDK & native runtimes"]
-    DAK["cs2-demo-analysis-kit"]
-    Rating["rival-rating"]
-    CS2DF["cs2-demo-format"]
-    Observer["cs2-headless-observer"]
-  end
-  subgraph Toolkit["cs2-toolkit"]
-    Data["game-data"] --> Assets["assets"]
-    Data --> Radar["radar"]
-    Assets -. "optional" .-> Radar
-    GSI["gsi"]
-  end
-  CS2DF --> DAK
-  Rating --> DAK
-  DAK --> Studio
-  DAK --> RivalHub
-  Observer --> Mizar
-  Mizar -->|"live feed"| RivalHub
-  Data --> Mizar
-  Radar --> Mizar
-  GSI --> Mizar
-  Radar --> RivalHub
-  Data --> RoundSense
-  GSI --> RoundSense
-  Data --> DAK
-  Assets --> Studio
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-dark.svg" />
+    <img src="./docs/architecture-light.svg" width="100%" alt="cs2-toolkit Package Architecture" />
+  </picture>
+</p>
 
 ## Packages
 
@@ -94,12 +63,14 @@ See each package's README for complete integration examples and API details: [`g
 
 ## Ecosystem
 
-- [**Mizar**](https://github.com/Starfie1d1272/Mizar): Live broadcast and spectator HUD suite
-- [**cs2-demo-analysis-kit (DAK)**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit): Post-match demo analysis SDK and DAK Studio workbench
-- [**cs2-roundsense**](https://github.com/Starfie1d1272/cs2-roundsense): In-game economy assistant built on read-only GSI
-- [**RivalHub**](https://github.com/Starfie1d1272/RivalHub): Collegiate esports tournament operations and statistics platform
-- [**rival-rating**](https://github.com/Starfie1d1272/rival-rating): RR rating and PRISM style profile library
-- [**cs2-demo-format (cs2df)**](https://github.com/Starfie1d1272/cs2-demo-format) / [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer): Native runtimes for offline demo export and headless GOTV capture
+| Product                                                                        | Scope                                                   | Packages Used                            |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------------------------- |
+| [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | Live broadcast and spectator HUD suite                  | `game-data` · `assets` · `radar` · `gsi` |
+| [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | Collegiate esports tournament operations and statistics | `game-data` · `assets` · `radar`         |
+| [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | In-game economy assistant built on read-only GSI        | `game-data` · `gsi`                      |
+| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | Post-match demo analysis SDK and local workbench        | `game-data` · `assets`                   |
+
+Companion domain libraries and native runtimes: [**rival-rating**](https://github.com/Starfie1d1272/rival-rating) (RR rating & PRISM profiles) · [**cs2-demo-format**](https://github.com/Starfie1d1272/cs2-demo-format) (offline demo export contract) · [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer) (headless GOTV client).
 
 ## Development
 

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="100%" role="img" aria-label="cs2-toolkit Package Architecture">
+  <defs>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a371f7"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="500" rx="12" fill="#0d1117"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- Top Outer Frame: cs2-toolkit -->
+    <rect x="24" y="20" width="872" height="298" rx="18" fill="#1c152e" stroke="#8957e5" stroke-width="1.6"/>
+    <text x="460" y="56" text-anchor="middle" fill="#d2a8ff" font-size="22" font-weight="700">cs2-toolkit</text>
+    <text x="460" y="79" text-anchor="middle" fill="#c9a8f5" font-size="13.5" opacity="0.85">Shared foundations for Counter-Strike 2 developers</text>
+
+    <!-- Package Connectors -->
+    <!-- game-data -> assets -->
+    <path d="M 174 222 L 174 191" fill="none" stroke="#a371f7" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+    <!-- game-data -> radar -->
+    <path d="M 446 222 L 446 191" fill="none" stroke="#a371f7" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+    <!-- assets .. radar (optional composition) -->
+    <path d="M 298 144 L 322 144" fill="none" stroke="#a371f7" stroke-width="1.8" stroke-dasharray="4 4"/>
+
+    <!-- Package Nodes -->
+    <!-- assets -->
+    <rect x="50" y="102" width="248" height="84" rx="14" fill="#271d3d" stroke="#8957e5" stroke-width="1.6"/>
+    <text x="174" y="137" text-anchor="middle" fill="#d2a8ff" font-size="18" font-weight="700">assets</text>
+    <text x="174" y="161" text-anchor="middle" fill="#c9a8f5" font-size="12.5" opacity="0.85">Radar maps · Equipment icons</text>
+
+    <!-- radar -->
+    <rect x="322" y="102" width="248" height="84" rx="14" fill="#271d3d" stroke="#8957e5" stroke-width="1.6"/>
+    <text x="446" y="137" text-anchor="middle" fill="#d2a8ff" font-size="18" font-weight="700">radar</text>
+    <text x="446" y="161" text-anchor="middle" fill="#c9a8f5" font-size="12.5" opacity="0.85">Live · Replay · WebGL 2</text>
+
+    <!-- game-data -->
+    <rect x="50" y="222" width="520" height="72" rx="14" fill="#271d3d" stroke="#8957e5" stroke-width="1.6"/>
+    <text x="310" y="253" text-anchor="middle" fill="#d2a8ff" font-size="18" font-weight="700">game-data</text>
+    <text x="310" y="276" text-anchor="middle" fill="#c9a8f5" font-size="12.5" opacity="0.85">Versioned maps · Weapons · Economy constants</text>
+
+    <!-- gsi (standalone) -->
+    <rect x="608" y="102" width="262" height="192" rx="14" fill="#271d3d" stroke="#8957e5" stroke-width="1.6"/>
+    <text x="739" y="165" text-anchor="middle" fill="#d2a8ff" font-size="19" font-weight="700">gsi</text>
+    <text x="739" y="191" text-anchor="middle" fill="#c9a8f5" font-size="12.5" opacity="0.9">Read-only Game State Integration</text>
+    <text x="739" y="220" text-anchor="middle" fill="#c9a8f5" font-size="12" opacity="0.8">Parser · CFG · Receiver</text>
+    <text x="739" y="242" text-anchor="middle" fill="#c9a8f5" font-size="12" opacity="0.8">Zero dependencies</text>
+
+    <!-- Bottom Panel: Product Ecosystem -->
+    <rect x="24" y="340" width="872" height="118" rx="16" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <text x="460" y="368" text-anchor="middle" fill="#8b949e" font-size="13.5" font-weight="600">Built for independent products &amp; the open-source community</text>
+
+    <rect x="42" y="384" width="200" height="56" rx="12" fill="#13233a" stroke="#388bfd" stroke-width="1.8"/>
+    <text x="142" y="418" text-anchor="middle" fill="#79c0ff" font-size="16.5" font-weight="700">Mizar</text>
+
+    <rect x="254" y="384" width="200" height="56" rx="12" fill="#13233a" stroke="#388bfd" stroke-width="1.8"/>
+    <text x="354" y="418" text-anchor="middle" fill="#79c0ff" font-size="16.5" font-weight="700">RivalHub</text>
+
+    <rect x="466" y="384" width="200" height="56" rx="12" fill="#13233a" stroke="#388bfd" stroke-width="1.8"/>
+    <text x="566" y="418" text-anchor="middle" fill="#79c0ff" font-size="16.5" font-weight="700">RoundSense</text>
+
+    <rect x="678" y="384" width="200" height="56" rx="12" fill="#13233a" stroke="#388bfd" stroke-width="1.8"/>
+    <text x="778" y="418" text-anchor="middle" fill="#79c0ff" font-size="16.5" font-weight="700">DAK Studio</text>
+
+    <!-- Footer Caption -->
+    <text x="460" y="483" text-anchor="middle" fill="#8b949e" font-size="12.5">Install only what you need · Independent packages · Shared game facts</text>
+  </g>
+</svg>
