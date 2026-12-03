@@ -1,0 +1,87 @@
+name: Release package
+
+on:
+  workflow_call:
+    inputs:
+      package_name:
+        type: string
+        required: true
+      package_dir:
+        type: string
+        required: true
+      tag_prefix:
+        type: string
+        required: true
+      tarball_prefix:
+        type: string
+        required: true
+
+permissions: { contents: write, id-token: write }
+
+jobs:
+  release:
+    name: Release ${{ inputs.package_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Determine release version and tarball path
+        id: tag
+        env:
+          TAG_PREFIX: ${{ inputs.tag_prefix }}
+          TARBALL_PREFIX: ${{ inputs.tarball_prefix }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" != "$TAG_PREFIX"* ]]; then
+            echo "Tag must start with '$TAG_PREFIX', got: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#"$TAG_PREFIX"}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tarball=dist/$TARBALL_PREFIX-$VERSION.tgz" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify package version and main ancestry
+        env:
+          PACKAGE_DIR: ${{ inputs.package_dir }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          PKG_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.PACKAGE_DIR + '/package.json', 'utf8')).version")"
+          if [ "$PKG_VERSION" != "$VERSION" ]; then
+            echo "Tag version ($VERSION) does not match $PACKAGE_DIR/package.json ($PKG_VERSION)" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Tag $GITHUB_REF_NAME ($(git rev-parse HEAD)) is not an ancestor of origin/main" >&2
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Install dependencies and run repository checks
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        env:
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+        run: npm publish "./$TARBALL" --access public --provenance
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TARBALL: ${{ steps.tag.outputs.tarball }}
+        run: gh release create "$TAG" "$TARBALL" --title "$TAG" --generate-notes
