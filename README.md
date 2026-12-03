@@ -9,45 +9,14 @@
 
 面向 Counter-Strike 2 开发者的共享基础设施，提供版本化游戏数据、官方雷达与装备素材、WebGL 2 实时/回放雷达渲染，以及零依赖 GSI 协议解析与接收器。
 
-## 生态架构
+## 包架构
 
-箭头表示数据流或依赖的供给方向；虚线表示可选素材组合。
-
-```mermaid
-flowchart TB
-  subgraph Products["终端产品"]
-    Mizar["Mizar"]
-    RivalHub["RivalHub"]
-    RoundSense["RoundSense"]
-    Studio["DAK Studio"]
-  end
-  subgraph Domain["分析 SDK 与原生运行时"]
-    DAK["cs2-demo-analysis-kit"]
-    Rating["rival-rating"]
-    CS2DF["cs2-demo-format"]
-    Observer["cs2-headless-observer"]
-  end
-  subgraph Toolkit["cs2-toolkit"]
-    Data["game-data"] --> Assets["assets"]
-    Data --> Radar["radar"]
-    Assets -. "可选" .-> Radar
-    GSI["gsi"]
-  end
-  CS2DF --> DAK
-  Rating --> DAK
-  DAK --> Studio
-  DAK --> RivalHub
-  Observer --> Mizar
-  Mizar -->|"实时赛况"| RivalHub
-  Data --> Mizar
-  Radar --> Mizar
-  GSI --> Mizar
-  Radar --> RivalHub
-  Data --> RoundSense
-  GSI --> RoundSense
-  Data --> DAK
-  Assets --> Studio
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-dark.svg" />
+    <img src="./docs/architecture-light.svg" width="100%" alt="cs2-toolkit Package Architecture" />
+  </picture>
+</p>
 
 ## 公共包
 
@@ -94,12 +63,14 @@ flowchart TB
 
 ## 生态项目
 
-- [**Mizar**](https://github.com/Starfie1d1272/Mizar)：CS2 实时观战与赛事制播系统
-- [**cs2-demo-analysis-kit（DAK）**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit)：赛后 Demo 分析 SDK 与 DAK Studio 工作台
-- [**cs2-roundsense**](https://github.com/Starfie1d1272/cs2-roundsense)：基于只读 GSI 的玩家局内经济助手
-- [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)：高校电竞赛事运营与数据平台
-- [**rival-rating**](https://github.com/Starfie1d1272/rival-rating)：RR 评分与 PRISM 打法画像库
-- [**cs2-demo-format（cs2df）**](https://github.com/Starfie1d1272/cs2-demo-format) / [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer)：离线 Demo 导出与无头 GOTV 采集运行时
+| 产品                                                                           | 定位                            | 已接入包                                 |
+| ------------------------------------------------------------------------------ | ------------------------------- | ---------------------------------------- |
+| [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | CS2 实时观战与赛事制播系统      | `game-data` · `assets` · `radar` · `gsi` |
+| [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | 高校电竞赛事运营与数据平台      | `game-data` · `assets` · `radar`         |
+| [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | 基于只读 GSI 的玩家局内经济助手 | `game-data` · `gsi`                      |
+| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | 赛后 Demo 分析 SDK 与本地工作台 | `game-data` · `assets`                   |
+
+其他配套领域库与原生运行时：[**rival-rating**](https://github.com/Starfie1d1272/rival-rating)（RR 评分与 PRISM 画像）· [**cs2-demo-format**](https://github.com/Starfie1d1272/cs2-demo-format)（离线 Demo 导出契约）· [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer)（无头 GOTV 采集客户端）。
 
 ## 开发与检查
 
