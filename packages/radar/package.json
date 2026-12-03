@@ -70,8 +70,8 @@
   },
   "devDependencies": {
     "@cs2-toolkit/assets": "workspace:*",
-    "@types/react": "^19.1.0",
-    "react": "^19.1.0"
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

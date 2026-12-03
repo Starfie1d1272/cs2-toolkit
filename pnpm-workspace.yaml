@@ -3,3 +3,10 @@ packages:
 
 allowBuilds:
   esbuild: false
+
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+blockExoticSubdeps: true
+verifyDepsBeforeRun: error
