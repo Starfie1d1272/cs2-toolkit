@@ -5,7 +5,7 @@
 [![CI](https://github.com/Starfie1d1272/cs2-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Starfie1d1272/cs2-toolkit/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](./LICENSE-MIT)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
-[![pnpm](https://img.shields.io/badge/pnpm-12.23.0-F69220.svg)](https://pnpm.io/)
+[![pnpm](https://img.shields.io/badge/pnpm-12.25.1-F69220.svg)](https://pnpm.io/)
 
 Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, and a zero-dependency GSI parser and receiver.
 
@@ -103,7 +103,7 @@ See each package's README for complete integration examples and API details: [`g
 
 ## Development
 
-- Requirements: Node.js `>=24.0.0` (CI runs Node 26 LTS), `pnpm@12.23.0`.
+- Development: Node.js `26.14.0`, `pnpm@12.25.1`.
 - Install dependencies: `pnpm install`
 - Format and verify: `pnpm format`, `pnpm check`
 
