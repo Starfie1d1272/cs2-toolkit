@@ -76,12 +76,13 @@ export function LiveRadar({
 - `@cs2-toolkit/radar` — Core WebGL 2 renderer and state engines (zero React dependency, zero binary assets):
   - `createRadarRenderer` — Instanced WebGL 2 renderer with explicit `render`, `resize`, `setMapResources`, `setTheme`, `clear`, `getStatus`, and `dispose`.
   - `RealtimePresenter` — Bounded live-stream presentation engine (linear interpolation, bounded extrapolation, discontinuity resets).
-  - `ReplaySampler` & `sampleReplayState` — Deterministic, path-independent replay state sampler with zero extrapolation.
-  - `cleanTheme`, `broadcastTheme`, `resolveTheme`, `createRadarMapInfo`, and `RADAR_CORE_ICON_IDS`.
+  - `ReplaySampler` & `sampleReplayState` — Deterministic, path-independent replay state sampler with zero extrapolation and configurable `ReplaySampleOptions`.
+  - `createUrlRadarAssetBinding` — Self-contained custom-URL asset binding factory (`UrlRadarAssetBindingOptions` → `UrlRadarAssetBinding`) with `AbortSignal` support and single-floor fallback.
+  - `cleanTheme`, `broadcastTheme`, `resolveTheme`, `RadarThemePresentation`, `createRadarMapInfo`, and `RADAR_CORE_ICON_IDS`.
 - `@cs2-toolkit/radar/react` — Optional React wrapper (`<RadarView>`) and `useRealtimeRadarSource` hook (`react >= 18`).
 - `@cs2-toolkit/radar/geometry` — Forward projection (`worldToCanvasPoint`, `radarCanvasPoint`, `radarCanvasRadius`), layout presets (`resolveRadarCanvasPlacement`, `resolveRadarSiteBadges`), inverse pointer picking (`clientPointToNormalized`), and re-exported `@cs2-toolkit/game-data` math helpers.
 
-## Usage & Behavior
+## Realtime Integration
 
 ### React `useRealtimeRadarSource` Input & Pause Semantics
 
@@ -158,9 +159,9 @@ scheduleDraw();
 // On teardown: if (rafId !== 0) cancelAnimationFrame(rafId); renderer.dispose();
 ```
 
-### Deterministic Demo Replay (`ReplaySampler`)
+## Deterministic Demo Replay
 
-`ReplaySampler` produces identical `RadarRenderState` whether played sequentially or seeked directly to any timestamp, with zero extrapolation:
+`ReplaySampler` produces identical `RadarRenderState` whether played sequentially or seeked directly to any timestamp, with zero extrapolation of player positions while advancing active timed effects and flashes naturally:
 
 ```ts
 import { getMap, resolveSnapshot } from '@cs2-toolkit/game-data';
@@ -196,7 +197,144 @@ const renderState = sampler.sample(62.5);
 // Pass `renderState` directly to `renderer.render(renderState)` or `<RadarView state={renderState} />`
 ```
 
-### Coordinate Projection & Pointer Picking (`@cs2-toolkit/radar/geometry`)
+## Custom URL Assets
+
+When hosting your own radar map images without `@cs2-toolkit/assets`, use `createUrlRadarAssetBinding()` to construct a self-contained `{ mapInfo, provider, verifiedAssets }` binding with `AbortSignal`-aware image loading:
+
+```ts
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import {
+  ReplaySampler,
+  createRadarMapInfo,
+  createRadarRenderer,
+  createUrlRadarAssetBinding,
+  type RadarReplayTimeline,
+} from '@cs2-toolkit/radar';
+
+const nuke = getMap(getLatestSnapshot(), 'de_nuke')!;
+const binding = createUrlRadarAssetBinding({
+  mapInfo: createRadarMapInfo(nuke),
+  defaultUrl: '/maps/de_nuke_radar.png',
+  // Omit `lowerUrl` (or pass null) to converge cleanly to single-floor mode:
+  lowerUrl: '/maps/de_nuke_lower_radar.png',
+  // Defaults to 'anonymous' for WebGL texture uploads; pass null to omit crossOrigin:
+  crossOrigin: 'anonymous',
+});
+
+const timeline: RadarReplayTimeline = {
+  mapId: binding.mapInfo.mapId,
+  mapInfo: binding.mapInfo,
+  samples: [],
+};
+
+const sampler = new ReplaySampler(timeline);
+const canvas = document.querySelector('canvas')!;
+const renderer = createRadarRenderer(canvas, {
+  assetProvider: binding.provider,
+  verifiedAssets: binding.verifiedAssets,
+});
+
+renderer.render(sampler.sample(0));
+```
+
+- **Single-floor fallback contract**: If a dual-floor map (`mapInfo.requiredFloors` includes `'lower'`) omits `lowerUrl` (or passes `null`), `createUrlRadarAssetBinding()` converges the returned `binding.mapInfo.requiredFloors` to `['default']` and `binding.mapInfo.layers` to `['single']` (mirrored in `binding.verifiedAssets.requiredFloors`). Always pass `binding.mapInfo` to your `ReplaySampler`, `RealtimePresenter`, or `RadarViewFrame` so asset loading, sampling, WebGL rendering, and SVG overlays share one consistent floor contract.
+- **Procedural icon fallback**: The generated `binding.provider.getItemIconAsset()` returns `null`, so the renderer draws built-in procedural fallbacks for utility and C4 markers unless you wrap or supply a custom `RadarAssetProvider`.
+
+## Presentation Configuration
+
+`RadarTheme.presentation` (`RadarThemePresentation`) controls visual density and indicator styles without changing geometry or data semantics. Pass partial overrides via `resolveTheme({ presentation: { ... } })`:
+
+| Option                | Allowed Values                      | Default    | Behavior                                                                                                              |
+| --------------------- | ----------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `playerScale`         | Positive number (clamped `>= 0.25`) | `1`        | Scales player markers, facing arrows, death `X`, observed ring, muzzle flash, damage arc, and labels                  |
+| `entityFloorEmphasis` | `'active' \| 'equal'`               | `'active'` | `'active'` dims off-floor entities on dual-floor maps; `'equal'` renders all floors at uniform opacity                |
+| `defuseKitStyle`      | `'none' \| 'text' \| 'icon'`        | `'none'`   | Renders a kit badge on players with `hasDefuseKit: true` (`'icon'` uses `item_defuser`, falls back to `'kit'` pill)   |
+| `smokeTimerStyle`     | `'ring' \| 'seconds' \| 'both'`     | `'ring'`   | Displays smoke remaining duration as a radial ring, rounded-up seconds counter, or both                               |
+| `bombStyle`           | `'icon' \| 'badge'`                 | `'icon'`   | `'icon'` draws a dark-backed state ring + `weapon_c4` icon; `'badge'` draws state pills (`C4`, `✓ C4`, `BOOM`, `C4✕`) |
+| `projectileOutline`   | `'none' \| 'subtle' \| 'medium'`    | `'none'`   | Adds a colored backing ring around in-flight grenade icons for readability on bright radar backgrounds                |
+
+Example configuring an analysis/replay theme with equal dual-floor brightness:
+
+```ts
+import { resolveTheme } from '@cs2-toolkit/radar';
+
+const replayTheme = resolveTheme({
+  layout: 'clean',
+  siteBadges: false,
+  artwork: {
+    activeFloorAlpha: 0.86,
+    inactiveFloorAlpha: 0.86,
+    unknownFloorAlpha: 0.86,
+  },
+  presentation: {
+    playerScale: 0.72,
+    entityFloorEmphasis: 'equal',
+    defuseKitStyle: 'text',
+    smokeTimerStyle: 'seconds',
+    bombStyle: 'badge',
+    projectileOutline: 'subtle',
+  },
+});
+```
+
+> **Dual-floor equal brightness**: To keep both floors equally bright on multi-layer maps (such as `de_nuke` or `de_vertigo`), configure **both** `artwork` floor alphas (`activeFloorAlpha`, `inactiveFloorAlpha`, `unknownFloorAlpha`) **and** `presentation.entityFloorEmphasis: 'equal'`. Setting only one leaves either the background map or the entities dimmed on the inactive floor.
+
+## Replay Sampling Options
+
+`sampleReplayState(timeline, presentationTimeMs, options)` and `new ReplaySampler(timeline, defaultOptions)` accept `ReplaySampleOptions`:
+
+| Option                | Type                        | Default     | Behavior                                                                                                    |
+| --------------------- | --------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
+| `autoZoom`            | `boolean`                   | `false`     | Fits the viewport around alive players (up to `2.5x` zoom)                                                  |
+| `reducedMotion`       | `boolean`                   | `false`     | Disables inter-sample interpolation, pulse animations, smoke enter fade, and `grenade-detonate` exit bursts |
+| `resolveMap`          | `RadarMapResolver`          | `undefined` | Resolves `RadarMapInfo` when `timeline.mapInfo` is omitted                                                  |
+| `activeLayerOverride` | `MapLayer \| null`          | `undefined` | Overrides `sample.activeLayer` for floor emphasis and active-layer output                                   |
+| `showGrenades`        | `boolean`                   | `true`      | Set to `false` to omit grenades and `grenade-detonate` exit effects from the sampled `RadarRenderState`     |
+| `grenadeTrailMode`    | `'short' \| 'full-history'` | `'short'`   | `'short'` simplifies trails to at most 64 points; `'full-history'` keeps every continuous trajectory point  |
+
+## Player, Utility & Bomb Input Semantics
+
+### Player Colors, Defuse Kits & Flash Precedence
+
+- **Custom player color (`RadarPlayer.color`)**: Optional Hex/RGB override for player markers, facing arrows, death `X`, and owned utility trails/outlines/timers. Bomb carriers still render their marker fill with `theme.colors.bombCarrier`.
+- **Defuse kit (`RadarPlayer.hasDefuseKit`)**: Rendered when `true` and `theme.presentation.defuseKitStyle !== 'none'`.
+- **Flash state resolution** (strict precedence order):
+  1. `flashAmount` (`0`–`255`): normalized to `flashRatio = clamp(flashAmount / 255, 0, 1)`, `flashed = flashRatio > 0`. Linearly interpolated between continuous samples in `ReplaySampler`.
+  2. `flashRemainingSeconds`: used when `flashAmount` is absent. In `ReplaySampler`, elapsed time since the bracketing sample is subtracted automatically; `flashed = remaining > 0`, `flashRatio = flashed ? 0.78 : 0`.
+  3. `flashed` (`boolean`): fallback when both numeric fields are absent (`flashRatio = flashed ? 0.78 : 0`).
+
+### Utility Duration, Color Override & Approximate Inferno
+
+- **Actual effect duration (`RadarUtility.effectDurationSeconds`)**: When provided as a finite positive number, overrides the default duration for both smoke countdowns (`smokeRemainingRatio` / `smokeRemainingSeconds`) and `effect` → `terminal` expiration. Defaults when omitted: `smoke` / `smokegrenade` = `20s`, `molotov` / `inferno` = `7s`, `incgrenade` / `incendiary` = `5.5s`, `decoy` = `15s`.
+- **Color override (`RadarUtility.color`)**: Optional Hex/RGB override for projectile trails, `projectileOutline`, smoke timers, and inferno owner dots. Falls back to the owner's `RadarPlayer.color`, then the side theme color.
+- **Approximate inferno fallback**: When an `inferno` has `flames: []` and a non-null `position`, it is treated as `'terminal'` by default (so ended live fires are never rendered as active). If a host explicitly sets `phase: 'effect'` with `flames: []` and a valid `position`, `infernoApproximate` is set to `true` and the renderer draws an approximate circular flame zone at `position`.
+
+### C4 (`RadarBomb`) `stateSinceMs` & Realtime vs. Replay Lifecycle
+
+- **Rendered states**: `'dropped'`, `'planted'`, `'defusing'`, `'defused'`, and `'exploded'` render a bomb marker on the radar (`'carried'` and `'planting'` highlight the carrying player via `sourcePlayerId`).
+- **Deterministic replay (`ReplaySampler`)**: Set `RadarBomb.stateSinceMs` to the playback timestamp (in the same millisecond domain as `presentationTimeMs`) when `'exploded'` began. The sampler sets `exploding: true` while `0 <= presentationTimeMs - stateSinceMs < 2000`, then transitions to the extinguished `'exploded'` appearance (or immediately if `stateSinceMs` is omitted).
+- **Live stream (`RealtimePresenter`)**: Tracks terminal-state entry time internally when `bomb.state` transitions into `'defused'` or `'exploded'` (preserving it across sampling discontinuities within the same boundary). Both `'defused'` and `'exploded'` remain visible until the host clears or changes the bomb state, with a `2000ms` `exploding: true` burst window upon entering `'exploded'`.
+
+## Migrating from 0.1.x to 0.2.x
+
+Most consumers using `resolveTheme()`, `ReplaySampler`, and `RealtimePresenter` can upgrade without code changes because all new fields on `RadarPlayer`, `RadarUtility`, `RadarBomb`, `RadarThemeInput`, and `ReplaySampleOptions` are optional.
+
+### TypeScript Breaking Changes (Manual Object Constructors)
+
+If your code constructs full theme or render-state objects directly instead of using `resolveTheme()`, `ReplaySampler`, or `RealtimePresenter`, update them for these newly required fields:
+
+- `RadarTheme`: added required `presentation: RadarThemePresentation`.
+- `RadarThemeColors`: added required `bombDefused`, `bombExploded`, `bombExploding`, `bombDropped`, `defuseKitBg`, `defuseKitText`, and `defuseKitStroke` (default `bombPlanted` also changed from `#f06f6f` to `#ff2d20`).
+- `RadarRenderPlayer`: added required `color: string | null`, `hasDefuseKit: boolean`, and `flashed: boolean`.
+- `RadarRenderGrenade` & `RadarRenderExit`: added required `color: string | null`, `smokeRemainingSeconds: number | null`, and `infernoApproximate: boolean`.
+- `RadarRenderBomb`: added optional `pulsePhase?: number` and `exploding?: boolean`.
+
+### Intentional Visual & Behavioral Changes
+
+- **Default C4 rendering (`bombStyle: 'icon'`)**: Now renders a dark high-contrast circular backing with a state-colored ring (and an animated pulse ring for `planted`, `defusing`, and `exploding`) around the `weapon_c4` icon or procedural fallback rather than an unbacked icon.
+- **Realtime C4 terminal lifecycle**: `RealtimePresenter` keeps `'defused'` and `'exploded'` bomb markers visible until the host clears or changes the bomb state (instead of fading them out after `180ms`), with a `2000ms` `exploding` highlight window when entering `'exploded'`.
+
+## Coordinate Projection & Pointer Picking (`@cs2-toolkit/radar/geometry`)
 
 ```ts
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
@@ -223,7 +361,7 @@ const picked = clientPointToNormalized(
 );
 ```
 
-### Resource Lifecycle & Diagnostics
+## Resource Lifecycle & Diagnostics
 
 - **GPU texture ownership**: Each `createRadarRenderer` instance owns a private WebGL 2 texture cache; call `renderer.dispose()` on teardown.
 - **Graceful WebGL 2 degradation**: Monitor `onStatusChange` (`'loading' | 'ready' | 'recovering' | 'unavailable'`) and `onDiagnostic` (`'webgl-unavailable'`, `'webgl-init-failed'`, `'webgl-context-lost'`, `'unsupported-map'`, `'map-calibration-mismatch'`, `'asset-load-failed'`) to fall back cleanly in environments without WebGL 2.
@@ -231,7 +369,7 @@ const picked = clientPointToNormalized(
 ## Scope & Compatibility
 
 - **Dependencies**: Depends only on `@cs2-toolkit/game-data`; `react >= 18.0.0` is an optional peer dependency; `@cs2-toolkit/assets` is optional.
-- **Zero binary assets**: Ships pure TypeScript/WebGL 2 rendering code only. Hosts inject official or custom artwork via `RadarAssetProvider`.
+- **Zero binary assets**: Ships pure TypeScript/WebGL 2 rendering code only. Hosts inject official or custom artwork via `RadarAssetProvider` or `createUrlRadarAssetBinding()`.
 - **Host-owned concerns**: Network transport, replay playback controls, match lifecycle, and tactical analytics stay in the host application.
 
 ## License
