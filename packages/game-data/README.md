@@ -54,7 +54,7 @@ if (resolved.status === 'exact') {
 
 - **Snapshot resolution**: `resolveSnapshot`, `getLatestSnapshot`, `getSnapshotIndex`, `SnapshotConflictError`, `SnapshotNotFoundError`.
 - **Maps & pure geometry**: `resolveMapId`, `getMap`, `getMapPools`, `worldToNormalized`, `normalizedToReferencePixel`, `classifyMapLayer`, `isMapRadarCompatible`.
-- **Items & aliases**: `resolveItemId`, `getItem` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
+- **Items & aliases**: `resolveItemId`, `getItem`, `getItemDisplayName` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, canonical English display names, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
 - **Competitive economy**: `getCompetitiveRules`, `getLossBonus`.
 
 All snapshots are inlined and deeply frozen at module initialization with zero filesystem (`node:fs`) or network access at runtime.
@@ -78,6 +78,22 @@ All snapshots are inlined and deeply frozen at module initialization with zero f
 - **Historical mode** (`mode: 'historical'`): Matches an explicit `revision` or `gameBuild` against bundled snapshots. Returns `'exact'` (`matchedBy: 'revision' | 'gameBuild'`) when found, `'known-build-missing'` for recognized builds without a bundled snapshot, or `'unknown'` when unrecognized. Passing both `revision` and `gameBuild` when they disagree throws `SnapshotConflictError`.
 - **Realtime mode** (`mode: 'realtime'`): Attempts exact matching first; only falls back to the latest bundled snapshot (`'realtime-fallback'`) when `allowRealtimeFallback: true` is explicitly passed (defaults to `false`).
 
+### Item Display Names (`getItemDisplayName`)
+
+```ts
+import { getItemDisplayName, getLatestSnapshot } from '@cs2-toolkit/game-data';
+
+const snapshot = getLatestSnapshot();
+getItemDisplayName(snapshot, 'm4a1_silencer'); // 'M4A1-S'
+getItemDisplayName(snapshot, 'deserteagle', 'demo'); // 'Desert Eagle'
+getItemDisplayName(snapshot, 7, 'itemDefinitionId'); // 'AK-47'
+getItemDisplayName(snapshot, 'unknown_weapon'); // null
+```
+
+- **Parameters**: `(snapshot: GameDataSnapshot, id: string | number, source?: ItemAliasSource)` (`source` defaults to `'auto'`).
+- **Return contract**: Returns the canonical English display name (`string`), or `null` if `id` does not resolve to an item in `snapshot` or has no maintained display name (fallback formatting and localized/product labels stay in the host).
+- **Version semantics**: `snapshot` governs whether an item exists and how aliases/IDs resolve; the English display name catalog itself is maintained at the SDK level (verified against Valve `items_game.txt` and `csgo_english.txt` for Build `26879581`) rather than covered by historical snapshot `contentSha256`.
+
 ### Map Geometry & Radar Compatibility Hashes
 
 - Pure math helpers (`worldToNormalized`, `normalizedToReferencePixel`, `classifyMapLayer`) accept minimal calibration fields as well as full `map.calibration`. `worldToNormalized` returns unclamped `0–1` coordinates so hosts can apply their own bounds policies.
@@ -89,7 +105,7 @@ All snapshots are inlined and deeply frozen at module initialization with zero f
 ## Scope & Compatibility
 
 - **Dependencies**: Zero runtime dependencies (`sideEffects: false`, ESM-only).
-- **Objective facts only**: Contains verified Valve map calibrations, weapon/item metadata, and official Competitive Bomb Defusal constants. Product-specific strategy thresholds, UI labels, and buy heuristics are intentionally excluded.
+- **Objective facts only**: Contains verified Valve map calibrations, weapon/item metadata, canonical English item names, and official Competitive Bomb Defusal constants. Product-specific strategy thresholds, localized/product-specific UI labels, and buy heuristics are intentionally excluded.
 - **No Valve image assets**: Contains pure structured data only; compiled radar textures, PNGs, and SVG icons are not bundled.
 - **Historical fidelity**: Historical demos are never silently re-evaluated against newer patch rules—missing builds are reported explicitly instead of fabricating or back-porting rules.
 

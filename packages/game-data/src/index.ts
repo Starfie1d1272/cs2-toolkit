@@ -44,6 +44,6 @@ export {
   worldToNormalized,
 } from './maps.js';
 
-export { getItem, resolveItemId } from './items.js';
+export { getItem, getItemDisplayName, resolveItemId } from './items.js';
 
 export { getCompetitiveRules, getLossBonus } from './competitive.js';

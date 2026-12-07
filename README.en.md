@@ -68,7 +68,7 @@ See each package's README for complete integration examples and API details: [`g
 | [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | Live broadcast and spectator HUD suite                  | `game-data` · `assets` · `radar` · `gsi` |
 | [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | Collegiate esports tournament operations and statistics | `game-data` · `assets` · `radar`         |
 | [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | In-game economy assistant built on read-only GSI        | `game-data` · `gsi`                      |
-| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | Post-match demo analysis SDK and local workbench        | `game-data` · `assets`                   |
+| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | Post-match demo analysis SDK and local workbench        | `game-data` · `assets` · `radar`         |
 
 Companion domain libraries and native runtimes: [**rival-rating**](https://github.com/Starfie1d1272/rival-rating) (RR rating & PRISM profiles) · [**cs2-demo-format**](https://github.com/Starfie1d1272/cs2-demo-format) (offline demo export contract) · [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer) (headless GOTV client).
 

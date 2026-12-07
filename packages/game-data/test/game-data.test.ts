@@ -5,6 +5,7 @@ import {
   classifyMapLayer,
   getCompetitiveRules,
   getItem,
+  getItemDisplayName,
   getLatestSnapshot,
   getLossBonus,
   getMap,
@@ -331,11 +332,64 @@ describe('@cs2-toolkit/game-data', () => {
       expect(resolveItemId(latest, 'zeus', 'short')).toBe('weapon_taser');
       expect(resolveItemId(latest, 'ak')).toBe('weapon_ak47');
 
+      expect(resolveItemId(latest, 'deserteagle', 'demo')).toBe('weapon_deagle');
+
       // Prototype keys & non-items never match
       expect(resolveItemId(latest, 'inferno')).toBeNull();
       expect(resolveItemId(latest, 'planted_c4')).toBeNull();
       expect(resolveItemId(latest, 'constructor')).toBeNull();
       expect(resolveItemId(latest, 'nonexistent_weapon_999')).toBeNull();
+    });
+
+    it('resolves canonical English display names across all bundled snapshots, aliases, and null contracts', () => {
+      for (const rev of index.revisions) {
+        const res = resolveSnapshot({ mode: 'historical', revision: rev.revision });
+        expect(res.status).toBe('exact');
+        if (res.status !== 'exact') continue;
+        for (const item of Object.values(res.snapshot.items.items)) {
+          const name = getItemDisplayName(res.snapshot, item.id);
+          expect(name, `Missing display name for ${item.id} in ${rev.revision}`).toBeTruthy();
+          expect(name).not.toBe(item.id);
+        }
+      }
+      expect(getItemDisplayName(latest, 'ak47')).toBe('AK-47');
+      expect(getItemDisplayName(latest, 'm4a4')).toBe('M4A4');
+      expect(getItemDisplayName(latest, 'm4a1')).toBe('M4A4');
+      expect(getItemDisplayName(latest, 'm4a1_silencer')).toBe('M4A1-S');
+      expect(getItemDisplayName(latest, 'sg553')).toBe('SG 553');
+      expect(getItemDisplayName(latest, 'galil')).toBe('Galil AR');
+      expect(getItemDisplayName(latest, 'deserteagle')).toBe('Desert Eagle');
+      expect(getItemDisplayName(latest, 'deserteagle', 'demo')).toBe('Desert Eagle');
+      expect(getItemDisplayName(latest, 'usp')).toBe('USP-S');
+      expect(getItemDisplayName(latest, 'p2000')).toBe('P2000');
+      expect(getItemDisplayName(latest, 'cz75')).toBe('CZ75-Auto');
+      expect(getItemDisplayName(latest, 'elite')).toBe('Dual Berettas');
+      expect(getItemDisplayName(latest, 'zeus')).toBe('Zeus x27');
+      expect(getItemDisplayName(latest, 'hegrenade')).toBe('HE Grenade');
+      expect(getItemDisplayName(latest, 'c4')).toBe('C4');
+      expect(getItemDisplayName(latest, 'item_assaultsuit')).toBe('Kevlar & Helmet');
+      expect(getItemDisplayName(latest, 'weapon_knifegg')).toBe('Gold Knife');
+      expect(getItemDisplayName(latest, 7, 'itemDefinitionId')).toBe('AK-47');
+      expect(getItemDisplayName(latest, 'unknown_weapon')).toBeNull();
+
+      // Target-existence check for extra demo alias & null contract for unmaintained item IDs
+      const withoutDeagle = {
+        ...latest,
+        items: {
+          ...latest.items,
+          items: {
+            ...Object.fromEntries(
+              Object.entries(latest.items.items).filter(([k]) => k !== 'weapon_deagle'),
+            ),
+            weapon_custom_unmaintained: {
+              ...latest.items.items.weapon_ak47!,
+              id: 'weapon_custom_unmaintained',
+            },
+          },
+        },
+      };
+      expect(resolveItemId(withoutDeagle, 'deserteagle', 'demo')).toBeNull();
+      expect(getItemDisplayName(withoutDeagle, 'weapon_custom_unmaintained')).toBeNull();
     });
 
     it('uses buyTeams and limits mutuallyExclusiveWith to verified incendiary pair', () => {
