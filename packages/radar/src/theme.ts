@@ -85,14 +85,14 @@ const DEFAULT_COLORS: RadarThemeColors = Object.freeze({
   t: '#f2bd4f',
   unknownSide: '#aab4c0',
   bombCarrier: '#f06f6f',
-  bombPlanted: '#f06f6f',
-  bombDefused: '#4ade80',
-  bombExploded: '#8b95a5',
-  bombExploding: '#ff3b30',
-  bombDropped: '#f2bd4f',
-  defuseKitBg: '#0b1119',
-  defuseKitText: '#6aa8ff',
-  defuseKitStroke: '#6aa8ff',
+  bombPlanted: '#ff2d20',
+  bombDefused: '#16a34a',
+  bombExploded: '#4b5563',
+  bombExploding: '#ea580c',
+  bombDropped: '#d97706',
+  defuseKitBg: '#0b1622',
+  defuseKitText: '#7dd3fc',
+  defuseKitStroke: '#38bdf8',
   observedRing: '#ffffff',
   playerOutline: '#f3f6fa',
   playerStroke: '#0b1119',
@@ -161,6 +161,11 @@ export function resolveTheme(
   base: RadarTheme = cleanTheme,
 ): RadarTheme {
   if (!input) return base;
+  const rawScale = input.presentation?.playerScale;
+  const normalizedScale =
+    rawScale !== undefined && Number.isFinite(rawScale) && rawScale > 0
+      ? Math.max(0.25, rawScale)
+      : base.presentation.playerScale;
   return {
     id: input.id ?? base.id,
     layout: input.layout ?? base.layout,
@@ -170,7 +175,7 @@ export function resolveTheme(
     typography: input.typography ? { ...base.typography, ...input.typography } : base.typography,
     artwork: input.artwork ? { ...base.artwork, ...input.artwork } : base.artwork,
     presentation: input.presentation
-      ? { ...base.presentation, ...input.presentation }
+      ? { ...base.presentation, ...input.presentation, playerScale: normalizedScale }
       : base.presentation,
   };
 }

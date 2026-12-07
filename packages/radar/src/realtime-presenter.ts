@@ -169,6 +169,22 @@ export function resolveEffectDurationSeconds(
   return defaultEffectDurationSeconds(grenade.kind);
 }
 
+export function resolvePlayerFlash(
+  player: Pick<RadarPlayer, 'flashAmount' | 'flashRemainingSeconds' | 'flashed'>,
+  elapsedExtraSec = 0,
+): { readonly flashed: boolean; readonly flashRatio: number } {
+  if (player.flashAmount != null) {
+    const flashRatio = Math.min(1, Math.max(0, player.flashAmount / 255));
+    return { flashed: flashRatio > 0, flashRatio };
+  }
+  if (player.flashRemainingSeconds != null) {
+    const flashed = player.flashRemainingSeconds - elapsedExtraSec > 0;
+    return { flashed, flashRatio: flashed ? 0.78 : 0 };
+  }
+  const flashed = player.flashed === true;
+  return { flashed, flashRatio: flashed ? 0.78 : 0 };
+}
+
 export function smokeRemaining(
   effectTimeSeconds: number | null,
   durationSeconds = SMOKE_PRESENTATION_DURATION_SECONDS,
@@ -243,21 +259,34 @@ export function grenadeIconItemId(kind: string | null, side: RadarSide = 'unknow
   }
 }
 
+/**
+ * Resolve a utility's lifecycle phase. For 'inferno' without explicit phase,
+ * empty flames implies 'terminal' (never treat unknown/ended live fire as active);
+ * approximate inferno rendering applies only when the host confirms phase === 'effect'.
+ */
 export function radarUtilityPhase(
-  g: Pick<RadarUtility, 'kind' | 'moving' | 'position' | 'effectTimeSeconds' | 'flames' | 'phase'>,
+  g: Pick<
+    RadarUtility,
+    | 'kind'
+    | 'moving'
+    | 'position'
+    | 'effectTimeSeconds'
+    | 'effectDurationSeconds'
+    | 'flames'
+    | 'phase'
+  >,
 ): RadarUtilityPhase {
   if (g.phase !== undefined) return g.phase;
   const moving = g.moving === undefined ? g.position !== null : g.moving === true;
   switch (g.kind) {
-    case 'smoke':
-      if (
-        g.effectTimeSeconds !== null &&
-        g.effectTimeSeconds >= SMOKE_PRESENTATION_DURATION_SECONDS
-      ) {
+    case 'smoke': {
+      const duration = resolveEffectDurationSeconds(g) ?? SMOKE_PRESENTATION_DURATION_SECONDS;
+      if (g.effectTimeSeconds !== null && g.effectTimeSeconds >= duration) {
         return 'terminal';
       }
       if (g.effectTimeSeconds !== null && g.effectTimeSeconds > 0) return 'effect';
       return 'projectile';
+    }
     case 'firebomb':
     case 'molotov':
     case 'incgrenade':
@@ -280,10 +309,8 @@ function transitionSmokePhase(
 ): RadarUtilityPhase {
   if (source.phase !== undefined) return source.phase;
   if (previousPhase === 'terminal') return 'terminal';
-  if (
-    source.effectTimeSeconds !== null &&
-    source.effectTimeSeconds >= SMOKE_PRESENTATION_DURATION_SECONDS
-  ) {
+  const duration = resolveEffectDurationSeconds(source) ?? SMOKE_PRESENTATION_DURATION_SECONDS;
+  if (source.effectTimeSeconds !== null && source.effectTimeSeconds >= duration) {
     return 'terminal';
   }
   if (previousPhase === 'effect') return 'effect';
@@ -951,6 +978,8 @@ export class RealtimePresenter {
   }
 
   bombVisible(now: number): boolean {
+    const state = this.snapshot?.payload.bomb?.state;
+    if (state === 'defused' || state === 'exploded') return true;
     return this.bombTerminalAt === null || now - this.bombTerminalAt < RADAR_PRESENTATION.exitMs;
   }
 
@@ -1051,7 +1080,14 @@ export class RealtimePresenter {
       return true;
     }
     const bombState = this.snapshot?.payload.bomb?.state;
-    if ((bombState === 'planted' || bombState === 'defusing') && this.bombVisible(now)) {
+    if (
+      bombState === 'planted' ||
+      bombState === 'defusing' ||
+      (bombState === 'exploded' &&
+        this.bombTerminalAt !== null &&
+        now - this.bombTerminalAt >= 0 &&
+        now - this.bombTerminalAt < 2000)
+    ) {
       return true;
     }
     for (const marker of this.players.values()) {
@@ -1105,17 +1141,7 @@ export class RealtimePresenter {
         p.lifeState === 'dead' && marker.deathPosition !== null
           ? { ...marker.target, x: marker.deathPosition.x, y: marker.deathPosition.y }
           : { ...marker.target, x: marker.x, y: marker.y };
-      const hasFlashAmount = p.flashAmount != null;
-      const flashed = hasFlashAmount
-        ? p.flashAmount! > 0
-        : p.flashRemainingSeconds != null
-          ? p.flashRemainingSeconds > 0
-          : p.flashed === true;
-      const flashRatio = hasFlashAmount
-        ? Math.min(1, Math.max(0, p.flashAmount! / 255))
-        : flashed
-          ? 0.78
-          : 0;
+      const { flashed, flashRatio } = resolvePlayerFlash(p);
       players.push({
         sourcePlayerId: p.sourcePlayerId,
         side: p.side,
@@ -1231,13 +1257,13 @@ export class RealtimePresenter {
       this.bombVisible(now)
     ) {
       const active = bomb.state === 'planted' || bomb.state === 'defusing';
-      const pulsePhase = reducedMotion ? 0 : (((now % 1000) + 1000) % 1000) / 1000;
+      const pulsePhase = reducedMotion ? 0 : 0.5 + 0.5 * Math.sin((now * Math.PI) / 450);
       const pulse = reducedMotion ? 1 : 0.88 + 0.12 * Math.sin((now * Math.PI) / 1000);
       const exploding =
         bomb.state === 'exploded' &&
-        bomb.stateSinceMs != null &&
-        now - bomb.stateSinceMs >= 0 &&
-        now - bomb.stateSinceMs < 2000;
+        this.bombTerminalAt !== null &&
+        now - this.bombTerminalAt >= 0 &&
+        now - this.bombTerminalAt < 2000;
       renderBomb = {
         position: bomb.position,
         state: bomb.state,

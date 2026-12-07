@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
 import {
+  RealtimePresenter,
   ReplaySampler,
   broadcastTheme,
   cleanTheme,
@@ -13,14 +14,28 @@ import {
   type RadarReplaySample,
   type RadarReplayTimeline,
 } from '../src/index.js';
+import { radarCanvasPoint, resolveRadarCanvasPlacement } from '../src/geometry.js';
 
 const snap = getLatestSnapshot();
 const ancientInfo: RadarMapInfo = createRadarMapInfo(getMap(snap, 'de_ancient')!);
 const nukeInfo: RadarMapInfo = createRadarMapInfo(getMap(snap, 'de_nuke')!);
 
+interface CapturedInstance {
+  readonly cx: number;
+  readonly cy: number;
+  readonly halfW: number;
+  readonly halfH: number;
+  readonly alpha: number;
+  readonly mode: number;
+  readonly color1: readonly [number, number, number, number];
+  readonly color2: readonly [number, number, number, number];
+  readonly params: readonly [number, number, number, number];
+}
+
 function createMockWebGLCanvas() {
   const filledTexts: string[] = [];
   const drawnAlphas: number[] = [];
+  const instances: CapturedInstance[] = [];
   let drawCalls = 0;
 
   const gl = {
@@ -69,6 +84,17 @@ function createMockWebGLCanvas() {
     bufferSubData: (_target: number, _offset: number, data: Float32Array) => {
       for (let i = 0; i < data.length; i += 24) {
         drawnAlphas.push(data[i + 6]!);
+        instances.push({
+          cx: data[i]!,
+          cy: data[i + 1]!,
+          halfW: data[i + 2]!,
+          halfH: data[i + 3]!,
+          alpha: data[i + 6]!,
+          mode: Math.round(data[i + 7]!),
+          color1: [data[i + 12]!, data[i + 13]!, data[i + 14]!, data[i + 15]!],
+          color2: [data[i + 16]!, data[i + 17]!, data[i + 18]!, data[i + 19]!],
+          params: [data[i + 20]!, data[i + 21]!, data[i + 22]!, data[i + 23]!],
+        });
       }
     },
     enableVertexAttribArray: () => {},
@@ -145,7 +171,13 @@ function createMockWebGLCanvas() {
     canvas,
     filledTexts,
     drawnAlphas,
+    instances,
     getDrawCalls: () => drawCalls,
+    clearCaptured: () => {
+      filledTexts.length = 0;
+      drawnAlphas.length = 0;
+      instances.length = 0;
+    },
     restore: () => {
       (globalThis as Record<string, unknown>).document = origDoc;
     },
@@ -159,7 +191,7 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     cleanup = undefined;
   });
 
-  it('preserves cleanTheme and broadcastTheme default visual parameters without regression', () => {
+  it('preserves cleanTheme and broadcastTheme default visual parameters and normalizes playerScale', () => {
     expect(cleanTheme.layout).toBe('clean');
     expect(broadcastTheme.layout).toBe('broadcast');
     expect(cleanTheme.artwork).toEqual({
@@ -194,6 +226,15 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     expect(custom.presentation.bombStyle).toBe('badge');
     expect(custom.presentation.entityFloorEmphasis).toBe('active');
     expect(custom.presentation.defuseKitStyle).toBe('none');
+
+    // Invalid or non-positive playerScale safely falls back to base; tiny positive clamps to 0.25
+    expect(
+      resolveTheme({ presentation: { playerScale: Number.NaN } }).presentation.playerScale,
+    ).toBe(1);
+    expect(resolveTheme({ presentation: { playerScale: -2 } }).presentation.playerScale).toBe(1);
+    expect(resolveTheme({ presentation: { playerScale: 0.1 } }).presentation.playerScale).toBe(
+      0.25,
+    );
   });
 
   it('uses real effectDurationSeconds, per-kind fallbacks, natural post-last-sample expiration, and zero player extrapolation', () => {
@@ -266,12 +307,6 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
       ],
     };
 
-    // At t=2000ms (1s after last sample):
-    // - player positions stay frozen (zero extrapolation)
-    // - p1 flashRemainingSeconds = 2 - 1 = 1s > 0 -> flashed: true, flashRatio: 0.78
-    // - smoke-short: 12 - (1+1) = 10s remaining (ratio 10/12)
-    // - smoke-default: 20 - (18+1) = 1s remaining (ratio 1/20)
-    // - inferno-approx: 7 - (5+1) = 1s remaining, infernoApproximate: true, flames: []
     const at2s = sampleReplayState(timeline, 2000);
     const p1At2s = at2s.players.find((p) => p.sourcePlayerId === 'p1')!;
     expect(p1At2s.position).toEqual({ x: 0.4, y: 0.5, layer: 'single' });
@@ -296,11 +331,6 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     expect(inferno.infernoApproximate).toBe(true);
     expect(inferno.flames).toEqual([]);
 
-    // At t=3500ms (2.5s after last sample):
-    // - p1 flashRemainingSeconds = 2 - 2.5 <= 0 -> flashed: false, flashRatio: 0
-    // - smoke-default (18+2.5 >= 20) naturally expired
-    // - inferno-approx (5+2.5 >= 7) naturally expired
-    // - smoke-short (1+2.5 < 12) still active with 8.5s remaining
     const at3500 = sampleReplayState(timeline, 3500);
     const p1At3500 = at3500.players.find((p) => p.sourcePlayerId === 'p1')!;
     expect(p1At3500.position).toEqual({ x: 0.4, y: 0.5, layer: 'single' });
@@ -356,7 +386,6 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     expect(afterBlast.bomb?.state).toBe('exploded');
     expect(afterBlast.bomb?.exploding).toBe(false);
 
-    // Seeking backward from 12500 -> 11500 produces identical result
     expect(sampleReplayState(timeline, 11500)).toEqual(duringBlast);
 
     const defused = sampleReplayState(timeline, 21000);
@@ -381,7 +410,11 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
               sourceEntityId: 'g1',
               kind: 'flashbang',
               ownerSourceId: null,
-              position: { x: 0.1 + i * 0.005, y: 0.2 + Math.sin(i * 0.3) * 0.02, layer: 'default' },
+              position: {
+                x: 0.1 + i * 0.005,
+                y: 0.2 + Math.sin(i * 0.3) * 0.02,
+                layer: 'default',
+              },
               lifetimeSeconds: i * 0.1,
               effectTimeSeconds: null,
               phase: 'projectile',
@@ -451,7 +484,6 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     expect(bindingDual.mapInfo.layers).toEqual(['default', 'lower']);
     expect(bindingDual.verifiedAssets.floors.lower?.url).toBe('https://cdn.example/nuke-lower.png');
 
-    // Verify default crossOrigin === 'anonymous', crossOrigin: null opt-out, and AbortSignal cancellation
     const createdImages: Array<{
       crossOrigin: string | null;
       src: string;
@@ -495,7 +527,7 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     await expect(p2).resolves.toBe(createdImages[1]);
   });
 
-  it('renders entityFloorEmphasis equal, defuseKitStyle text, smokeTimerStyle seconds, bombStyle badge, and single-floor fallback', async () => {
+  it('renders rounded C4 capsules (planted bright red, defused green halo, dropped amber), scaled damage arc, equal floor emphasis, kit pill, and smoke seconds', async () => {
     const mock = createMockWebGLCanvas();
     cleanup = mock.restore;
 
@@ -527,7 +559,7 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
       },
     });
 
-    const timeline: RadarReplayTimeline = {
+    const makeBombSample = (bombState: string, stateSinceMs?: number): RadarReplayTimeline => ({
       mapId: 'de_nuke',
       mapInfo: binding.mapInfo,
       samples: [
@@ -551,8 +583,8 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
             ],
             bomb: {
               position: { x: 0.56, y: 0.56, layer: 'lower' },
-              state: 'exploded',
-              stateSinceMs: 4500,
+              state: bombState,
+              ...(stateSinceMs !== undefined ? { stateSinceMs } : {}),
             },
             grenades: [
               {
@@ -566,47 +598,273 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
                 phase: 'effect',
                 flames: [],
               },
-              {
-                sourceEntityId: 'f1',
-                kind: 'flashbang',
-                ownerSourceId: 'p-lower',
-                position: { x: 0.53, y: 0.53, layer: 'lower' },
-                lifetimeSeconds: 0.5,
-                effectTimeSeconds: null,
-                phase: 'projectile',
-                flames: [],
-              },
-              {
-                sourceEntityId: 'inf1',
-                kind: 'inferno',
-                ownerSourceId: 'p-lower',
-                position: { x: 0.51, y: 0.51, layer: 'lower' },
-                lifetimeSeconds: 2,
-                effectTimeSeconds: 1,
-                phase: 'effect',
-                flames: [],
-              },
             ],
           },
         },
       ],
-    };
+      events: [
+        {
+          type: 'damage',
+          sourcePlayerId: 'p-lower',
+          amount: 25,
+          atMs: 4950,
+          boundary: 'r1',
+        },
+      ],
+    });
 
-    const state = sampleReplayState(timeline, 5000);
-    renderer.render(state);
+    const plantedState = sampleReplayState(makeBombSample('planted'), 5000);
+    renderer.render(plantedState);
     await Promise.resolve();
     await Promise.resolve();
-    renderer.render(state);
+    mock.clearCaptured();
+    renderer.render(plantedState);
 
     expect(renderer.getStatus()).toBe('ready');
     expect(mock.getDrawCalls()).toBeGreaterThan(0);
     // Lower-floor entity rendered at equal emphasis (0.88) instead of dimmed (0.62)
     expect(mock.drawnAlphas.some((a) => Math.abs(a - 0.88) < 1e-4)).toBe(true);
     expect(mock.drawnAlphas.some((a) => Math.abs(a - 0.62) < 1e-4)).toBe(false);
-    // Smoke seconds text (ceil(18 - 3.2) = 15), defuse kit text ('kit'), and exploding C4 badge ('BOOM')
+    // Smoke seconds text (ceil(18 - 3.2) = 15), defuse kit text ('kit'), planted C4 badge ('C4')
     expect(mock.filledTexts).toContain('15');
     expect(mock.filledTexts).toContain('kit');
+    expect(mock.filledTexts).toContain('C4');
+
+    // Both kit badge and C4 badge use mode 7 (SDF rounded rect/capsule) with cornerRadius > 0
+    const roundedRects = mock.instances.filter((inst) => inst.mode === 7);
+    expect(roundedRects.length).toBeGreaterThanOrEqual(2);
+    // Planted C4 capsule uses bright red #ff2d20 (255/255=1, 45/255≈0.176, 32/255≈0.125) and rx=6
+    const plantedCapsule = roundedRects.find(
+      (inst) =>
+        Math.abs(inst.color1[0] - 1) < 0.02 &&
+        Math.abs(inst.color1[1] - 45 / 255) < 0.02 &&
+        Math.abs(inst.color1[2] - 32 / 255) < 0.02,
+    );
+    expect(plantedCapsule).toBeDefined();
+    expect(plantedCapsule!.params[2]).toBeCloseTo(6, 4);
+
+    // Damage arc (mode === 3) scales stroke width with playerScale = 0.72 (5 * 0.72 = 3.6)
+    const dmgArc = mock.instances.find((inst) => inst.mode === 3);
+    expect(dmgArc).toBeDefined();
+    const expectedRadius = 31 * 0.72;
+    const expectedStroke = 5 * 0.72;
+    const expectedHalfW = expectedRadius + expectedStroke * 0.5 + 1.5;
+    expect(dmgArc!.halfW).toBeCloseTo(expectedHalfW, 4);
+
+    // Verify defused capsule (#16a34a + green halo) and exploding capsule ('BOOM')
+    mock.clearCaptured();
+    renderer.render(sampleReplayState(makeBombSample('defused', 5000), 5000));
+    expect(mock.filledTexts).toContain('✓ C4');
+    const defusedCapsule = mock.instances.find(
+      (inst) =>
+        inst.mode === 7 &&
+        Math.abs(inst.color1[0] - 0x16 / 255) < 0.02 &&
+        Math.abs(inst.color1[1] - 0xa3 / 255) < 0.02,
+    );
+    expect(defusedCapsule).toBeDefined();
+
+    mock.clearCaptured();
+    renderer.render(sampleReplayState(makeBombSample('exploded', 4500), 5000));
     expect(mock.filledTexts).toContain('BOOM');
+
     renderer.dispose();
+  });
+
+  it('projects both default and lower entities through single-floor placement when dual-floor map omits lowerUrl', async () => {
+    const mock = createMockWebGLCanvas();
+    cleanup = mock.restore;
+
+    const fakeBitmap = { width: 1024, height: 1024 } as unknown as ImageBitmap;
+    // Dual-floor de_nuke WITHOUT lowerUrl -> converges to single-floor contract
+    const binding = createUrlRadarAssetBinding({
+      mapInfo: nukeInfo,
+      defaultUrl: 'mock://nuke-default-only.png',
+    });
+    expect(binding.mapInfo.layers).toEqual(['single']);
+    expect(binding.mapInfo.requiredFloors).toEqual(['default']);
+
+    const provider = {
+      ...binding.provider,
+      loadImage: async () => fakeBitmap,
+    };
+    const renderer = createRadarRenderer(mock.canvas, {
+      assetProvider: provider,
+      verifiedAssets: binding.verifiedAssets,
+      theme: { layout: 'clean', siteBadges: false },
+    });
+
+    const timeline: RadarReplayTimeline = {
+      mapId: 'de_nuke',
+      mapInfo: binding.mapInfo,
+      samples: [
+        {
+          boundary: 'r1',
+          sequence: 1,
+          sourceTimeMs: 1000,
+          activeLayer: 'single',
+          payload: {
+            players: [
+              {
+                sourcePlayerId: 'p-upper',
+                side: 'CT',
+                lifeState: 'alive',
+                position: { x: 0.42, y: 0.48, layer: 'default' },
+                facing: null,
+                label: '1',
+              },
+              {
+                sourcePlayerId: 'p-lower',
+                side: 'T',
+                lifeState: 'alive',
+                position: { x: 0.58, y: 0.54, layer: 'lower' },
+                facing: null,
+                label: '2',
+              },
+            ],
+            bomb: null,
+            grenades: [],
+          },
+        },
+      ],
+    };
+
+    const state = sampleReplayState(timeline, 1000);
+    renderer.render(state);
+    await Promise.resolve();
+    await Promise.resolve();
+    mock.clearCaptured();
+    renderer.render(state);
+
+    expect(renderer.getStatus()).toBe('ready');
+    const singlePlacement = resolveRadarCanvasPlacement(
+      'de_nuke',
+      'single',
+      'clean',
+      undefined,
+      nukeInfo.calibrationSha256,
+    );
+    const expectedUpper = radarCanvasPoint(
+      { x: 0.42, y: 0.48 },
+      singlePlacement?.viewport ?? null,
+      singlePlacement?.rect ?? null,
+    );
+    const expectedLower = radarCanvasPoint(
+      { x: 0.58, y: 0.54 },
+      singlePlacement?.viewport ?? null,
+      singlePlacement?.rect ?? null,
+    );
+
+    const circles = mock.instances.filter((inst) => inst.mode === 1);
+    expect(
+      circles.some(
+        (c) => Math.abs(c.cx - expectedUpper.x) < 1e-3 && Math.abs(c.cy - expectedUpper.y) < 1e-3,
+      ),
+    ).toBe(true);
+    expect(
+      circles.some(
+        (c) => Math.abs(c.cx - expectedLower.x) < 1e-3 && Math.abs(c.cy - expectedLower.y) < 1e-3,
+      ),
+    ).toBe(true);
+    renderer.dispose();
+  });
+
+  it('unifies RealtimePresenter smoke effectDurationSeconds lifecycle, inferno implicit phase, and live C4 terminal window', () => {
+    const presenter = new RealtimePresenter();
+
+    // 1. Implicit smoke lifecycle obeys effectDurationSeconds (12s expires at 12.1s, 25s stays active at 22s)
+    // 2. Inferno without explicit phase and empty flames is terminal (never falsely active)
+    presenter.accept(
+      {
+        boundary: 'live-1',
+        sequence: 1,
+        sampleSequence: 1,
+        mapId: 'de_ancient',
+        mapInfo: ancientInfo,
+        layers: ['single'],
+        activeLayer: 'single',
+        payload: {
+          players: [],
+          bomb: null,
+          grenades: [
+            {
+              sourceEntityId: 's-12',
+              kind: 'smoke',
+              ownerSourceId: null,
+              position: { x: 0.4, y: 0.4, layer: 'single' },
+              lifetimeSeconds: 13,
+              effectTimeSeconds: 12.1,
+              effectDurationSeconds: 12,
+              flames: [],
+            },
+            {
+              sourceEntityId: 's-25',
+              kind: 'smoke',
+              ownerSourceId: null,
+              position: { x: 0.6, y: 0.6, layer: 'single' },
+              lifetimeSeconds: 23,
+              effectTimeSeconds: 22,
+              effectDurationSeconds: 25,
+              flames: [],
+            },
+            {
+              sourceEntityId: 'inf-empty',
+              kind: 'inferno',
+              ownerSourceId: null,
+              position: { x: 0.5, y: 0.5, layer: 'single' },
+              lifetimeSeconds: 5,
+              effectTimeSeconds: 4,
+              flames: [],
+            },
+          ],
+        },
+      },
+      1000,
+    );
+    presenter.tick(1000, false, false);
+    const s1 = presenter.getRenderState(1000, false);
+    const s12 = s1.grenades.find((g) => g.sourceEntityId === 's-12');
+    const s25 = s1.grenades.find((g) => g.sourceEntityId === 's-25');
+    const infEmpty = s1.grenades.find((g) => g.sourceEntityId === 'inf-empty');
+    expect(s12?.phase).toBe('terminal');
+    expect(s25?.phase).toBe('effect');
+    expect(s25?.smokeRemainingSeconds).toBeCloseTo(3, 5);
+    expect(infEmpty?.phase).toBe('terminal');
+    expect(infEmpty?.infernoApproximate).toBe(false);
+
+    // 3. Live C4 exploded uses Presenter now-clock anchor (bombTerminalAt), stays visible past 180ms,
+    //    and keeps hasActiveMotion true during the 2000ms blast window (independent of replay stateSinceMs)
+    presenter.accept(
+      {
+        boundary: 'live-1',
+        sequence: 2,
+        sampleSequence: 2,
+        mapId: 'de_ancient',
+        mapInfo: ancientInfo,
+        layers: ['single'],
+        activeLayer: 'single',
+        payload: {
+          players: [],
+          grenades: [],
+          bomb: {
+            position: { x: 0.5, y: 0.5, layer: 'single' },
+            state: 'exploded',
+            stateSinceMs: 999999, // different clock domain; live presenter must not mix with now
+          },
+        },
+      },
+      2000,
+    );
+
+    presenter.tick(2500, false, false);
+    const at500ms = presenter.getRenderState(2500, false);
+    expect(at500ms.bomb?.state).toBe('exploded');
+    expect(at500ms.bomb?.exploding).toBe(true);
+    expect(at500ms.activeMotion).toBe(true);
+
+    presenter.tick(4500, false, false);
+    const at2500ms = presenter.getRenderState(4500, false);
+    expect(at2500ms.bomb?.state).toBe('exploded');
+    expect(at2500ms.bomb?.exploding).toBe(false);
+    expect(at2500ms.activeMotion).toBe(false);
   });
 });

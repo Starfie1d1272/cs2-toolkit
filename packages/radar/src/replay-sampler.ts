@@ -10,6 +10,7 @@ import {
   radarUtilityPhase,
   resolveEffectDurationSeconds,
   resolveExplicitMapInfo,
+  resolvePlayerFlash,
   shortestAngle,
   type RadarMapResolver,
 } from './realtime-presenter.js';
@@ -293,19 +294,7 @@ export function sampleReplayState(
 
     let pos: RadarPoint = p.position;
     let angleDeg = playerAngleDeg(p.facing);
-    let flashRatio = 0;
-    let flashed = false;
-
-    if (p.flashAmount != null) {
-      flashRatio = Math.min(1, Math.max(0, p.flashAmount / 255));
-      flashed = flashRatio > 0;
-    } else if (p.flashRemainingSeconds != null) {
-      flashed = p.flashRemainingSeconds - elapsedExtraSec > 0;
-      flashRatio = flashed ? 0.78 : 0;
-    } else if (p.flashed === true) {
-      flashed = true;
-      flashRatio = 0.78;
-    }
+    let { flashed, flashRatio } = resolvePlayerFlash(p, elapsedExtraSec);
 
     if (p.lifeState === 'alive' && alpha > 0) {
       const np = nextPlayerMap.get(p.sourcePlayerId);
@@ -530,7 +519,7 @@ export function sampleReplayState(
     const active = bomb.state === 'planted' || bomb.state === 'defusing';
     const pulsePhase = options.reducedMotion
       ? 0
-      : (((presentationTimeMs % 1000) + 1000) % 1000) / 1000;
+      : 0.5 + 0.5 * Math.sin((presentationTimeMs * Math.PI) / 450);
     const pulse = options.reducedMotion
       ? 1
       : 0.88 + 0.12 * Math.sin((presentationTimeMs * Math.PI) / 1000);

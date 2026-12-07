@@ -197,12 +197,35 @@ void main() {
     return;
   }
 
-  // mode == 6: soft radial flame glow (source-over premultiplied)
-  float d = length(v_local);
-  float rCore = v_params.x;
-  float blurNorm = max(v_params.y, 0.01);
-  float glow = 1.0 - smoothstep(max(0.0, rCore - blurNorm), min(1.0, rCore + blurNorm), d);
-  outColor = premul(vec4(v_color1.rgb, v_color1.a * glow * alpha));
+  if (mode == 6) {
+    // mode == 6: soft radial flame glow (source-over premultiplied)
+    float d = length(v_local);
+    float rCore = v_params.x;
+    float blurNorm = max(v_params.y, 0.01);
+    float glow = 1.0 - smoothstep(max(0.0, rCore - blurNorm), min(1.0, rCore + blurNorm), d);
+    outColor = premul(vec4(v_color1.rgb, v_color1.a * glow * alpha));
+    return;
+  }
+
+  // mode == 7: SDF rounded rectangle / capsule with optional stroke
+  vec2 p = v_local * v_halfSize;
+  vec2 halfBox = v_params.xy;
+  float r = min(v_params.z, min(halfBox.x, halfBox.y));
+  float strokeW = v_params.w;
+  vec2 q = abs(p) - (halfBox - vec2(r));
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  float aa = max(fwidth(d), 0.5);
+  float fillMask = 1.0 - smoothstep(-aa, aa, d);
+  vec4 res = premul(v_color1) * fillMask;
+  if (strokeW > 0.0) {
+    float strokeHalf = strokeW * 0.5;
+    float strokeMask =
+      smoothstep(-strokeHalf - aa, -strokeHalf + aa, d) *
+      (1.0 - smoothstep(strokeHalf - aa, strokeHalf + aa, d));
+    vec4 st = premul(v_color2) * strokeMask;
+    res = st + res * (1.0 - st.a);
+  }
+  outColor = res * alpha;
 }
 `;
 
@@ -649,9 +672,10 @@ export class WebGL2RadarRenderer {
     angleRad: number,
     alpha: number,
     color = '#ff6c69',
+    scale = 1,
   ): void {
     this.setBatchState(null, false);
-    const strokeWidth = 5;
+    const strokeWidth = 5 * scale;
     const halfW = radius + strokeWidth * 0.5 + 1.5;
     const arcIn = Math.max(0, radius - strokeWidth * 0.5) / halfW;
     const arcOut = (radius + strokeWidth * 0.5) / halfW;
@@ -709,6 +733,44 @@ export class WebGL2RadarRenderer {
       0,
       0,
       0,
+    );
+  }
+
+  drawRoundedRect(
+    cx: number,
+    cy: number,
+    width: number,
+    height: number,
+    cornerRadius: number,
+    fill: string,
+    alpha = 1,
+    stroke?: string,
+    strokeWidth = 0,
+  ): void {
+    this.setBatchState(null, false);
+    const hasStroke = stroke !== undefined && strokeWidth > 0;
+    const pad = (hasStroke ? strokeWidth * 0.5 : 0) + 1.5;
+    const halfW = width * 0.5 + pad;
+    const halfH = height * 0.5 + pad;
+    this.pushInstance(
+      cx,
+      cy,
+      halfW,
+      halfH,
+      1,
+      0,
+      alpha,
+      7,
+      0,
+      0,
+      1,
+      1,
+      parseCssColor(fill),
+      hasStroke ? parseCssColor(stroke) : [0, 0, 0, 0],
+      width * 0.5,
+      height * 0.5,
+      Math.max(0, cornerRadius),
+      hasStroke ? strokeWidth : 0,
     );
   }
 
