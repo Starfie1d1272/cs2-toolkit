@@ -68,7 +68,7 @@
 | [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | CS2 实时观战与赛事制播系统      | `game-data` · `assets` · `radar` · `gsi` |
 | [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | 高校电竞赛事运营与数据平台      | `game-data` · `assets` · `radar`         |
 | [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | 基于只读 GSI 的玩家局内经济助手 | `game-data` · `gsi`                      |
-| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | 赛后 Demo 分析 SDK 与本地工作台 | `game-data` · `assets`                   |
+| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | 赛后 Demo 分析 SDK 与本地工作台 | `game-data` · `assets` · `radar`         |
 
 其他配套领域库与原生运行时：[**rival-rating**](https://github.com/Starfie1d1272/rival-rating)（RR 评分与 PRISM 画像）· [**cs2-demo-format**](https://github.com/Starfie1d1272/cs2-demo-format)（离线 Demo 导出契约）· [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer)（无头 GOTV 采集客户端）。
 

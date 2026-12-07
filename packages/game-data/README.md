@@ -105,7 +105,7 @@ getItemDisplayName(snapshot, 'unknown_weapon'); // null
 ## Scope & Compatibility
 
 - **Dependencies**: Zero runtime dependencies (`sideEffects: false`, ESM-only).
-- **Objective facts only**: Contains verified Valve map calibrations, weapon/item metadata, and official Competitive Bomb Defusal constants. Product-specific strategy thresholds, UI labels, and buy heuristics are intentionally excluded.
+- **Objective facts only**: Contains verified Valve map calibrations, weapon/item metadata, canonical English item names, and official Competitive Bomb Defusal constants. Product-specific strategy thresholds, localized/product-specific UI labels, and buy heuristics are intentionally excluded.
 - **No Valve image assets**: Contains pure structured data only; compiled radar textures, PNGs, and SVG icons are not bundled.
 - **Historical fidelity**: Historical demos are never silently re-evaluated against newer patch rules—missing builds are reported explicitly instead of fabricating or back-porting rules.
 
