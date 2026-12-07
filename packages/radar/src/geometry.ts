@@ -175,9 +175,10 @@ function selectLayerPlacement(
   layer: MapLayer | string,
 ): RadarCanvasPlacement | null {
   if (isPlacementObject(entry)) return fitPlacement(entry);
-  const layerKey = (
-    layer === 'default' || layer === 'lower' || layer === 'single' ? layer : 'default'
-  ) as MapLayer;
+  if (layer === 'single') {
+    return fitPlacement(entry.single ?? null);
+  }
+  const layerKey = (layer === 'default' || layer === 'lower' ? layer : 'default') as MapLayer;
   const layerEntry = entry[layerKey] !== undefined ? entry[layerKey] : entry.default;
   return fitPlacement(layerEntry ?? null);
 }
