@@ -228,30 +228,34 @@ const timeline: RadarReplayTimeline = {
 };
 
 const sampler = new ReplaySampler(timeline);
+const state = sampler.sample(0);
 const canvas = document.querySelector('canvas')!;
 const renderer = createRadarRenderer(canvas, {
   assetProvider: binding.provider,
   verifiedAssets: binding.verifiedAssets,
+  // Re-render once async map artwork finishes loading (or call your rAF scheduleDraw):
+  onNeedsRender: () => renderer.render(state),
 });
 
-renderer.render(sampler.sample(0));
+renderer.render(state);
+// On teardown: renderer.dispose();
 ```
 
-- **Single-floor fallback contract**: If a dual-floor map (`mapInfo.requiredFloors` includes `'lower'`) omits `lowerUrl` (or passes `null`), `createUrlRadarAssetBinding()` converges the returned `binding.mapInfo.requiredFloors` to `['default']` and `binding.mapInfo.layers` to `['single']` (mirrored in `binding.verifiedAssets.requiredFloors`). Always pass `binding.mapInfo` to your `ReplaySampler`, `RealtimePresenter`, or `RadarViewFrame` so asset loading, sampling, WebGL rendering, and SVG overlays share one consistent floor contract.
+- **Single-floor fallback contract**: If a dual-floor map (`mapInfo.requiredFloors` includes `'lower'`) omits `lowerUrl` (or passes `null`), `createUrlRadarAssetBinding()` converges the returned `binding.mapInfo.requiredFloors` to `['default']` and `binding.mapInfo.layers` to `['single']` (mirrored in `binding.verifiedAssets.requiredFloors`). In `0.2.1+`, `resolveRadarCanvasPlacement()` resolves `'single'` on multi-floor placement tables without a dedicated `single` entry to `null` (canonical full-map framing rather than the dual-floor `default` crop), so WebGL and external SVG overlays share the same unclipped projection. Always pass `binding.mapInfo` to your `ReplaySampler`, `RealtimePresenter`, or `RadarViewFrame` so all layers stay aligned.
 - **Procedural icon fallback**: The generated `binding.provider.getItemIconAsset()` returns `null`, so the renderer draws built-in procedural fallbacks for utility and C4 markers unless you wrap or supply a custom `RadarAssetProvider`.
 
 ## Presentation Configuration
 
 `RadarTheme.presentation` (`RadarThemePresentation`) controls visual density and indicator styles without changing geometry or data semantics. Pass partial overrides via `resolveTheme({ presentation: { ... } })`:
 
-| Option                | Allowed Values                      | Default    | Behavior                                                                                                              |
-| --------------------- | ----------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `playerScale`         | Positive number (clamped `>= 0.25`) | `1`        | Scales player markers, facing arrows, death `X`, observed ring, muzzle flash, damage arc, and labels                  |
-| `entityFloorEmphasis` | `'active' \| 'equal'`               | `'active'` | `'active'` dims off-floor entities on dual-floor maps; `'equal'` renders all floors at uniform opacity                |
-| `defuseKitStyle`      | `'none' \| 'text' \| 'icon'`        | `'none'`   | Renders a kit badge on players with `hasDefuseKit: true` (`'icon'` uses `item_defuser`, falls back to `'kit'` pill)   |
-| `smokeTimerStyle`     | `'ring' \| 'seconds' \| 'both'`     | `'ring'`   | Displays smoke remaining duration as a radial ring, rounded-up seconds counter, or both                               |
-| `bombStyle`           | `'icon' \| 'badge'`                 | `'icon'`   | `'icon'` draws a dark-backed state ring + `weapon_c4` icon; `'badge'` draws state pills (`C4`, `✓ C4`, `BOOM`, `C4✕`) |
-| `projectileOutline`   | `'none' \| 'subtle' \| 'medium'`    | `'none'`   | Adds a colored backing ring around in-flight grenade icons for readability on bright radar backgrounds                |
+| Option                | Allowed Values                      | Default    | Behavior                                                                                                                                                             |
+| --------------------- | ----------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playerScale`         | Positive number (clamped `>= 0.25`) | `1`        | Scales player markers, facing arrows, death `X`, observed ring, muzzle flash, damage arc, and labels                                                                 |
+| `entityFloorEmphasis` | `'active' \| 'equal'`               | `'active'` | `'active'` dims off-floor entities on dual-floor maps; `'equal'` renders all known-floor entities at uniform `0.88` opacity (`unknown`-floor entities remain `0.76`) |
+| `defuseKitStyle`      | `'none' \| 'text' \| 'icon'`        | `'none'`   | Renders a kit badge on players with `hasDefuseKit: true` (`'icon'` uses `item_defuser`, falls back to `'kit'` pill)                                                  |
+| `smokeTimerStyle`     | `'ring' \| 'seconds' \| 'both'`     | `'ring'`   | Displays smoke remaining duration as a radial ring, rounded-up seconds counter, or both                                                                              |
+| `bombStyle`           | `'icon' \| 'badge'`                 | `'icon'`   | `'icon'` draws a dark-backed state ring + `weapon_c4` icon; `'badge'` draws state pills (`C4`, `✓ C4`, `BOOM`, `C4✕`)                                                |
+| `projectileOutline`   | `'none' \| 'subtle' \| 'medium'`    | `'none'`   | Adds a colored backing ring around in-flight grenade icons for readability on bright radar backgrounds                                                               |
 
 Example configuring an analysis/replay theme with equal dual-floor brightness:
 
@@ -300,12 +304,12 @@ const replayTheme = resolveTheme({
 - **Defuse kit (`RadarPlayer.hasDefuseKit`)**: Rendered when `true` and `theme.presentation.defuseKitStyle !== 'none'`.
 - **Flash state resolution** (strict precedence order):
   1. `flashAmount` (`0`–`255`): normalized to `flashRatio = clamp(flashAmount / 255, 0, 1)`, `flashed = flashRatio > 0`. Linearly interpolated between continuous samples in `ReplaySampler`.
-  2. `flashRemainingSeconds`: used when `flashAmount` is absent. In `ReplaySampler`, elapsed time since the bracketing sample is subtracted automatically; `flashed = remaining > 0`, `flashRatio = flashed ? 0.78 : 0`.
-  3. `flashed` (`boolean`): fallback when both numeric fields are absent (`flashRatio = flashed ? 0.78 : 0`).
+  2. `flashRemainingSeconds`: used when `flashAmount` is absent. In `ReplaySampler`, elapsed time since the bracketing sample is subtracted automatically; `flashed = remaining > 0`, with `flashRatio = flashed ? 0.78 : 0` (a fixed visual fallback rather than a measured flash intensity).
+  3. `flashed` (`boolean`): fallback when both numeric fields are absent (same `0.78` visual fallback when `true`).
 
 ### Utility Duration, Color Override & Approximate Inferno
 
-- **Actual effect duration (`RadarUtility.effectDurationSeconds`)**: When provided as a finite positive number, overrides the default duration for both smoke countdowns (`smokeRemainingRatio` / `smokeRemainingSeconds`) and `effect` → `terminal` expiration. Defaults when omitted: `smoke` / `smokegrenade` = `20s`, `molotov` / `inferno` = `7s`, `incgrenade` / `incendiary` = `5.5s`, `decoy` = `15s`.
+- **Actual effect duration (`RadarUtility.effectDurationSeconds`)**: When provided as a finite positive number, overrides the default duration for smoke countdowns (`smokeRemainingRatio` / `smokeRemainingSeconds`), implicit-phase live smoke expiration in `RealtimePresenter`, and active effect expiration in `ReplaySampler`. Explicit host `phase` values always take precedence, and live `inferno` lifecycle remains driven by `flames` or explicit `phase`. Defaults when omitted: `smoke` / `smokegrenade` = `20s`, `molotov` / `inferno` = `7s`, `incgrenade` / `incendiary` = `5.5s`, `decoy` = `15s`.
 - **Color override (`RadarUtility.color`)**: Optional Hex/RGB override for projectile trails, `projectileOutline`, smoke timers, and inferno owner dots. Falls back to the owner's `RadarPlayer.color`, then the side theme color.
 - **Approximate inferno fallback**: When an `inferno` has `flames: []` and a non-null `position`, it is treated as `'terminal'` by default (so ended live fires are never rendered as active). If a host explicitly sets `phase: 'effect'` with `flames: []` and a valid `position`, `infernoApproximate` is set to `true` and the renderer draws an approximate circular flame zone at `position`.
 
@@ -333,6 +337,7 @@ If your code constructs full theme or render-state objects directly instead of u
 
 - **Default C4 rendering (`bombStyle: 'icon'`)**: Now renders a dark high-contrast circular backing with a state-colored ring (and an animated pulse ring for `planted`, `defusing`, and `exploding`) around the `weapon_c4` icon or procedural fallback rather than an unbacked icon.
 - **Realtime C4 terminal lifecycle**: `RealtimePresenter` keeps `'defused'` and `'exploded'` bomb markers visible until the host clears or changes the bomb state (instead of fading them out after `180ms`), with a `2000ms` `exploding` highlight window when entering `'exploded'`.
+- **Layered `customPlacements` in single-floor mode (`0.2.1+`)**: When a per-layer placement object (e.g. `{ default, lower }`) is resolved with `layer: 'single'` and omits a `single` key, `resolveRadarCanvasPlacement()` now falls back to canonical full-map framing (`null`) rather than `default`. Supply an explicit `single` entry if you want custom cropping in single-floor mode.
 
 ## Coordinate Projection & Pointer Picking (`@cs2-toolkit/radar/geometry`)
 
