@@ -716,7 +716,8 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
                 sourcePlayerId: 'p-lower',
                 side: 'T',
                 lifeState: 'alive',
-                position: { x: 0.58, y: 0.54, layer: 'lower' },
+                // Inside de_nuke lower viewport (y: 0.28..0.80) but outside default viewport (y: 0.22..0.78)
+                position: { x: 0.6, y: 0.79, layer: 'lower' },
                 facing: null,
                 label: '2',
               },
@@ -736,6 +737,7 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     renderer.render(state);
 
     expect(renderer.getStatus()).toBe('ready');
+    // Multi-floor map without dedicated 'single' placement must fall back to canonical full-map (null)
     const singlePlacement = resolveRadarCanvasPlacement(
       'de_nuke',
       'single',
@@ -743,16 +745,29 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
       undefined,
       nukeInfo.calibrationSha256,
     );
-    const expectedUpper = radarCanvasPoint(
-      { x: 0.42, y: 0.48 },
-      singlePlacement?.viewport ?? null,
-      singlePlacement?.rect ?? null,
-    );
-    const expectedLower = radarCanvasPoint(
-      { x: 0.58, y: 0.54 },
-      singlePlacement?.viewport ?? null,
-      singlePlacement?.rect ?? null,
-    );
+    expect(singlePlacement).toBeNull();
+    // Normal dual-floor placement and single-floor map placement remain intact
+    expect(
+      resolveRadarCanvasPlacement(
+        'de_nuke',
+        'default',
+        'clean',
+        undefined,
+        nukeInfo.calibrationSha256,
+      ),
+    ).not.toBeNull();
+    expect(
+      resolveRadarCanvasPlacement(
+        'de_ancient',
+        'single',
+        'clean',
+        undefined,
+        ancientInfo.calibrationSha256,
+      ),
+    ).not.toBeNull();
+
+    const expectedUpper = radarCanvasPoint({ x: 0.42, y: 0.48 }, null, null);
+    const expectedLower = radarCanvasPoint({ x: 0.6, y: 0.79 }, null, null);
 
     const circles = mock.instances.filter((inst) => inst.mode === 1);
     expect(
