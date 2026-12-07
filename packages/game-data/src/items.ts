@@ -6,8 +6,17 @@ const EXTRA_DEMO_ALIASES: Readonly<Record<string, string>> = Object.freeze({
 
 /**
  * Canonical English display names keyed by Valve item ID.
- * Kept alongside item lookup so consumers share one standard naming table
- * without mutating immutable historical snapshot hashes.
+ *
+ * Verified against Valve `items_game.txt` and `csgo_english.txt` from
+ * GameTracking-CS2 commit `10495120218488f938b2ad7b574b314f87b6e10c`
+ * (Steam Build 26879581, ClientVersion 2000950).
+ * - `HE Grenade` and `C4` use official Valve abbreviated tokens.
+ * - `Gold Knife` uses the dedicated Arms Race HUD token (`SFUI_WPNHUD_Knife_GG`).
+ * - `Night Vision Goggles` and `Twinblade` are descriptive fallback names
+ *   because the corresponding item definitions lack English localization tokens.
+ *
+ * Maintained as an SDK-level catalog rather than part of historical snapshot
+ * `contentSha256`; snapshot lookup still governs item existence and identity.
  */
 const ITEM_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
   // Rifles
@@ -61,7 +70,7 @@ const ITEM_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
   weapon_c4: 'C4',
   weapon_healthshot: 'Medi-Shot',
   item_kevlar: 'Kevlar Vest',
-  item_assaultsuit: 'Kevlar + Helmet',
+  item_assaultsuit: 'Kevlar & Helmet',
   item_heavyassaultsuit: 'Heavy Assault Suit',
   item_defuser: 'Defuse Kit',
   item_cutters: 'Rescue Kit',
@@ -69,7 +78,7 @@ const ITEM_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
   // Knives
   weapon_knife: 'Knife',
   weapon_knife_t: 'Knife',
-  weapon_knifegg: 'Golden Knife',
+  weapon_knifegg: 'Gold Knife',
   weapon_bayonet: 'Bayonet',
   weapon_knife_butterfly: 'Butterfly Knife',
   weapon_knife_canis: 'Survival Knife',
@@ -178,7 +187,11 @@ export function getItem(
 /**
  * Resolve a weapon or item identifier to its canonical English display name
  * (e.g. `'ak47'` → `'AK-47'`, `'m4a1_silencer'` → `'M4A1-S'`, `'taser'` → `'Zeus x27'`).
- * Returns `null` when the identifier does not resolve to an item in the snapshot.
+ *
+ * Snapshot lookup governs item existence and alias resolution; the English name
+ * catalog is maintained at the SDK level (not covered by snapshot `contentSha256`).
+ * Returns `null` when the identifier does not resolve to an item in the snapshot
+ * or has no maintained display name.
  */
 export function getItemDisplayName(
   snapshot: GameDataSnapshot,
@@ -187,5 +200,5 @@ export function getItemDisplayName(
 ): string | null {
   const itemId = resolveItemId(snapshot, id, source);
   if (!itemId || !Object.hasOwn(snapshot.items.items, itemId)) return null;
-  return Object.hasOwn(ITEM_DISPLAY_NAMES, itemId) ? ITEM_DISPLAY_NAMES[itemId]! : itemId;
+  return Object.hasOwn(ITEM_DISPLAY_NAMES, itemId) ? ITEM_DISPLAY_NAMES[itemId]! : null;
 }
