@@ -5,6 +5,7 @@ import {
   classifyMapLayer,
   getCompetitiveRules,
   getItem,
+  getItemDisplayName,
   getLatestSnapshot,
   getLossBonus,
   getMap,
@@ -331,11 +332,37 @@ describe('@cs2-toolkit/game-data', () => {
       expect(resolveItemId(latest, 'zeus', 'short')).toBe('weapon_taser');
       expect(resolveItemId(latest, 'ak')).toBe('weapon_ak47');
 
+      expect(resolveItemId(latest, 'deserteagle', 'demo')).toBe('weapon_deagle');
+
       // Prototype keys & non-items never match
       expect(resolveItemId(latest, 'inferno')).toBeNull();
       expect(resolveItemId(latest, 'planted_c4')).toBeNull();
       expect(resolveItemId(latest, 'constructor')).toBeNull();
       expect(resolveItemId(latest, 'nonexistent_weapon_999')).toBeNull();
+    });
+
+    it('resolves canonical English display names for all 73 bundled items and common aliases', () => {
+      for (const item of Object.values(latest.items.items)) {
+        const name = getItemDisplayName(latest, item.id);
+        expect(name, `Missing display name for ${item.id}`).toBeTruthy();
+        expect(name).not.toBe(item.id);
+      }
+      expect(getItemDisplayName(latest, 'ak47')).toBe('AK-47');
+      expect(getItemDisplayName(latest, 'm4a4')).toBe('M4A4');
+      expect(getItemDisplayName(latest, 'm4a1')).toBe('M4A4');
+      expect(getItemDisplayName(latest, 'm4a1_silencer')).toBe('M4A1-S');
+      expect(getItemDisplayName(latest, 'sg553')).toBe('SG 553');
+      expect(getItemDisplayName(latest, 'galil')).toBe('Galil AR');
+      expect(getItemDisplayName(latest, 'deserteagle')).toBe('Desert Eagle');
+      expect(getItemDisplayName(latest, 'usp')).toBe('USP-S');
+      expect(getItemDisplayName(latest, 'p2000')).toBe('P2000');
+      expect(getItemDisplayName(latest, 'cz75')).toBe('CZ75-Auto');
+      expect(getItemDisplayName(latest, 'elite')).toBe('Dual Berettas');
+      expect(getItemDisplayName(latest, 'zeus')).toBe('Zeus x27');
+      expect(getItemDisplayName(latest, 'hegrenade')).toBe('HE Grenade');
+      expect(getItemDisplayName(latest, 'c4')).toBe('C4');
+      expect(getItemDisplayName(latest, 7, 'itemDefinitionId')).toBe('AK-47');
+      expect(getItemDisplayName(latest, 'unknown_weapon')).toBeNull();
     });
 
     it('uses buyTeams and limits mutuallyExclusiveWith to verified incendiary pair', () => {

@@ -54,7 +54,7 @@ if (resolved.status === 'exact') {
 
 - **Snapshot resolution**: `resolveSnapshot`, `getLatestSnapshot`, `getSnapshotIndex`, `SnapshotConflictError`, `SnapshotNotFoundError`.
 - **Maps & pure geometry**: `resolveMapId`, `getMap`, `getMapPools`, `worldToNormalized`, `normalizedToReferencePixel`, `classifyMapLayer`, `isMapRadarCompatible`.
-- **Items & aliases**: `resolveItemId`, `getItem` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
+- **Items & aliases**: `resolveItemId`, `getItem`, `getItemDisplayName` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, canonical English display names, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
 - **Competitive economy**: `getCompetitiveRules`, `getLossBonus`.
 
 All snapshots are inlined and deeply frozen at module initialization with zero filesystem (`node:fs`) or network access at runtime.
