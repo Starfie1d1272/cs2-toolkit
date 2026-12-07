@@ -282,9 +282,10 @@ export class RadarTextureCache {
       };
     }
 
+    const cellWidth = text.length > 2 ? GRID_CELL * 2 : GRID_CELL;
     return this.getOrCreate(
       `lbl:${text}:${fontSpec}:${color}`,
-      GRID_CELL,
+      cellWidth,
       GRID_CELL,
       (ctx, w, h) => {
         ctx.font = fontSpec;

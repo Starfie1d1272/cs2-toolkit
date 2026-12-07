@@ -6,6 +6,7 @@ import type {
   RadarMapInfo,
   RadarPlayer,
   RadarPoint,
+  RadarRenderBomb,
   RadarRenderExit,
   RadarRenderGrenade,
   RadarRenderPlayer,
@@ -136,16 +137,45 @@ export function shortestAngle(from: number, to: number): number {
   return ((((to - from + 540) % 360) + 360) % 360) - 180;
 }
 
-export function smokeRemaining(effectTimeSeconds: number | null): number | null {
+export function defaultEffectDurationSeconds(kind: string | null): number | null {
+  switch (kind) {
+    case 'smoke':
+    case 'smokegrenade':
+      return SMOKE_PRESENTATION_DURATION_SECONDS;
+    case 'molotov':
+      return 7;
+    case 'incgrenade':
+    case 'incendiary':
+      return 5.5;
+    case 'inferno':
+      return 7;
+    case 'decoy':
+      return 15;
+    default:
+      return null;
+  }
+}
+
+export function resolveEffectDurationSeconds(
+  grenade: Pick<RadarUtility, 'kind' | 'effectDurationSeconds'>,
+): number | null {
+  if (
+    grenade.effectDurationSeconds != null &&
+    Number.isFinite(grenade.effectDurationSeconds) &&
+    grenade.effectDurationSeconds > 0
+  ) {
+    return grenade.effectDurationSeconds;
+  }
+  return defaultEffectDurationSeconds(grenade.kind);
+}
+
+export function smokeRemaining(
+  effectTimeSeconds: number | null,
+  durationSeconds = SMOKE_PRESENTATION_DURATION_SECONDS,
+): number | null {
   return effectTimeSeconds === null
     ? null
-    : Math.max(
-        0,
-        Math.min(
-          SMOKE_PRESENTATION_DURATION_SECONDS,
-          SMOKE_PRESENTATION_DURATION_SECONDS - effectTimeSeconds,
-        ),
-      );
+    : Math.max(0, Math.min(durationSeconds, durationSeconds - effectTimeSeconds));
 }
 
 export function radarBoundary(snapshot: RadarViewFrame, calibrationSha256?: string | null): string {
@@ -1075,6 +1105,17 @@ export class RealtimePresenter {
         p.lifeState === 'dead' && marker.deathPosition !== null
           ? { ...marker.target, x: marker.deathPosition.x, y: marker.deathPosition.y }
           : { ...marker.target, x: marker.x, y: marker.y };
+      const hasFlashAmount = p.flashAmount != null;
+      const flashed = hasFlashAmount
+        ? p.flashAmount! > 0
+        : p.flashRemainingSeconds != null
+          ? p.flashRemainingSeconds > 0
+          : p.flashed === true;
+      const flashRatio = hasFlashAmount
+        ? Math.min(1, Math.max(0, p.flashAmount! / 255))
+        : flashed
+          ? 0.78
+          : 0;
       players.push({
         sourcePlayerId: p.sourcePlayerId,
         side: p.side,
@@ -1083,7 +1124,10 @@ export class RealtimePresenter {
         angleDeg: marker.angle,
         hasFacing: p.facing !== null,
         label: p.label ?? '',
-        flashRatio: p.flashAmount != null ? Math.min(1, Math.max(0, p.flashAmount / 255)) : 0,
+        color: p.color ?? null,
+        hasDefuseKit: p.hasDefuseKit === true,
+        flashed,
+        flashRatio,
         observed: observedId === p.sourcePlayerId,
         bombCarrier: radarPlayerMarkerVisualRole(p.sourcePlayerId, bomb) === 'bomb-carrier',
         damageAlpha:
@@ -1107,22 +1151,33 @@ export class RealtimePresenter {
             : 0;
       const enterAlpha =
         enterMs > 0 ? Math.min(1, Math.max(0, (now - marker.phaseStartedAt) / enterMs)) : 1;
+      const totalDuration =
+        resolveEffectDurationSeconds(marker.source) ?? SMOKE_PRESENTATION_DURATION_SECONDS;
       const remaining =
         marker.source.kind === 'smoke' && marker.phase === 'effect'
-          ? smokeRemaining(marker.source.effectTimeSeconds)
+          ? smokeRemaining(marker.source.effectTimeSeconds, totalDuration)
           : null;
+      const ownerColor = marker.source.ownerSourceId
+        ? (this.players.get(marker.source.ownerSourceId)?.source.color ?? null)
+        : null;
       grenades.push({
         sourceEntityId: marker.source.sourceEntityId,
         kind: marker.source.kind,
         ownerSourceId: marker.source.ownerSourceId,
         side: marker.side,
+        color: marker.source.color ?? ownerColor,
         phase: marker.phase,
         position: { ...marker.target, x: marker.x, y: marker.y },
         iconItemId: marker.iconItemId,
         trail: marker.trail,
         enterAlpha,
-        smokeRemainingRatio:
-          remaining !== null ? remaining / SMOKE_PRESENTATION_DURATION_SECONDS : null,
+        smokeRemainingRatio: remaining !== null ? remaining / totalDuration : null,
+        smokeRemainingSeconds: remaining,
+        infernoApproximate:
+          marker.phase === 'effect' &&
+          marker.source.kind === 'inferno' &&
+          marker.source.flames.length === 0 &&
+          marker.source.position !== null,
         flames: marker.source.flames,
       });
     }
@@ -1131,41 +1186,64 @@ export class RealtimePresenter {
     for (const exit of this.exits.values()) {
       if (!exit.marker.positionAvailable) continue;
       const alpha = Math.min(1, Math.max(0, (exit.until - now) / exit.durationMs));
+      const totalDuration =
+        resolveEffectDurationSeconds(exit.marker.source) ?? SMOKE_PRESENTATION_DURATION_SECONDS;
       const remaining =
         exit.marker.source.kind === 'smoke' && exit.marker.phase === 'effect'
-          ? smokeRemaining(exit.marker.source.effectTimeSeconds)
+          ? smokeRemaining(exit.marker.source.effectTimeSeconds, totalDuration)
           : null;
+      const ownerColor = exit.marker.source.ownerSourceId
+        ? (this.players.get(exit.marker.source.ownerSourceId)?.source.color ?? null)
+        : null;
       exits.push({
         sourceEntityId: exit.marker.source.sourceEntityId,
         kind: exit.marker.source.kind,
         side: exit.marker.side,
+        color: exit.marker.source.color ?? ownerColor,
         phase: exit.marker.phase,
         position: exit.marker.target,
         iconItemId: exit.marker.iconItemId,
         includeProjectileIcon: exit.includeProjectileIcon,
         trail: exit.marker.trail,
         alpha,
-        smokeRemainingRatio:
-          remaining !== null ? remaining / SMOKE_PRESENTATION_DURATION_SECONDS : null,
+        smokeRemainingRatio: remaining !== null ? remaining / totalDuration : null,
+        smokeRemainingSeconds: remaining,
+        infernoApproximate:
+          exit.marker.phase === 'effect' &&
+          exit.marker.source.kind === 'inferno' &&
+          exit.marker.source.flames.length === 0 &&
+          exit.marker.source.position !== null,
         flames: exit.marker.source.flames,
         showDetonation: exit.showDetonation,
       });
     }
 
-    let renderBomb = null;
+    let renderBomb: RadarRenderBomb | null = null;
     if (
       bomb &&
       bomb.position &&
       !bomb.position.outOfBounds &&
-      (bomb.state === 'dropped' || bomb.state === 'planted' || bomb.state === 'defusing') &&
+      (bomb.state === 'dropped' ||
+        bomb.state === 'planted' ||
+        bomb.state === 'defusing' ||
+        bomb.state === 'defused' ||
+        bomb.state === 'exploded') &&
       this.bombVisible(now)
     ) {
       const active = bomb.state === 'planted' || bomb.state === 'defusing';
+      const pulsePhase = reducedMotion ? 0 : (((now % 1000) + 1000) % 1000) / 1000;
       const pulse = reducedMotion ? 1 : 0.88 + 0.12 * Math.sin((now * Math.PI) / 1000);
+      const exploding =
+        bomb.state === 'exploded' &&
+        bomb.stateSinceMs != null &&
+        now - bomb.stateSinceMs >= 0 &&
+        now - bomb.stateSinceMs < 2000;
       renderBomb = {
         position: bomb.position,
         state: bomb.state,
         alpha: active ? pulse : 1,
+        pulsePhase,
+        exploding,
       };
     }
 

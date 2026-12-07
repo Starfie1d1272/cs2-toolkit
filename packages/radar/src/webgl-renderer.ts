@@ -677,17 +677,24 @@ export class WebGL2RadarRenderer {
     );
   }
 
-  drawFacingArrow(cx: number, cy: number, angleRad: number, color: string, alpha: number): void {
+  drawFacingArrow(
+    cx: number,
+    cy: number,
+    angleRad: number,
+    color: string,
+    alpha: number,
+    scale = 1,
+  ): void {
     this.setBatchState(null, false);
     // Triangle from x=18..41, y=-12..12 in rotated local space: center=(29.5, 0), halfW=11.5, halfH=12
     const cosA = Math.cos(angleRad);
     const sinA = Math.sin(angleRad);
-    const localCx = 29.5;
+    const localCx = 29.5 * scale;
     this.pushInstance(
       cx + localCx * cosA,
       cy + localCx * sinA,
-      11.5,
-      12,
+      11.5 * scale,
+      12 * scale,
       cosA,
       sinA,
       alpha,

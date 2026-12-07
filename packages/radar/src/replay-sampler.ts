@@ -8,6 +8,7 @@ import {
   radarPlayerMarkerKind,
   radarPlayerMarkerVisualRole,
   radarUtilityPhase,
+  resolveEffectDurationSeconds,
   resolveExplicitMapInfo,
   shortestAngle,
   type RadarMapResolver,
@@ -58,6 +59,9 @@ export interface ReplaySampleOptions {
   readonly autoZoom?: boolean;
   readonly reducedMotion?: boolean;
   readonly resolveMap?: RadarMapResolver;
+  readonly activeLayerOverride?: MapLayer | null;
+  readonly showGrenades?: boolean;
+  readonly grenadeTrailMode?: 'short' | 'full-history';
 }
 
 function findBracketingSampleIndex(samples: readonly RadarReplaySample[], timeMs: number): number {
@@ -122,7 +126,8 @@ function infernoCentroid(grenade: RadarUtility): RadarPoint | null {
 /**
  * Deterministic, path-independent replay sampler.
  * Produces identical RadarRenderState whether played sequentially to
- * presentationTimeMs or seeked directly to presentationTimeMs, with zero extrapolation.
+ * presentationTimeMs or seeked directly to presentationTimeMs, with zero extrapolation
+ * of player positions while advancing active timed effects/flashes naturally.
  * Never falls back to a default/latest game-data snapshot on unknown maps.
  */
 export function sampleReplayState(
@@ -178,7 +183,7 @@ export function sampleReplayState(
       requiredFloors: mapInfo.requiredFloors,
       calibrationSha256: mapInfo.calibrationSha256,
       layers: mapInfo.layers,
-      activeLayer: mapInfo.layers[0] ?? 'unknown',
+      activeLayer: options.activeLayerOverride ?? mapInfo.layers[0] ?? 'unknown',
       unitRadius: mapInfo.unitRadius,
       presentationTimeMs,
       zoom: { x: 0.5, y: 0.5, scale: 1 },
@@ -212,6 +217,9 @@ export function sampleReplayState(
     next !== null && !options.reducedMotion
       ? Math.max(0, Math.min(1, (presentationTimeMs - prev.sourceTimeMs) / nextDtMs))
       : 0;
+  const elapsedExtraSec = Math.max(0, (presentationTimeMs - prev.sourceTimeMs) / 1000);
+  const showGrenades = options.showGrenades !== false;
+  const grenadeTrailMode = options.grenadeTrailMode ?? 'short';
 
   // Binary-search explicit visual events in [presentationTimeMs - maxWindowMs, presentationTimeMs]
   const events = timeline.events ?? [];
@@ -243,6 +251,7 @@ export function sampleReplayState(
       if (dmgAlpha > cur) damageAlphaByPlayer.set(ev.sourcePlayerId, dmgAlpha);
     } else if (
       ev.type === 'grenade-detonate' &&
+      showGrenades &&
       !options.reducedMotion &&
       ageMs <= RADAR_PRESENTATION.projectileExitMs
     ) {
@@ -251,6 +260,7 @@ export function sampleReplayState(
         sourceEntityId: ev.sourceEntityId ?? `ev:${atMs}:${ev.kind}`,
         kind: ev.kind,
         side: 'unknown',
+        color: null,
         phase: 'projectile',
         position: ev.position,
         iconItemId: grenadeIconItemId(ev.kind, 'unknown'),
@@ -258,6 +268,8 @@ export function sampleReplayState(
         trail: [],
         alpha: exitAlpha,
         smokeRemainingRatio: null,
+        smokeRemainingSeconds: null,
+        infernoApproximate: false,
         flames: [],
         showDetonation: true,
       });
@@ -281,7 +293,19 @@ export function sampleReplayState(
 
     let pos: RadarPoint = p.position;
     let angleDeg = playerAngleDeg(p.facing);
-    let flashRatio = p.flashAmount != null ? Math.min(1, Math.max(0, p.flashAmount / 255)) : 0;
+    let flashRatio = 0;
+    let flashed = false;
+
+    if (p.flashAmount != null) {
+      flashRatio = Math.min(1, Math.max(0, p.flashAmount / 255));
+      flashed = flashRatio > 0;
+    } else if (p.flashRemainingSeconds != null) {
+      flashed = p.flashRemainingSeconds - elapsedExtraSec > 0;
+      flashRatio = flashed ? 0.78 : 0;
+    } else if (p.flashed === true) {
+      flashed = true;
+      flashRatio = 0.78;
+    }
 
     if (p.lifeState === 'alive' && alpha > 0) {
       const np = nextPlayerMap.get(p.sourcePlayerId);
@@ -307,6 +331,7 @@ export function sampleReplayState(
         if (p.flashAmount != null && np.flashAmount != null) {
           const interpFlash = p.flashAmount + (np.flashAmount - p.flashAmount) * alpha;
           flashRatio = Math.min(1, Math.max(0, interpFlash / 255));
+          flashed = flashRatio > 0;
         }
       }
     }
@@ -326,6 +351,9 @@ export function sampleReplayState(
       angleDeg,
       hasFacing: p.facing !== null,
       label: p.label ?? '',
+      color: p.color ?? null,
+      hasDefuseKit: p.hasDefuseKit === true,
+      flashed,
       flashRatio,
       observed: observedId === p.sourcePlayerId,
       bombCarrier: radarPlayerMarkerVisualRole(p.sourcePlayerId, bomb) === 'bomb-carrier',
@@ -340,118 +368,152 @@ export function sampleReplayState(
   );
   const grenades: RadarRenderGrenade[] = [];
 
-  for (const g of prev.payload.grenades.slice(0, RADAR_PRESENTATION.maxGrenades)) {
-    const basePos = infernoCentroid(g);
-    if (!basePos || basePos.outOfBounds) continue;
-    const phase = radarUtilityPhase(g);
-    const owner = prev.payload.players.find((p) => p.sourcePlayerId === g.ownerSourceId);
-    const side: RadarSide = owner?.side ?? 'unknown';
+  if (showGrenades) {
+    for (const g of prev.payload.grenades.slice(0, RADAR_PRESENTATION.maxGrenades)) {
+      const basePos = infernoCentroid(g);
+      if (!basePos || basePos.outOfBounds) continue;
+      const phase = radarUtilityPhase(g);
+      if (phase === 'terminal') continue;
 
-    let pos: RadarPoint = basePos;
-    let smokeRemainingRatio: number | null = null;
-    let enterAlpha = 1;
-    const trail: RadarTrailPoint[] = [];
+      const owner = prev.payload.players.find((p) => p.sourcePlayerId === g.ownerSourceId);
+      const side: RadarSide = owner?.side ?? 'unknown';
+      const color = g.color ?? owner?.color ?? null;
 
-    if (phase === 'projectile') {
-      // Reconstruct projectile trail deterministically within the same boundary & entity lifecycle.
-      let laterGrenade: RadarUtility = g;
-      let laterPos: RadarPoint = basePos;
-      let laterTimeMs = prev.sourceTimeMs;
-      trail.unshift({ x: basePos.x, y: basePos.y, atMs: prev.sourceTimeMs });
+      let pos: RadarPoint = basePos;
+      let smokeRemainingRatio: number | null = null;
+      let smokeRemainingSeconds: number | null = null;
+      let enterAlpha = 1;
+      let infernoApproximate = false;
+      const trail: RadarTrailPoint[] = [];
 
-      for (let i = prevIdx - 1; i >= 0; i -= 1) {
-        const s = samples[i]!;
-        if (s.boundary !== activeBoundary) break;
-        const dtBetween = laterTimeMs - s.sourceTimeMs;
-        if (dtBetween <= 0 || dtBetween > (s.sampleGapMs ?? RADAR_PRESENTATION.sampleGapMs)) break;
+      if (phase === 'projectile') {
+        // Reconstruct projectile trail deterministically within the same boundary & entity lifecycle.
+        let laterGrenade: RadarUtility = g;
+        let laterPos: RadarPoint = basePos;
+        let laterTimeMs = prev.sourceTimeMs;
+        trail.unshift({ x: basePos.x, y: basePos.y, atMs: prev.sourceTimeMs });
 
-        const sg = s.payload.grenades.find((item) => item.sourceEntityId === g.sourceEntityId);
-        if (
-          !sg ||
-          sg.kind !== g.kind ||
-          sg.ownerSourceId !== g.ownerSourceId ||
-          radarUtilityPhase(sg) !== 'projectile' ||
-          !sg.position ||
-          sg.position.outOfBounds ||
-          !isPointsContinuous(sg.position, laterPos, dtBetween, mapInfo.unitRadius)
-        ) {
-          break;
+        for (let i = prevIdx - 1; i >= 0; i -= 1) {
+          const s = samples[i]!;
+          if (s.boundary !== activeBoundary) break;
+          const dtBetween = laterTimeMs - s.sourceTimeMs;
+          if (dtBetween <= 0 || dtBetween > (s.sampleGapMs ?? RADAR_PRESENTATION.sampleGapMs)) {
+            break;
+          }
+
+          const sg = s.payload.grenades.find((item) => item.sourceEntityId === g.sourceEntityId);
+          if (
+            !sg ||
+            sg.kind !== g.kind ||
+            sg.ownerSourceId !== g.ownerSourceId ||
+            radarUtilityPhase(sg) !== 'projectile' ||
+            !sg.position ||
+            sg.position.outOfBounds ||
+            !isPointsContinuous(sg.position, laterPos, dtBetween, mapInfo.unitRadius)
+          ) {
+            break;
+          }
+          // Detect entity ID reuse via lifetime restart.
+          if (
+            sg.lifetimeSeconds !== null &&
+            laterGrenade.lifetimeSeconds !== null &&
+            sg.lifetimeSeconds > laterGrenade.lifetimeSeconds
+          ) {
+            break;
+          }
+          const head = trail[0]!;
+          if (head.x !== sg.position.x || head.y !== sg.position.y) {
+            trail.unshift({ x: sg.position.x, y: sg.position.y, atMs: s.sourceTimeMs });
+          }
+          laterGrenade = sg;
+          laterPos = sg.position;
+          laterTimeMs = s.sourceTimeMs;
         }
-        // Detect entity ID reuse via lifetime restart.
-        if (
-          sg.lifetimeSeconds !== null &&
-          laterGrenade.lifetimeSeconds !== null &&
-          sg.lifetimeSeconds > laterGrenade.lifetimeSeconds
-        ) {
-          break;
-        }
-        const head = trail[0]!;
-        if (head.x !== sg.position.x || head.y !== sg.position.y) {
-          trail.unshift({ x: sg.position.x, y: sg.position.y, atMs: s.sourceTimeMs });
-        }
-        laterGrenade = sg;
-        laterPos = sg.position;
-        laterTimeMs = s.sourceTimeMs;
-      }
 
-      if (alpha > 0) {
-        const ng = nextGrenadeMap.get(g.sourceEntityId);
-        const lifetimeOk =
-          ng !== undefined &&
-          (ng.lifetimeSeconds === null ||
-            g.lifetimeSeconds === null ||
-            ng.lifetimeSeconds >= g.lifetimeSeconds);
-        if (
-          ng &&
-          lifetimeOk &&
-          ng.kind === g.kind &&
-          ng.ownerSourceId === g.ownerSourceId &&
-          radarUtilityPhase(ng) === 'projectile' &&
-          ng.position &&
-          !ng.position.outOfBounds &&
-          isPointsContinuous(basePos, ng.position, nextDtMs, mapInfo.unitRadius)
-        ) {
-          pos = {
-            x: basePos.x + (ng.position.x - basePos.x) * alpha,
-            y: basePos.y + (ng.position.y - basePos.y) * alpha,
-            layer: basePos.layer,
-          };
-          const last = trail.at(-1);
-          if (!last || last.x !== pos.x || last.y !== pos.y) {
-            trail.push({ x: pos.x, y: pos.y, atMs: presentationTimeMs });
+        if (alpha > 0) {
+          const ng = nextGrenadeMap.get(g.sourceEntityId);
+          const lifetimeOk =
+            ng !== undefined &&
+            (ng.lifetimeSeconds === null ||
+              g.lifetimeSeconds === null ||
+              ng.lifetimeSeconds >= g.lifetimeSeconds);
+          if (
+            ng &&
+            lifetimeOk &&
+            ng.kind === g.kind &&
+            ng.ownerSourceId === g.ownerSourceId &&
+            radarUtilityPhase(ng) === 'projectile' &&
+            ng.position &&
+            !ng.position.outOfBounds &&
+            isPointsContinuous(basePos, ng.position, nextDtMs, mapInfo.unitRadius)
+          ) {
+            pos = {
+              x: basePos.x + (ng.position.x - basePos.x) * alpha,
+              y: basePos.y + (ng.position.y - basePos.y) * alpha,
+              layer: basePos.layer,
+            };
+            const last = trail.at(-1);
+            if (!last || last.x !== pos.x || last.y !== pos.y) {
+              trail.push({ x: pos.x, y: pos.y, atMs: presentationTimeMs });
+            }
+          }
+        }
+        if (grenadeTrailMode !== 'full-history') {
+          compressTrail(trail);
+        }
+      } else if (phase === 'effect' && g.kind === 'smoke') {
+        const totalDuration =
+          resolveEffectDurationSeconds(g) ?? SMOKE_PRESENTATION_DURATION_SECONDS;
+        const baseEffectTime = g.effectTimeSeconds ?? 0;
+        const effectiveTimeSec = baseEffectTime + elapsedExtraSec;
+        if (effectiveTimeSec >= totalDuration) {
+          continue;
+        }
+        const remaining = Math.max(0, totalDuration - effectiveTimeSec);
+        smokeRemainingRatio = remaining / totalDuration;
+        smokeRemainingSeconds = remaining;
+        enterAlpha = options.reducedMotion
+          ? 1
+          : Math.min(
+              1,
+              Math.max(0.25, (effectiveTimeSec * 1000) / RADAR_PRESENTATION.smokeEnterMs),
+            );
+      } else if (phase === 'effect' && g.kind === 'inferno') {
+        const totalDuration = resolveEffectDurationSeconds(g);
+        if (totalDuration !== null && g.effectTimeSeconds !== null) {
+          const effectiveTimeSec = g.effectTimeSeconds + elapsedExtraSec;
+          if (effectiveTimeSec >= totalDuration) {
+            continue;
+          }
+        }
+        infernoApproximate = g.flames.length === 0 && g.position !== null;
+      } else if (phase === 'effect') {
+        const totalDuration = resolveEffectDurationSeconds(g);
+        if (totalDuration !== null && g.effectTimeSeconds !== null) {
+          const effectiveTimeSec = g.effectTimeSeconds + elapsedExtraSec;
+          if (effectiveTimeSec >= totalDuration) {
+            continue;
           }
         }
       }
-      compressTrail(trail);
-    } else if (g.kind === 'smoke' && phase === 'terminal') {
-      continue;
-    } else if (phase === 'effect' && g.kind === 'smoke') {
-      const baseEffectTime = g.effectTimeSeconds ?? 0;
-      const elapsedExtraSec = next !== null ? (presentationTimeMs - prev.sourceTimeMs) / 1000 : 0;
-      const effectiveTimeSec = baseEffectTime + Math.max(0, elapsedExtraSec);
-      if (effectiveTimeSec >= SMOKE_PRESENTATION_DURATION_SECONDS) {
-        continue;
-      }
-      const remaining = Math.max(0, SMOKE_PRESENTATION_DURATION_SECONDS - effectiveTimeSec);
-      smokeRemainingRatio = remaining / SMOKE_PRESENTATION_DURATION_SECONDS;
-      enterAlpha = options.reducedMotion
-        ? 1
-        : Math.min(1, Math.max(0.25, (effectiveTimeSec * 1000) / RADAR_PRESENTATION.smokeEnterMs));
-    }
 
-    grenades.push({
-      sourceEntityId: g.sourceEntityId,
-      kind: g.kind,
-      ownerSourceId: g.ownerSourceId,
-      side,
-      phase,
-      position: pos,
-      iconItemId: grenadeIconItemId(g.kind, side),
-      trail,
-      enterAlpha,
-      smokeRemainingRatio,
-      flames: g.flames,
-    });
+      grenades.push({
+        sourceEntityId: g.sourceEntityId,
+        kind: g.kind,
+        ownerSourceId: g.ownerSourceId,
+        side,
+        color,
+        phase,
+        position: pos,
+        iconItemId: grenadeIconItemId(g.kind, side),
+        trail,
+        enterAlpha,
+        smokeRemainingRatio,
+        smokeRemainingSeconds,
+        infernoApproximate,
+        flames: g.flames,
+      });
+    }
   }
 
   let renderBomb: RadarRenderBomb | null = null;
@@ -459,16 +521,30 @@ export function sampleReplayState(
     bomb &&
     bomb.position &&
     !bomb.position.outOfBounds &&
-    (bomb.state === 'dropped' || bomb.state === 'planted' || bomb.state === 'defusing')
+    (bomb.state === 'dropped' ||
+      bomb.state === 'planted' ||
+      bomb.state === 'defusing' ||
+      bomb.state === 'defused' ||
+      bomb.state === 'exploded')
   ) {
     const active = bomb.state === 'planted' || bomb.state === 'defusing';
+    const pulsePhase = options.reducedMotion
+      ? 0
+      : (((presentationTimeMs % 1000) + 1000) % 1000) / 1000;
     const pulse = options.reducedMotion
       ? 1
       : 0.88 + 0.12 * Math.sin((presentationTimeMs * Math.PI) / 1000);
+    const exploding =
+      bomb.state === 'exploded' &&
+      bomb.stateSinceMs != null &&
+      presentationTimeMs - bomb.stateSinceMs >= 0 &&
+      presentationTimeMs - bomb.stateSinceMs < 2000;
     renderBomb = {
       position: bomb.position,
       state: bomb.state,
       alpha: active ? pulse : 1,
+      pulsePhase,
+      exploding,
     };
   }
 
@@ -494,7 +570,7 @@ export function sampleReplayState(
     requiredFloors: mapInfo.requiredFloors,
     calibrationSha256: mapInfo.calibrationSha256,
     layers: mapInfo.layers,
-    activeLayer: prev.activeLayer ?? mapInfo.layers[0] ?? 'unknown',
+    activeLayer: options.activeLayerOverride ?? prev.activeLayer ?? mapInfo.layers[0] ?? 'unknown',
     unitRadius: mapInfo.unitRadius,
     presentationTimeMs,
     zoom,
