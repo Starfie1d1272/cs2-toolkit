@@ -1,11 +1,33 @@
 import type { RadarCustomPlacements, RadarLayoutPreset } from './geometry.js';
 
+export type RadarEntityFloorEmphasis = 'active' | 'equal';
+export type RadarDefuseKitStyle = 'none' | 'text' | 'icon';
+export type RadarSmokeTimerStyle = 'ring' | 'seconds' | 'both';
+export type RadarBombStyle = 'icon' | 'badge';
+export type RadarProjectileOutlineStyle = 'none' | 'subtle' | 'medium';
+
+export interface RadarThemePresentation {
+  readonly playerScale: number;
+  readonly entityFloorEmphasis: RadarEntityFloorEmphasis;
+  readonly defuseKitStyle: RadarDefuseKitStyle;
+  readonly smokeTimerStyle: RadarSmokeTimerStyle;
+  readonly bombStyle: RadarBombStyle;
+  readonly projectileOutline: RadarProjectileOutlineStyle;
+}
+
 export interface RadarThemeColors {
   readonly ct: string;
   readonly t: string;
   readonly unknownSide: string;
   readonly bombCarrier: string;
   readonly bombPlanted: string;
+  readonly bombDefused: string;
+  readonly bombExploded: string;
+  readonly bombExploding: string;
+  readonly bombDropped: string;
+  readonly defuseKitBg: string;
+  readonly defuseKitText: string;
+  readonly defuseKitStroke: string;
   readonly observedRing: string;
   readonly playerOutline: string;
   readonly playerStroke: string;
@@ -44,6 +66,7 @@ export interface RadarTheme {
   readonly colors: RadarThemeColors;
   readonly typography: RadarThemeTypography;
   readonly artwork: RadarThemeArtwork;
+  readonly presentation: RadarThemePresentation;
 }
 
 export interface RadarThemeInput {
@@ -54,6 +77,7 @@ export interface RadarThemeInput {
   readonly colors?: Partial<RadarThemeColors>;
   readonly typography?: Partial<RadarThemeTypography>;
   readonly artwork?: Partial<RadarThemeArtwork>;
+  readonly presentation?: Partial<RadarThemePresentation>;
 }
 
 const DEFAULT_COLORS: RadarThemeColors = Object.freeze({
@@ -61,7 +85,14 @@ const DEFAULT_COLORS: RadarThemeColors = Object.freeze({
   t: '#f2bd4f',
   unknownSide: '#aab4c0',
   bombCarrier: '#f06f6f',
-  bombPlanted: '#f06f6f',
+  bombPlanted: '#ff2d20',
+  bombDefused: '#16a34a',
+  bombExploded: '#4b5563',
+  bombExploding: '#ea580c',
+  bombDropped: '#d97706',
+  defuseKitBg: '#0b1622',
+  defuseKitText: '#7dd3fc',
+  defuseKitStroke: '#38bdf8',
   observedRing: '#ffffff',
   playerOutline: '#f3f6fa',
   playerStroke: '#0b1119',
@@ -84,6 +115,15 @@ const DEFAULT_TYPOGRAPHY: RadarThemeTypography = Object.freeze({
   siteBadgeFont: '900 64px Inter, sans-serif',
 });
 
+const DEFAULT_PRESENTATION: RadarThemePresentation = Object.freeze({
+  playerScale: 1,
+  entityFloorEmphasis: 'active',
+  defuseKitStyle: 'none',
+  smokeTimerStyle: 'ring',
+  bombStyle: 'icon',
+  projectileOutline: 'none',
+});
+
 export const cleanTheme: RadarTheme = Object.freeze({
   id: 'clean',
   layout: 'clean',
@@ -97,6 +137,7 @@ export const cleanTheme: RadarTheme = Object.freeze({
     inactiveFloorAlpha: 0.5,
     unknownFloorAlpha: 0.72,
   }),
+  presentation: DEFAULT_PRESENTATION,
 });
 
 export const broadcastTheme: RadarTheme = Object.freeze({
@@ -112,6 +153,7 @@ export const broadcastTheme: RadarTheme = Object.freeze({
     inactiveFloorAlpha: 0.5,
     unknownFloorAlpha: 0.72,
   }),
+  presentation: DEFAULT_PRESENTATION,
 });
 
 export function resolveTheme(
@@ -119,6 +161,11 @@ export function resolveTheme(
   base: RadarTheme = cleanTheme,
 ): RadarTheme {
   if (!input) return base;
+  const rawScale = input.presentation?.playerScale;
+  const normalizedScale =
+    rawScale !== undefined && Number.isFinite(rawScale) && rawScale > 0
+      ? Math.max(0.25, rawScale)
+      : base.presentation.playerScale;
   return {
     id: input.id ?? base.id,
     layout: input.layout ?? base.layout,
@@ -127,5 +174,8 @@ export function resolveTheme(
     colors: input.colors ? { ...base.colors, ...input.colors } : base.colors,
     typography: input.typography ? { ...base.typography, ...input.typography } : base.typography,
     artwork: input.artwork ? { ...base.artwork, ...input.artwork } : base.artwork,
+    presentation: input.presentation
+      ? { ...base.presentation, ...input.presentation, playerScale: normalizedScale }
+      : base.presentation,
   };
 }

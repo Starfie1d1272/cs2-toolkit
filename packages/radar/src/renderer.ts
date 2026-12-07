@@ -83,10 +83,9 @@ function drawProceduralBombFallback(
   cy: number,
   size: number,
   alpha: number,
-  active: boolean,
+  bgColor: string,
   theme: RadarTheme,
 ): void {
-  const bgColor = active ? theme.colors.bombPlanted : theme.colors.t;
   glRenderer.drawRect(cx, cy, size, size * 0.72, theme.colors.playerStroke, alpha);
   glRenderer.drawRect(cx, cy, size - 4, size * 0.72 - 4, bgColor, alpha);
   glRenderer.drawCircle(cx, cy, size * 0.16, theme.colors.playerOutline, alpha);
@@ -485,6 +484,7 @@ export function createRadarRenderer(
 
     const mapId = state.mapId!;
     const multiLayer = state.layers.length > 1;
+    const presentation = theme.presentation;
 
     const placementFor = (layer: MapLayer | string): RadarCanvasPlacement | null =>
       resolveRadarCanvasPlacement(
@@ -496,18 +496,26 @@ export function createRadarRenderer(
       );
 
     const pointAt = (point: { x: number; y: number; layer?: MapLayer }, layerHint?: MapLayer) => {
-      const placement = placementFor(layerHint ?? point.layer ?? state.activeLayer);
+      const placement = placementFor(
+        !multiLayer ? 'single' : (layerHint ?? point.layer ?? state.activeLayer),
+      );
       if (placement !== null && !radarPointInsideViewport(point, placement.viewport)) return null;
       return radarCanvasPoint(point, placement?.viewport ?? null, placement?.rect ?? null);
     };
 
     const radiusAt = (normalizedRadius: number, layer: MapLayer) => {
-      const placement = placementFor(layer);
+      const placement = placementFor(!multiLayer ? 'single' : layer);
       return radarCanvasRadius(
         normalizedRadius,
         placement?.viewport ?? null,
         placement?.rect ?? null,
       );
+    };
+
+    const entityOpacity = (point: RadarPoint): number => {
+      if (point.layer === 'unknown') return 0.76;
+      if (!multiLayer || presentation.entityFloorEmphasis === 'equal') return 0.88;
+      return layerOpacity(point, state.activeLayer);
     };
 
     const z = state.zoom;
@@ -579,7 +587,7 @@ export function createRadarRenderer(
 
     if (theme.siteBadges) {
       for (const badge of resolveRadarSiteBadges(mapId, state.calibrationSha256)) {
-        const placement = placementFor(badge.layer);
+        const placement = placementFor(!multiLayer ? 'single' : badge.layer);
         const point = radarCanvasPoint(badge, placement?.viewport ?? null, placement?.rect ?? null);
         glRenderer.drawRect(point.x, point.y, 56, 56, theme.colors.siteBadgeBg, 1);
         const region = glRenderer.cache.glyph(
@@ -593,17 +601,59 @@ export function createRadarRenderer(
 
     let flameCount = 0;
     const drawInferno = (
-      item: Pick<RadarRenderGrenade, 'flames' | 'ownerSourceId'>,
+      item: Pick<
+        RadarRenderGrenade,
+        'flames' | 'ownerSourceId' | 'position' | 'side' | 'color' | 'infernoApproximate'
+      >,
       alpha: number,
     ) => {
-      if (item.flames.length === 0) return;
+      const glowBlur = (5 * logicalSize) / (size * z.scale);
+      if (item.flames.length === 0) {
+        if (!item.infernoApproximate || item.position.outOfBounds) return;
+        const point = pointAt(item.position);
+        if (point === null) return;
+        const approxRadius = radiusAt(120 * state.unitRadius, item.position.layer);
+        const opacity = entityOpacity(item.position) * alpha;
+        glRenderer.drawFlameGlow(
+          point.x,
+          point.y,
+          approxRadius * 0.78,
+          glowBlur,
+          theme.colors.flameGlow,
+          opacity * 0.36,
+        );
+        glRenderer.drawCircle(
+          point.x,
+          point.y,
+          approxRadius,
+          theme.colors.flameMid,
+          opacity * 0.34,
+          theme.colors.flameCore,
+          2,
+        );
+        glRenderer.drawCircle(
+          point.x,
+          point.y,
+          approxRadius * 0.52,
+          theme.colors.flameCore,
+          opacity * 0.24,
+          undefined,
+          0,
+          true,
+        );
+        const owner = state.players.find((p) => p.sourcePlayerId === item.ownerSourceId);
+        const dotColor =
+          item.color ?? owner?.color ?? sideColor(owner?.side ?? item.side ?? 'unknown', theme);
+        glRenderer.drawCircle(point.x, point.y, 5, dotColor, (opacity / 2.5) * alpha);
+        return;
+      }
+
       let totalX = 0;
       let totalY = 0;
       let totalOpacity = 0;
       let pointCount = 0;
       let processedFlames = 0;
       const worldRadius = 52 * state.unitRadius;
-      const glowBlur = (5 * logicalSize) / (size * z.scale);
 
       for (const flame of item.flames) {
         if (flameCount >= RADAR_PRESENTATION.maxFlames) break;
@@ -614,7 +664,7 @@ export function createRadarRenderer(
         const point = pointAt(projected);
         if (point === null) continue;
         const radius = radiusAt(worldRadius, projected.layer);
-        const opacity = layerOpacity(projected, state.activeLayer);
+        const opacity = entityOpacity(projected);
         totalX += point.x;
         totalY += point.y;
         totalOpacity += opacity;
@@ -638,7 +688,7 @@ export function createRadarRenderer(
         const point = pointAt(projected);
         if (point === null) continue;
         const radius = radiusAt(worldRadius, projected.layer);
-        const opacity = layerOpacity(projected, state.activeLayer);
+        const opacity = entityOpacity(projected);
         glRenderer.drawCircle(
           point.x,
           point.y,
@@ -662,13 +712,14 @@ export function createRadarRenderer(
       }
 
       if (pointCount > 0) {
-        const ownerSide =
-          state.players.find((p) => p.sourcePlayerId === item.ownerSourceId)?.side ?? 'unknown';
+        const owner = state.players.find((p) => p.sourcePlayerId === item.ownerSourceId);
+        const dotColor =
+          item.color ?? owner?.color ?? sideColor(owner?.side ?? item.side ?? 'unknown', theme);
         glRenderer.drawCircle(
           totalX / pointCount,
           totalY / pointCount,
           5,
-          sideColor(ownerSide, theme),
+          dotColor,
           (totalOpacity / pointCount / 2.5) * alpha,
         );
       }
@@ -681,7 +732,17 @@ export function createRadarRenderer(
     }
     for (const exit of state.exits) {
       if (exit.phase === 'effect' && exit.kind === 'inferno') {
-        drawInferno({ flames: exit.flames, ownerSourceId: null }, exit.alpha);
+        drawInferno(
+          {
+            flames: exit.flames,
+            ownerSourceId: null,
+            position: exit.position,
+            side: exit.side,
+            color: exit.color,
+            infernoApproximate: exit.infernoApproximate,
+          },
+          exit.alpha,
+        );
       }
     }
 
@@ -689,12 +750,14 @@ export function createRadarRenderer(
       entityId: string,
       position: RadarPoint,
       side: RadarSide,
+      color: string | null,
       alpha: number,
       smokeRemainingRatio: number | null,
+      smokeRemainingSeconds: number | null,
     ) => {
       const point = pointAt(position);
       if (point === null) return;
-      const opacity = layerOpacity(position, state.activeLayer) * alpha;
+      const opacity = entityOpacity(position) * alpha;
       const radius = radiusAt(144 * state.unitRadius, position.layer);
       const smokeTex = glRenderer.cache.smoke(entityId);
       if (smokeTex) {
@@ -709,15 +772,32 @@ export function createRadarRenderer(
         theme.colors.smokeStroke,
         2,
       );
-      if (smokeRemainingRatio !== null) {
+      const timerStyle = presentation.smokeTimerStyle;
+      const smokeColor = color ?? sideColor(side, theme);
+      if ((timerStyle === 'ring' || timerStyle === 'both') && smokeRemainingRatio !== null) {
         glRenderer.drawSmokeTimer(
           point.x,
           point.y,
           radius * 0.4,
           smokeRemainingRatio,
-          sideColor(side, theme),
+          smokeColor,
           opacity,
         );
+      }
+      if (
+        (timerStyle === 'seconds' || timerStyle === 'both') &&
+        smokeRemainingSeconds !== null &&
+        smokeRemainingSeconds > 0
+      ) {
+        const secText = String(Math.max(1, Math.ceil(smokeRemainingSeconds)));
+        const backingRadius =
+          timerStyle === 'both' ? Math.max(14, radius * 0.28) : Math.max(18, radius * 0.34);
+        glRenderer.drawCircle(point.x, point.y, backingRadius, '#0b1119', opacity * 0.72);
+        const secGlyph = glRenderer.cache.glyph(secText, '800 44px Inter, sans-serif', '#ffffff');
+        if (secGlyph) {
+          const textSize = Math.max(22, radius * 0.44);
+          glRenderer.drawTexturedQuad(secGlyph, point.x, point.y + 1, textSize, textSize, opacity);
+        }
       }
     };
 
@@ -727,8 +807,10 @@ export function createRadarRenderer(
           grenade.sourceEntityId,
           grenade.position,
           grenade.side,
+          grenade.color,
           grenade.enterAlpha,
           grenade.smokeRemainingRatio,
+          grenade.smokeRemainingSeconds,
         );
       }
     }
@@ -738,8 +820,10 @@ export function createRadarRenderer(
           exit.sourceEntityId,
           exit.position,
           exit.side,
+          exit.color,
           exit.alpha,
           exit.smokeRemainingRatio,
+          exit.smokeRemainingSeconds,
         );
       }
     }
@@ -748,10 +832,11 @@ export function createRadarRenderer(
       trail: readonly RadarTrailPoint[],
       layer: MapLayer,
       side: RadarSide,
+      colorOverride: string | null,
       alpha: number,
     ) => {
       if (trail.length < 2) return;
-      const color = sideColor(side, theme);
+      const color = colorOverride ?? sideColor(side, theme);
       const trailAlpha = alpha * 0.72;
       let prev: { x: number; y: number } | null = null;
       let dashOffset = 0;
@@ -771,7 +856,7 @@ export function createRadarRenderer(
     };
 
     const drawExitProjectile = (exit: RadarRenderExit) => {
-      drawTrail(exit.trail, exit.position.layer, exit.side, exit.alpha);
+      drawTrail(exit.trail, exit.position.layer, exit.side, exit.color, exit.alpha);
       const exitPoint = pointAt(exit.position);
       if (exitPoint === null) return;
       const kind = exit.kind;
@@ -790,7 +875,7 @@ export function createRadarRenderer(
             exitPoint.y,
             28,
             28,
-            exit.alpha * layerOpacity(exit.position, state.activeLayer),
+            exit.alpha * entityOpacity(exit.position),
           );
         }
         return;
@@ -856,7 +941,7 @@ export function createRadarRenderer(
             exitPoint.y,
             28,
             28,
-            exit.alpha * layerOpacity(exit.position, state.activeLayer),
+            exit.alpha * entityOpacity(exit.position),
           );
         }
       }
@@ -868,10 +953,23 @@ export function createRadarRenderer(
 
     for (const grenade of state.grenades) {
       if (grenade.phase !== 'projectile') continue;
-      drawTrail(grenade.trail, grenade.position.layer, grenade.side, 1);
+      drawTrail(grenade.trail, grenade.position.layer, grenade.side, grenade.color, 1);
       const point = pointAt(grenade.position);
       if (point === null) continue;
-      const op = layerOpacity(grenade.position, state.activeLayer);
+      const op = entityOpacity(grenade.position);
+      const projColor = grenade.color ?? sideColor(grenade.side, theme);
+      if (presentation.projectileOutline !== 'none') {
+        const isMedium = presentation.projectileOutline === 'medium';
+        glRenderer.drawCircle(
+          point.x,
+          point.y,
+          isMedium ? 16.5 : 15.5,
+          isMedium ? 'rgba(11,17,25,0.68)' : 'rgba(11,17,25,0.42)',
+          op * (isMedium ? 0.92 : 0.52),
+          projColor,
+          isMedium ? 3 : 2,
+        );
+      }
       const icon = resolveIconImage(grenade.iconItemId);
       if (icon) {
         drawContainedWebGL(glRenderer, icon.url, icon.image, point.x, point.y, 28, 28, op);
@@ -880,28 +978,31 @@ export function createRadarRenderer(
       }
     }
 
+    const ps = Math.max(0.25, presentation.playerScale);
     for (const p of state.players) {
       const point = pointAt(p.position);
       if (point === null) continue;
-      const color = sideColor(p.side, theme);
-      const baseAlpha = layerOpacity(p.position, state.activeLayer);
+      const color = p.color ?? sideColor(p.side, theme);
+      const baseAlpha = entityOpacity(p.position);
 
       if (p.lifeState === 'dead') {
+        const span = 19 * ps;
+        const width = 7 * ps;
         glRenderer.drawLine(
-          point.x - 19,
-          point.y - 19,
-          point.x + 19,
-          point.y + 19,
-          7,
+          point.x - span,
+          point.y - span,
+          point.x + span,
+          point.y + span,
+          width,
           color,
           baseAlpha,
         );
         glRenderer.drawLine(
-          point.x - 19,
-          point.y + 19,
-          point.x + 19,
-          point.y - 19,
-          7,
+          point.x - span,
+          point.y + span,
+          point.x + span,
+          point.y - span,
+          width,
           color,
           baseAlpha,
         );
@@ -912,24 +1013,24 @@ export function createRadarRenderer(
         glRenderer.drawCircle(
           point.x,
           point.y,
-          33,
+          33 * ps,
           '#00000000',
           baseAlpha,
           theme.colors.observedRing,
-          4,
+          4 * ps,
         );
       }
       const angleRad = (p.angleDeg * Math.PI) / 180;
       if (p.hasFacing) {
-        glRenderer.drawFacingArrow(point.x, point.y, angleRad, color, baseAlpha);
+        glRenderer.drawFacingArrow(point.x, point.y, angleRad, color, baseAlpha, ps);
         if (p.shootingAlpha > 0) {
-          const mx = point.x + Math.cos(angleRad) * 45.5;
-          const my = point.y + Math.sin(angleRad) * 45.5;
+          const mx = point.x + Math.cos(angleRad) * (45.5 * ps);
+          const my = point.y + Math.sin(angleRad) * (45.5 * ps);
           glRenderer.drawRect(
             mx,
             my,
-            15,
-            8,
+            15 * ps,
+            8 * ps,
             theme.colors.muzzleFlash,
             baseAlpha * p.shootingAlpha,
             angleRad,
@@ -938,68 +1039,252 @@ export function createRadarRenderer(
       }
 
       const markerFill = p.bombCarrier ? theme.colors.bombCarrier : color;
-      glRenderer.drawCircle(point.x, point.y, 29, theme.colors.playerOutline, baseAlpha);
+      glRenderer.drawCircle(point.x, point.y, 29 * ps, theme.colors.playerOutline, baseAlpha);
       glRenderer.drawCircle(
         point.x,
         point.y,
-        25,
+        25 * ps,
         markerFill,
         baseAlpha,
         theme.colors.playerStroke,
-        2,
+        2 * ps,
       );
 
       if (p.flashRatio > 0) {
-        glRenderer.drawCircle(point.x, point.y, 24, theme.colors.flashOverlay, p.flashRatio * 0.9);
+        glRenderer.drawCircle(
+          point.x,
+          point.y,
+          24 * ps,
+          theme.colors.flashOverlay,
+          p.flashRatio * 0.9,
+        );
       }
 
       const lblColor = p.flashRatio > 0.72 ? theme.colors.labelFlash : theme.colors.labelDark;
       const lbl = glRenderer.cache.glyph(p.label, theme.typography.playerFont, lblColor);
       if (lbl) {
-        glRenderer.drawTexturedQuad(lbl, point.x, point.y + 1, 32, 32, baseAlpha);
+        glRenderer.drawTexturedQuad(lbl, point.x, point.y + 1 * ps, 32 * ps, 32 * ps, baseAlpha);
       }
 
       if (p.damageAlpha > 0) {
         glRenderer.drawDamageArc(
           point.x,
           point.y,
-          31,
+          31 * ps,
           angleRad,
           p.damageAlpha,
           theme.colors.damageArc,
+          ps,
         );
+      }
+
+      if (p.hasDefuseKit && presentation.defuseKitStyle !== 'none') {
+        const kx = point.x + 24 * ps;
+        const ky = point.y - 22 * ps;
+        const kitIcon =
+          presentation.defuseKitStyle === 'icon' ? resolveIconImage('item_defuser') : null;
+        if (kitIcon) {
+          glRenderer.drawCircle(
+            kx,
+            ky,
+            13 * ps,
+            theme.colors.defuseKitBg,
+            baseAlpha * 0.9,
+            theme.colors.defuseKitStroke,
+            2 * ps,
+          );
+          drawContainedWebGL(
+            glRenderer,
+            kitIcon.url,
+            kitIcon.image,
+            kx,
+            ky,
+            20 * ps,
+            20 * ps,
+            baseAlpha,
+          );
+        } else {
+          glRenderer.drawRoundedRect(
+            kx,
+            ky,
+            26,
+            16,
+            4,
+            theme.colors.defuseKitBg,
+            baseAlpha,
+            theme.colors.defuseKitStroke,
+            1.6,
+          );
+          const kitGlyph = glRenderer.cache.glyph(
+            'kit',
+            '800 32px Inter, sans-serif',
+            theme.colors.defuseKitText,
+          );
+          if (kitGlyph) {
+            glRenderer.drawTexturedQuad(kitGlyph, kx, ky + 0.5, 22, 13, baseAlpha);
+          }
+        }
       }
     }
 
     if (state.bomb) {
       const point = pointAt(state.bomb.position);
       if (point !== null) {
-        const active = state.bomb.state === 'planted' || state.bomb.state === 'defusing';
-        const alpha = layerOpacity(state.bomb.position, state.activeLayer) * state.bomb.alpha;
-        const bombIcon = resolveIconImage('weapon_c4');
-        const bombSize = 38 / z.scale;
-        if (bombIcon) {
-          drawContainedWebGL(
-            glRenderer,
-            bombIcon.url,
-            bombIcon.image,
+        const bombState = state.bomb.state;
+        const active = bombState === 'planted' || bombState === 'defusing';
+        const exploding = bombState === 'exploded' && state.bomb.exploding === true;
+        const extinguished = bombState === 'exploded' && !exploding;
+        const defused = bombState === 'defused';
+        const pulse = state.bomb.pulsePhase ?? 0;
+        const invZoom = 1 / z.scale;
+        const alpha = entityOpacity(state.bomb.position) * state.bomb.alpha;
+        const pulseStroke = '#ff3b30';
+        const drawPulseRing = (baseRadius: number) => {
+          glRenderer.drawCircle(
             point.x,
             point.y,
-            bombSize,
-            bombSize,
-            alpha,
-            active ? theme.colors.bombPlanted : undefined,
+            (baseRadius + pulse * 14) * invZoom,
+            '#00000000',
+            (0.95 - pulse * 0.55) * alpha,
+            pulseStroke,
+            3.5 * invZoom,
           );
+        };
+
+        if (presentation.bombStyle === 'badge') {
+          let badgeText = 'C4';
+          let badgeW = 38 * invZoom;
+          let badgeH = 23 * invZoom;
+          let fillCol = theme.colors.bombPlanted;
+          let borderCol = '#ffffff';
+          let borderW = 2.4 * invZoom;
+          let textCol = '#ffffff';
+
+          if (active) {
+            drawPulseRing(24);
+            glRenderer.drawCircle(point.x, point.y, 22 * invZoom, '#ff3b30', 0.28 * alpha);
+          } else if (defused) {
+            glRenderer.drawCircle(
+              point.x,
+              point.y,
+              24 * invZoom,
+              'rgba(34,197,94,0.24)',
+              alpha,
+              '#22c55e',
+              2.6 * invZoom,
+            );
+            badgeText = '✓ C4';
+            badgeW = 42 * invZoom;
+            badgeH = 22 * invZoom;
+            fillCol = theme.colors.bombDefused;
+            borderCol = '#dcfce7';
+            borderW = 2 * invZoom;
+          } else if (exploding) {
+            glRenderer.drawCircle(
+              point.x,
+              point.y,
+              48 * invZoom,
+              'rgba(255,107,53,0.38)',
+              alpha,
+              '#ff6b35',
+              3.5 * invZoom,
+            );
+            badgeText = 'BOOM';
+            badgeW = 48 * invZoom;
+            badgeH = 24 * invZoom;
+            fillCol = theme.colors.bombExploding;
+            borderCol = '#fff7ed';
+            borderW = 2.2 * invZoom;
+          } else if (extinguished) {
+            badgeText = 'C4✕';
+            badgeW = 38 * invZoom;
+            badgeH = 22 * invZoom;
+            fillCol = theme.colors.bombExploded;
+            borderCol = '#d1d5db';
+            borderW = 1.8 * invZoom;
+            textCol = '#e5e7eb';
+          } else {
+            // dropped
+            badgeW = 36 * invZoom;
+            badgeH = 22 * invZoom;
+            fillCol = theme.colors.bombDropped;
+            borderCol = '#fef3c7';
+            borderW = 2 * invZoom;
+          }
+
+          glRenderer.drawRoundedRect(
+            point.x,
+            point.y,
+            badgeW,
+            badgeH,
+            6 * invZoom,
+            fillCol,
+            alpha,
+            borderCol,
+            borderW,
+          );
+          const badgeGlyph = glRenderer.cache.glyph(
+            badgeText,
+            '900 32px Inter, sans-serif',
+            textCol,
+          );
+          if (badgeGlyph) {
+            const gw = badgeText.length > 2 ? badgeW * 0.92 : badgeH * 1.1;
+            glRenderer.drawTexturedQuad(
+              badgeGlyph,
+              point.x,
+              point.y + 0.5 * invZoom,
+              gw,
+              badgeH * 0.85,
+              alpha,
+            );
+          }
         } else {
-          drawProceduralBombFallback(
-            glRenderer,
+          // 'icon' style with high-contrast dark backing + state ring + pulse ring
+          const ringColor = defused
+            ? '#22c55e'
+            : extinguished
+              ? '#9ca3af'
+              : active || exploding
+                ? pulseStroke
+                : '#fbbf24';
+          if (active || exploding) {
+            drawPulseRing(22);
+          }
+          glRenderer.drawCircle(
             point.x,
             point.y,
-            bombSize * 0.72,
+            21 * invZoom,
+            'rgba(11,17,25,0.88)',
             alpha,
-            active,
-            theme,
+            ringColor,
+            3 * invZoom,
           );
+          const bombIcon = resolveIconImage('weapon_c4');
+          const iconSize = 28 * invZoom;
+          if (bombIcon) {
+            drawContainedWebGL(
+              glRenderer,
+              bombIcon.url,
+              bombIcon.image,
+              point.x,
+              point.y,
+              iconSize,
+              iconSize,
+              alpha,
+              active || defused || exploding || extinguished ? ringColor : undefined,
+            );
+          } else {
+            drawProceduralBombFallback(
+              glRenderer,
+              point.x,
+              point.y,
+              iconSize,
+              alpha,
+              ringColor,
+              theme,
+            );
+          }
         }
       }
     }

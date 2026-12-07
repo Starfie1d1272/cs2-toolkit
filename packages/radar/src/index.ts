@@ -6,8 +6,10 @@ export type {
   RadarImageSource,
   RadarMapAssetDescriptor,
   RadarVerifiedMapAssets,
+  UrlRadarAssetBinding,
+  UrlRadarAssetBindingOptions,
 } from './assets.js';
-export { RADAR_CORE_ICON_IDS } from './assets.js';
+export { RADAR_CORE_ICON_IDS, createUrlRadarAssetBinding } from './assets.js';
 
 export type {
   RadarBomb,
@@ -38,10 +40,16 @@ export type {
 export { createRadarMapInfo } from './types.js';
 
 export type {
+  RadarBombStyle,
+  RadarDefuseKitStyle,
+  RadarEntityFloorEmphasis,
+  RadarProjectileOutlineStyle,
+  RadarSmokeTimerStyle,
   RadarTheme,
   RadarThemeArtwork,
   RadarThemeColors,
   RadarThemeInput,
+  RadarThemePresentation,
   RadarThemeTypography,
 } from './theme.js';
 export { broadcastTheme, cleanTheme, resolveTheme } from './theme.js';

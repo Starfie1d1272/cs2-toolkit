@@ -54,6 +54,10 @@ export interface RadarPlayer {
   readonly label?: string;
   readonly health?: number | null;
   readonly flashAmount?: number | null;
+  readonly color?: string | null;
+  readonly hasDefuseKit?: boolean;
+  readonly flashed?: boolean;
+  readonly flashRemainingSeconds?: number | null;
   readonly activeWeapon?: {
     readonly name: string | null;
     readonly ammoClip: number | null;
@@ -74,6 +78,10 @@ export interface RadarUtility {
   readonly position: RadarPoint | null;
   readonly lifetimeSeconds: number | null;
   readonly effectTimeSeconds: number | null;
+  /** Optional actual effect duration in seconds (falls back by grenade kind when absent). */
+  readonly effectDurationSeconds?: number | null;
+  /** Optional explicit Hex/RGB color override for utility trail/outline/timer. */
+  readonly color?: string | null;
   /** Optional explicit lifecycle phase for deterministic replay adapters. */
   readonly phase?: RadarUtilityPhase;
   /** Absent on public Live: never invent local velocity. */
@@ -85,6 +93,8 @@ export interface RadarBomb {
   readonly position: RadarPoint | null;
   readonly state?: string | null;
   readonly sourcePlayerId?: string | null;
+  /** Playback timestamp (ms) when the current bomb state started (e.g. exploded). */
+  readonly stateSinceMs?: number | null;
 }
 
 export type RadarVisualEvent =
@@ -188,6 +198,9 @@ export interface RadarRenderPlayer {
   readonly angleDeg: number;
   readonly hasFacing: boolean;
   readonly label: string;
+  readonly color: string | null;
+  readonly hasDefuseKit: boolean;
+  readonly flashed: boolean;
   readonly flashRatio: number;
   readonly observed: boolean;
   readonly bombCarrier: boolean;
@@ -201,12 +214,15 @@ export interface RadarRenderGrenade {
   readonly kind: string | null;
   readonly ownerSourceId: string | null;
   readonly side: RadarSide;
+  readonly color: string | null;
   readonly phase: RadarUtilityPhase;
   readonly position: RadarPoint;
   readonly iconItemId: string | null;
   readonly trail: readonly RadarTrailPoint[];
   readonly enterAlpha: number;
   readonly smokeRemainingRatio: number | null;
+  readonly smokeRemainingSeconds: number | null;
+  readonly infernoApproximate: boolean;
   readonly flames: readonly RadarFlamePoint[];
 }
 
@@ -214,6 +230,7 @@ export interface RadarRenderExit {
   readonly sourceEntityId: string;
   readonly kind: string | null;
   readonly side: RadarSide;
+  readonly color: string | null;
   readonly phase: RadarUtilityPhase;
   readonly position: RadarPoint;
   readonly iconItemId: string | null;
@@ -222,6 +239,8 @@ export interface RadarRenderExit {
   /** 1 = just started exiting, 0 = fully exited. */
   readonly alpha: number;
   readonly smokeRemainingRatio: number | null;
+  readonly smokeRemainingSeconds: number | null;
+  readonly infernoApproximate: boolean;
   readonly flames: readonly RadarFlamePoint[];
   readonly showDetonation: boolean;
 }
@@ -230,6 +249,8 @@ export interface RadarRenderBomb {
   readonly position: RadarPoint;
   readonly state: string;
   readonly alpha: number;
+  readonly pulsePhase?: number;
+  readonly exploding?: boolean;
 }
 
 export interface RadarRenderState {
