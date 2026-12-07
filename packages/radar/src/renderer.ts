@@ -1107,13 +1107,13 @@ export function createRadarRenderer(
           glRenderer.drawRoundedRect(
             kx,
             ky,
-            28 * ps,
-            16 * ps,
-            4 * ps,
+            26,
+            16,
+            4,
             theme.colors.defuseKitBg,
             baseAlpha,
             theme.colors.defuseKitStroke,
-            1.6 * ps,
+            1.6,
           );
           const kitGlyph = glRenderer.cache.glyph(
             'kit',
@@ -1121,7 +1121,7 @@ export function createRadarRenderer(
             theme.colors.defuseKitText,
           );
           if (kitGlyph) {
-            glRenderer.drawTexturedQuad(kitGlyph, kx, ky + 0.5 * ps, 24 * ps, 13 * ps, baseAlpha);
+            glRenderer.drawTexturedQuad(kitGlyph, kx, ky + 0.5, 22, 13, baseAlpha);
           }
         }
       }

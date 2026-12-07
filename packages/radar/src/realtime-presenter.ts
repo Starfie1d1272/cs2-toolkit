@@ -635,13 +635,21 @@ export class RealtimePresenter {
             ([, marker]) => marker.source.kind === 'smoke' && marker.phase === 'effect',
           )
         : [];
+    const previousBomb = this.snapshot?.payload.bomb?.state;
+    const preservedBombTerminalAt =
+      samplingDiscontinuity &&
+      !hardBoundaryReset &&
+      (previousBomb === 'defused' || previousBomb === 'exploded')
+        ? this.bombTerminalAt
+        : null;
 
     if (restoringPresentationHistory) {
       this.reset(null);
       for (const [id, marker] of preservedSmokeEffects) this.grenades.set(id, marker);
+      this.bombTerminalAt = preservedBombTerminalAt;
     }
 
-    const previousBomb = this.snapshot?.payload.bomb?.state;
+    const effectivePreviousBomb = hardBoundaryReset ? undefined : previousBomb;
     this.boundary = boundary;
     this.mapInfo = mapInfo;
     this.layer = layer;
@@ -968,7 +976,10 @@ export class RealtimePresenter {
     }
 
     const bombState = snapshot.payload.bomb?.state;
-    if ((bombState === 'defused' || bombState === 'exploded') && bombState !== previousBomb) {
+    if (
+      (bombState === 'defused' || bombState === 'exploded') &&
+      bombState !== effectivePreviousBomb
+    ) {
       this.bombTerminalAt = now;
     }
     if (bombState !== 'defused' && bombState !== 'exploded') {

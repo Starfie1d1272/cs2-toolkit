@@ -866,5 +866,60 @@ describe('SPEC-014 radar replay visual configuration & deterministic convergence
     expect(at2500ms.bomb?.state).toBe('exploded');
     expect(at2500ms.bomb?.exploding).toBe(false);
     expect(at2500ms.activeMotion).toBe(false);
+
+    // 4. Same-boundary sampling discontinuity (skippedSample + sampleGap) must preserve
+    //    bombTerminalAt and not re-trigger the 2000ms exploding flash
+    presenter.accept(
+      {
+        boundary: 'live-1',
+        sequence: 3,
+        sampleSequence: 5,
+        mapId: 'de_ancient',
+        mapInfo: ancientInfo,
+        layers: ['single'],
+        activeLayer: 'single',
+        payload: {
+          players: [],
+          grenades: [],
+          bomb: {
+            position: { x: 0.5, y: 0.5, layer: 'single' },
+            state: 'exploded',
+          },
+        },
+      },
+      5500,
+    );
+    presenter.tick(5500, false, false);
+    const afterDiscontinuity = presenter.getRenderState(5500, false);
+    expect(afterDiscontinuity.bomb?.state).toBe('exploded');
+    expect(afterDiscontinuity.bomb?.exploding).toBe(false);
+    expect(afterDiscontinuity.activeMotion).toBe(false);
+
+    // 5. Hard boundary change resets bombTerminalAt for a new round
+    presenter.accept(
+      {
+        boundary: 'live-2',
+        sequence: 4,
+        sampleSequence: 6,
+        mapId: 'de_ancient',
+        mapInfo: ancientInfo,
+        layers: ['single'],
+        activeLayer: 'single',
+        payload: {
+          players: [],
+          grenades: [],
+          bomb: {
+            position: { x: 0.5, y: 0.5, layer: 'single' },
+            state: 'exploded',
+          },
+        },
+      },
+      6000,
+    );
+    presenter.tick(6200, false, false);
+    const newBoundary = presenter.getRenderState(6200, false);
+    expect(newBoundary.bomb?.state).toBe('exploded');
+    expect(newBoundary.bomb?.exploding).toBe(true);
+    expect(newBoundary.activeMotion).toBe(true);
   });
 });
