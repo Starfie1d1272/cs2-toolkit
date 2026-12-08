@@ -1,0 +1,36 @@
+# cs2-toolkit
+
+> Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, and a zero-dependency GSI parser and receiver.
+
+All four npm packages are independently installable and dual-licensed under `MIT OR Apache-2.0` (Valve-extracted radar PNGs and equipment SVGs in `@cs2-toolkit/assets` are excluded from the code license; see `ASSETS-NOTICE.md`).
+
+## Packages
+
+- [@cs2-toolkit/game-data](./packages/game-data/README.md): Versioned CS2 map calibrations, world-to-radar coordinate math, multi-floor Z-axis classification, weapon/item metadata, localized display names (`en`, `zh-CN`), and competitive economy constants. Zero runtime dependencies.
+- [@cs2-toolkit/assets](./packages/assets/README.md): Calibrated competitive radar PNGs, equipment SVG icons, build provenance manifest, compatibility checks, browser image loader, and `cs2-assets` sync/extract CLI.
+- [@cs2-toolkit/radar](./packages/radar/README.md): Framework-agnostic WebGL 2 radar renderer, realtime presenter, deterministic replay sampler, optional React wrapper (`@cs2-toolkit/radar/react`), and pure geometry (`@cs2-toolkit/radar/geometry`). Does not require `@cs2-toolkit/assets` when using custom artwork.
+- [@cs2-toolkit/gsi](./packages/gsi/README.md): Zero-dependency CS2 Game State Integration parser, player-view filter, `gamestate_integration.cfg` generator (browser-safe root `.`), and Node.js HTTP receiver (`@cs2-toolkit/gsi/node`).
+
+## Quick Install
+
+- Game data & coordinate math: `npm install @cs2-toolkit/game-data`
+- GSI parser & receiver: `npm install @cs2-toolkit/gsi`
+- 2D radar renderer (`@cs2-toolkit/game-data` is included as a runtime dependency; install it directly if calling its APIs): `npm install @cs2-toolkit/radar`
+- Optional official radar maps & equipment icons: `npm install @cs2-toolkit/assets`
+
+## Language-Independent JSON Data (Python / Rust / Go)
+
+- Snapshot index (`main` for discovery): `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/main/data/index.json`
+- Immutable snapshot files (pin to a release tag such as `game-data-v0.2.1` or a commit SHA):
+  - `data/snapshots/<revision>/manifest.json`
+  - `data/snapshots/<revision>/maps.json`
+  - `data/snapshots/<revision>/items.json`
+  - `data/snapshots/<revision>/competitive.json`
+- JSON Schemas: `schemas/{index,manifest,maps,items,competitive}.schema.json`
+
+## Documentation & Ecosystem
+
+- [Repository README (English)](./README.en.md)
+- [Repository README (简体中文)](./README.md)
+- [Asset Rights & Provenance Notice](./ASSETS-NOTICE.md)
+- Production consumers: [Mizar](https://github.com/Starfie1d1272/Mizar) (live broadcast HUD), [RivalHub](https://github.com/Starfie1d1272/RivalHub) (tournament platform), [RoundSense](https://github.com/Starfie1d1272/cs2-roundsense) (player economy assistant), [DAK](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) (offline demo analysis).

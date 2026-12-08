@@ -107,6 +107,22 @@ getMapDisplayName(snapshot, 'unknown_map', 'zh-CN'); // null
   - `radarAssets.<layer>.pngSha256` (**encoded PNG byte identity**): SHA-256 of the encoded PNG bytes, sensitive to encoder settings.
   - `compatibilitySha256` / `isMapRadarCompatible(mapA, mapB)`: Hashes `calibrationSha256` together with `radarAssets` metadata (dimensions, `pngSha256`, and `vtexSha256`), requiring all required layers (`default`, plus `lower` when `splitZ !== null`).
 
+## Language-Independent JSON Access
+
+The underlying snapshots are pure JSON validated against JSON Schemas (`schemas/*.schema.json`), so Python, Rust, Go, or other non-JavaScript projects can consume the same source of truth without installing npm packages:
+
+- **Discover the latest snapshot (`main`)**:
+  - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/main/data/index.json`
+- **Pin reproducible snapshot files** (use a release tag such as `game-data-v0.2.1` or an immutable commit SHA instead of `main`):
+  - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/manifest.json`
+  - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/maps.json`
+  - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/items.json`
+  - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/competitive.json`
+- **Concrete pinned example**: [`maps.json` for Build `26879581` (`game-data-v0.2.1`)](https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/game-data-v0.2.1/data/snapshots/2026-11-23-build-26879581/maps.json)
+- **CDN mirror**: Replace the GitHub Raw prefix with `https://cdn.jsdelivr.net/gh/Starfie1d1272/cs2-toolkit@<tag-or-sha>/...` for cached static delivery.
+
+> **Version boundary note**: `maps.json`, `items.json`, and `competitive.json` are covered by each snapshot's immutable `contentSha256`. Localized display-name catalogs (`en` / `zh-CN`) exposed by `getItemDisplayName` and `getMapDisplayName` are maintained at the TypeScript SDK level and are not embedded in the raw snapshot JSON files.
+
 ## Scope & Compatibility
 
 - **Dependencies**: Zero runtime dependencies (`sideEffects: false`, ESM-only).

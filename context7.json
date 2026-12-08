@@ -1,0 +1,36 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "CS2 Toolkit",
+  "description": "Shared Counter-Strike 2 developer infrastructure: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, and a zero-dependency GSI parser and receiver.",
+  "folders": ["packages/game-data", "packages/assets", "packages/radar", "packages/gsi"],
+  "excludeFolders": [
+    "src",
+    "test",
+    "tests",
+    "__tests__",
+    "dist",
+    "node_modules",
+    "files",
+    "bin",
+    "fixtures",
+    "docs",
+    "scripts",
+    ".github",
+    ".agents",
+    ".codegraph"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "ASSETS-NOTICE.md",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "rules": [
+    "Use @cs2-toolkit/game-data (zero dependencies) for CS2 map calibrations, world-to-radar coordinate projection, dual-layer Z-axis classification, weapon prices, localized display names, and competitive economy constants.",
+    "Use @cs2-toolkit/gsi (zero dependencies) for CS2 Game State Integration parsing, player-view filtering, CFG generation, and HTTP receiving. Import browser-safe helpers from '@cs2-toolkit/gsi' and the Node.js HTTP receiver from '@cs2-toolkit/gsi/node'.",
+    "Use @cs2-toolkit/radar for framework-agnostic WebGL 2 live and deterministic replay radar rendering; @cs2-toolkit/assets is optional when supplying custom radar maps and icons.",
+    "Always resolve historical game data explicitly via resolveSnapshot({ mode: 'historical', gameBuild }) rather than assuming the latest snapshot applies to older demos.",
+    "For Python, Rust, or Go projects without npm, discover the latest snapshot via data/index.json on main, then fetch immutable data/snapshots/<revision>/*.json pinned to a release tag or commit SHA."
+  ]
+}
