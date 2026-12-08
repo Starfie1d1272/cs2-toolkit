@@ -31,6 +31,6 @@
     "Use @cs2-toolkit/gsi (zero dependencies) for CS2 Game State Integration parsing, player-view filtering, CFG generation, and HTTP receiving. Import browser-safe helpers from '@cs2-toolkit/gsi' and the Node.js HTTP receiver from '@cs2-toolkit/gsi/node'.",
     "Use @cs2-toolkit/radar for framework-agnostic WebGL 2 live and deterministic replay radar rendering; @cs2-toolkit/assets is optional when supplying custom radar maps and icons.",
     "Always resolve historical game data explicitly via resolveSnapshot({ mode: 'historical', gameBuild }) rather than assuming the latest snapshot applies to older demos.",
-    "For Python, Rust, or Go projects that do not use npm, fetch versioned JSON snapshots directly from data/index.json and data/snapshots/<revision>/*.json pinned to a release tag or commit SHA."
+    "For Python, Rust, or Go projects without npm, discover the latest snapshot via data/index.json on main, then fetch immutable data/snapshots/<revision>/*.json pinned to a release tag or commit SHA."
   ]
 }

@@ -15,7 +15,8 @@ All four npm packages are independently installable and dual-licensed under `MIT
 
 - Game data & coordinate math: `npm install @cs2-toolkit/game-data`
 - GSI parser & receiver: `npm install @cs2-toolkit/gsi`
-- 2D radar (with optional official assets): `npm install @cs2-toolkit/radar @cs2-toolkit/game-data @cs2-toolkit/assets`
+- 2D radar renderer (`@cs2-toolkit/game-data` is included as a runtime dependency; install it directly if calling its APIs): `npm install @cs2-toolkit/radar`
+- Optional official radar maps & equipment icons: `npm install @cs2-toolkit/assets`
 
 ## Language-Independent JSON Data (Python / Rust / Go)
 

@@ -39,7 +39,7 @@
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | 查询 CS2 武器价格、击杀奖励、经济常数或中英文官方名称                  | `@cs2-toolkit/game-data`                                                          |
 | 将世界坐标转换为雷达坐标，或判断双层地图（Nuke / Train / Vertigo）楼层 | `@cs2-toolkit/game-data`                                                          |
-| 使用官方竞技雷达底图、装备 SVG 图标，或从本地 CS2 客户端提取素材       | `@cs2-toolkit/assets`                                                             |
+| 使用官方竞技雷达底图、装备 SVG 图标，或从本地 CS2 客户端提取雷达底图   | `@cs2-toolkit/assets`                                                             |
 | 构建 WebGL 2 实时观战小地图或浏览器端 2D Demo 回放                     | `@cs2-toolkit/radar`（使用自定义底图与图标时可不装 `@cs2-toolkit/assets`）        |
 | 解析 CS2 GSI 数据、运行 Node.js HTTP 接收器或生成 `.cfg` 配置          | `@cs2-toolkit/gsi`                                                                |
 | 在 Python / Rust / Go 等非 JS 环境中直接消费版本化游戏数据             | [静态 JSON 快照](./packages/game-data/README.md#language-independent-json-access) |

@@ -118,6 +118,7 @@ The underlying snapshots are pure JSON validated against JSON Schemas (`schemas/
   - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/maps.json`
   - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/items.json`
   - `https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/<tag-or-sha>/data/snapshots/<revision>/competitive.json`
+- **Concrete pinned example**: [`maps.json` for Build `26879581` (`game-data-v0.2.1`)](https://raw.githubusercontent.com/Starfie1d1272/cs2-toolkit/game-data-v0.2.1/data/snapshots/2026-11-23-build-26879581/maps.json)
 - **CDN mirror**: Replace the GitHub Raw prefix with `https://cdn.jsdelivr.net/gh/Starfie1d1272/cs2-toolkit@<tag-or-sha>/...` for cached static delivery.
 
 > **Version boundary note**: `maps.json`, `items.json`, and `competitive.json` are covered by each snapshot's immutable `contentSha256`. Localized display-name catalogs (`en` / `zh-CN`) exposed by `getItemDisplayName` and `getMapDisplayName` are maintained at the TypeScript SDK level and are not embedded in the raw snapshot JSON files.
