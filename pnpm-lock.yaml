@@ -210,7 +210,7 @@ importers:
   packages/assets:
     dependencies:
       '@cs2-toolkit/game-data':
-        specifier: workspace:*
+        specifier: workspace:^0.2.1
         version: link:../game-data
 
   packages/game-data: {}
@@ -224,7 +224,7 @@ importers:
   packages/radar:
     dependencies:
       '@cs2-toolkit/game-data':
-        specifier: workspace:*
+        specifier: workspace:^0.2.1
         version: link:../game-data
     devDependencies:
       '@cs2-toolkit/assets':
