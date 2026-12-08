@@ -30,11 +30,11 @@ export interface CreateGsiReceiverOptions {
   auth: GsiReceiverAuthOptions;
   maxBodyBytes?: number;
   requestTimeoutMs?: number;
-  /** Short synchronous local callback invoked after sending HTTP 204. */
-  onFrame: (frame: GsiReceiverFrame) => void;
-  /** Short synchronous local callback invoked after sending a 4xx rejection response. */
-  onReject?: (info: GsiRejectInfo) => void;
-  /** Error handler for synchronous throws from `onFrame` or `onReject`. Defaults to `console.error`. */
+  /** Short local callback invoked after sending HTTP 204. */
+  onFrame: (frame: GsiReceiverFrame) => void | Promise<void>;
+  /** Short local callback invoked after sending a 4xx rejection response. */
+  onReject?: (info: GsiRejectInfo) => void | Promise<void>;
+  /** Error handler for synchronous throws or rejected Promises from `onFrame` or `onReject`. Defaults to `console.error`. */
   onError?: (error: unknown, source: 'onFrame' | 'onReject') => void;
 }
 
@@ -67,24 +67,37 @@ function validateAuthOptions(auth: GsiReceiverAuthOptions): string | null {
   throw new TypeError('GSI receiver auth must be { token: "<non-empty>" } or { mode: "none" }');
 }
 
+function reportCallbackError(
+  err: unknown,
+  source: 'onFrame' | 'onReject',
+  onError?: (error: unknown, source: 'onFrame' | 'onReject') => void,
+): void {
+  if (onError) {
+    try {
+      onError(err, source);
+    } catch {
+      // Never allow onError itself to crash the receiver
+    }
+  } else {
+    console.error(`[gsi] Unhandled error in ${source}:`, err);
+  }
+}
+
 function invokeCallback(
-  fn: (() => void) | undefined,
+  fn: (() => void | Promise<void>) | undefined,
   source: 'onFrame' | 'onReject',
   onError?: (error: unknown, source: 'onFrame' | 'onReject') => void,
 ): void {
   if (!fn) return;
   try {
-    fn();
-  } catch (err) {
-    if (onError) {
-      try {
-        onError(err, source);
-      } catch {
-        // Never allow onError itself to crash the receiver
-      }
-    } else {
-      console.error(`[gsi] Unhandled error in ${source}:`, err);
+    const result = fn();
+    if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
+      void result.then(undefined, (err: unknown) => {
+        reportCallbackError(err, source, onError);
+      });
     }
+  } catch (err) {
+    reportCallbackError(err, source, onError);
   }
 }
 

@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 [![dependencies](<https://img.shields.io/badge/dependencies-1%20(game--data)-blue.svg>)](https://www.npmjs.com/package/@cs2-toolkit/radar)
 
 Framework-agnostic WebGL 2 Counter-Strike 2 radar renderer, real-time presenter, deterministic replay sampler, and coordinate geometry.
@@ -23,7 +23,7 @@ pnpm add @cs2-toolkit/assets
 
 - **Rendering runtime**: Modern browser with **WebGL 2** support (emits explicit `unavailable` status and diagnostic callbacks when WebGL 2 is absent or unrecoverably lost).
 - **React wrapper**: Optional `react >= 18.0.0` peer dependency for `@cs2-toolkit/radar/react`.
-- **Node.js**: `>=24.0.0` for headless geometry, replay sampling, and build tooling.
+- **Node.js**: `>=22.0.0` for headless geometry, replay sampling, and build tooling.
 
 ## Quick Start
 

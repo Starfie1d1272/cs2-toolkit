@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)
 [![code license](https://img.shields.io/badge/code%20license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 [![dependencies](<https://img.shields.io/badge/dependencies-1%20(game--data)-blue.svg>)](https://www.npmjs.com/package/@cs2-toolkit/assets)
 
 Competitive Counter-Strike 2 radar maps and equipment SVG icons with build provenance, semantic compatibility checks, shared image loading, and the `cs2-assets` sync/extract CLI.
@@ -19,8 +19,8 @@ npm install @cs2-toolkit/assets @cs2-toolkit/game-data
 pnpm add @cs2-toolkit/assets @cs2-toolkit/game-data
 ```
 
-- **Runtime**: Modern browsers (for image decoding and `fetch`) and Node.js `>=24.0.0`.
-- **CLI (`cs2-assets`)**: Requires Node.js `>=24.0.0`.
+- **Runtime**: Modern browsers (for image decoding and `fetch`) and Node.js `>=22.0.0`.
+- **CLI (`cs2-assets`)**: Requires Node.js `>=22.0.0`.
 
 ## Quick Start
 
