@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aggregatePerformanceProjections,
   aggregatePerformanceStats,
+  aggregateWeaponStats,
   collectPerformanceProjection,
   PERFORMANCE_PROJECTION_VERSION,
   remapPerformanceProjection,
@@ -13,6 +14,7 @@ import type {
   PerformancePlayerRoundFact,
   PerformanceUtilityFact,
   PerformanceProjection,
+  WeaponMapFacts,
 } from '../src/index.js';
 
 interface PerformanceGolden {
@@ -279,5 +281,64 @@ describe('performance aggregation and v1 projections', () => {
         playerEntityKey: () => 'same-player',
       }),
     ).toThrow(/preserve distinct/);
+  });
+
+  it('aggregates narrow weapon facts identically to full performance global weapons', () => {
+    const first = performanceFacts('map-1', 'match-1');
+    const second: PerformanceMapFacts = {
+      ...performanceFacts('map-2', 'match-1', { mapName: 'de_nuke' }),
+      playerWeapons: [
+        {
+          playerEntityKey: 'player-a',
+          teamEntityKey: 'team-a',
+          weapon: 'ak47',
+          kills: 2,
+          headshotKills: 1,
+        },
+        {
+          playerEntityKey: 'player-b',
+          teamEntityKey: 'team-b',
+          weapon: 'm4a1_silencer',
+          kills: 3,
+          headshotKills: 2,
+        },
+        {
+          playerEntityKey: 'player-a',
+          teamEntityKey: 'team-a',
+          weapon: 'awp',
+          kills: 1,
+          headshotKills: 0,
+        },
+        {
+          playerEntityKey: 'player-b',
+          teamEntityKey: 'team-b',
+          weapon: 'awp',
+          kills: 1,
+          headshotKills: 0,
+        },
+      ],
+    };
+    const labels = { players: { 'player-a': 'Alpha', 'player-b': 'Bravo' } };
+    const full = aggregatePerformanceStats([first, second], { labels });
+    const narrow = aggregateWeaponStats([first, second] satisfies readonly WeaponMapFacts[], {
+      labels,
+    });
+
+    expect(narrow.provenance).toEqual(full.provenance);
+    expect(narrow.totals).toEqual({ matchCount: 1, mapCount: 2, kills: 8 });
+    expect(narrow.weapons).toEqual(
+      full.weapons.map(({ killsPerRound: _killsPerRound, ...weapon }) => weapon),
+    );
+    expect(narrow.weapons.find((row) => row.weapon === 'awp')?.topPlayer).toEqual({
+      entityKey: 'player-a',
+      displayName: 'Alpha',
+      kills: 1,
+    });
+
+    expect(aggregateWeaponStats([])).toEqual({
+      provenance: { semanticProfile: null, analysisVersions: [] },
+      totals: { matchCount: 0, mapCount: 0, kills: 0 },
+      weapons: [],
+    });
   });
 });

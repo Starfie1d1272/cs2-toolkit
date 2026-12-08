@@ -1,5 +1,5 @@
 export { aggregateMapStats, collectRoundStats } from './aggregate-map.js';
-export { aggregatePerformanceStats } from './performance.js';
+export { aggregatePerformanceStats, aggregateWeaponStats } from './performance.js';
 export {
   aggregatePerformanceProjections,
   collectPerformanceProjection,
@@ -52,6 +52,9 @@ export type {
   TeamMapRoundSummary,
   TeamRoundStats,
   TeamSlot,
+  WeaponMapFacts,
+  WeaponStatsAnalytics,
+  WeaponSummary,
   WinLossCount,
 } from './types.js';
 export type { PerformanceProjection, PerformanceProjectionIdentityRemap } from './projection.js';

@@ -114,6 +114,7 @@ import assert from 'node:assert/strict';
 import {
   aggregateMapStats,
   aggregatePerformanceStats,
+  aggregateWeaponStats,
   aggregatePerformanceProjections,
   collectPerformanceProjection,
   collectRoundStats,
@@ -133,6 +134,7 @@ const roundStats = collectRoundStats([{
 assert.equal(roundStats.teams.teamA.pistol.wins, 1);
 assert.equal(roundStats.teams.teamB.pistol.wins, 0);
 assert.equal(aggregatePerformanceStats([]).totals.roundCount, 0);
+assert.equal(aggregateWeaponStats([]).totals.kills, 0);
 assert.equal(aggregatePerformanceProjections([]).totals.roundCount, 0);
 assert.equal(typeof aggregateMapStats, 'function');
 assert.equal(typeof collectPerformanceProjection, 'function');
@@ -146,6 +148,7 @@ console.log('ESM @cs2-toolkit/stats runtime import passed');
   const tsSource = `
 import {
   aggregateMapStats,
+  aggregateWeaponStats,
   collectRoundStats,
   type MapRoundFacts,
   type PerformanceMapFacts,
@@ -153,6 +156,9 @@ import {
   type PerformanceProjectionIdentityRemap,
   type RatioSample,
   type RoundFact,
+  type WeaponMapFacts,
+  type WeaponStatsAnalytics,
+  type WeaponSummary,
   type WinLossCount,
 } from '@cs2-toolkit/stats';
 
@@ -174,9 +180,21 @@ const facts: MapRoundFacts = {
   rounds,
 };
 const aggregate = aggregateMapStats([facts]);
+const weaponStats: WeaponStatsAnalytics = aggregateWeaponStats([
+  {
+    semanticProfile: 'fixture/1',
+    analysisVersion: 'fixture/1',
+    mapKey: 'map-1',
+    matchKey: 'match-1',
+    mapName: 'de_mirage',
+    playerWeapons: [],
+  } satisfies WeaponMapFacts,
+]);
+const weaponRows: WeaponSummary[] = weaponStats.weapons;
 const count: WinLossCount = result.teams.teamA.pistol;
 const ratio: RatioSample = result.teams.teamA.pistolWinRate;
 void aggregate;
+void weaponRows;
 void count;
 void ratio;
 type _PerformanceTypes = [PerformanceMapFacts, PerformanceProjection, PerformanceProjectionIdentityRemap];
@@ -204,6 +222,7 @@ type _PerformanceTypes = [PerformanceMapFacts, PerformanceProjection, Performanc
 export {
   aggregateMapStats,
   aggregatePerformanceStats,
+  aggregateWeaponStats,
   aggregatePerformanceProjections,
   collectPerformanceProjection,
   collectRoundStats,

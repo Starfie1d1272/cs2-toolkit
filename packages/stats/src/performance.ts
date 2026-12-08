@@ -26,6 +26,9 @@ import type {
   Side,
   TeamSlot,
   PerformancePlayerWeaponFact,
+  WeaponMapFacts,
+  WeaponStatsAnalytics,
+  WeaponSummary,
 } from './types.js';
 import { ratioSample } from './ratio.js';
 
@@ -1138,24 +1141,16 @@ export function finalizePerformanceAccumulator(
       };
     });
 
+  const totalGlobalWeaponKills = [...globalWeapons.values()].reduce(
+    (sum, weapon) => sum + weapon.kills,
+    0,
+  );
   const globalWeaponRows: PerformanceGlobalWeaponSummary[] = [...globalWeapons.values()]
     .sort(weaponSort)
-    .map((row) => {
-      const topPlayer = [...row.players.entries()].sort(
-        ([left, leftKills], [right, rightKills]) =>
-          rightKills - leftKills || lexicalCompare(left, right),
-      )[0];
-      return {
-        ...finalizeWeapon(
-          row,
-          [...globalWeapons.values()].reduce((sum, weapon) => sum + weapon.kills, 0),
-          global.roundKeys.size,
-        ),
-        topPlayer: topPlayer
-          ? { ...entityRef(topPlayer[0], options.labels, 'players'), kills: topPlayer[1] }
-          : null,
-      };
-    });
+    .map((row) => ({
+      ...finalizeGlobalWeaponSummary(row, totalGlobalWeaponKills, options.labels),
+      killsPerRound: rate(row.kills, global.roundKeys.size),
+    }));
 
   return {
     provenance: { semanticProfile, analysisVersions: [...analysisVersions].sort(lexicalCompare) },
@@ -1171,5 +1166,98 @@ export function finalizePerformanceAccumulator(
     teams: teamRows,
     maps: mapRows,
     weapons: globalWeaponRows,
+  };
+}
+
+function finalizeGlobalWeaponSummary(
+  row: MutableWeapon,
+  totalKills: number,
+  labels: EntityLabels | undefined,
+): WeaponSummary {
+  const topPlayer = [...row.players.entries()].sort(
+    ([left, leftKills], [right, rightKills]) =>
+      rightKills - leftKills || lexicalCompare(left, right),
+  )[0];
+  return {
+    weapon: row.weapon,
+    kills: row.kills,
+    headshotKills: row.headshotKills,
+    headshotRate: rate(row.headshotKills, row.kills),
+    killShare: rate(row.kills, totalKills),
+    topPlayer: topPlayer
+      ? { ...entityRef(topPlayer[0], labels, 'players'), kills: topPlayer[1] }
+      : null,
+  };
+}
+
+function validateWeaponMapFacts(facts: WeaponMapFacts): void {
+  if (!isRecord(facts)) invalid('<invalid-map>', 'facts', 'must be an object');
+  const rawMapKey = facts.mapKey;
+  const mapKey = typeof rawMapKey === 'string' ? rawMapKey : '<invalid-map>';
+  assertNonEmptyString(facts.semanticProfile, mapKey, 'semanticProfile');
+  assertNonEmptyString(facts.analysisVersion, mapKey, 'analysisVersion');
+  assertNonEmptyString(facts.mapKey, mapKey, 'mapKey');
+  assertNonEmptyString(facts.matchKey, mapKey, 'matchKey');
+  assertNonEmptyString(facts.mapName, mapKey, 'mapName');
+  if (!Array.isArray(facts.playerWeapons)) invalid(mapKey, 'playerWeapons', 'must be an array');
+  facts.playerWeapons.forEach((row, index) => {
+    assertPlayerWeaponFact(row, mapKey, `playerWeapons[${index}]`);
+  });
+}
+
+/**
+ * Aggregate frozen per-map weapon facts across maps using the shared weapon
+ * reducer without requiring full player-round or objective facts.
+ */
+export function aggregateWeaponStats(
+  facts: readonly WeaponMapFacts[],
+  options: { labels?: EntityLabels } = {},
+): WeaponStatsAnalytics {
+  if (facts.length === 0) {
+    return {
+      provenance: { semanticProfile: null, analysisVersions: [] },
+      totals: { matchCount: 0, mapCount: 0, kills: 0 },
+      weapons: [],
+    };
+  }
+
+  const mapKeys = new Set<string>();
+  const matchKeys = new Set<string>();
+  let semanticProfile: string | null = null;
+  const analysisVersions = new Set<string>();
+  const validated = facts
+    .map((mapFacts) => {
+      validateWeaponMapFacts(mapFacts);
+      if (mapKeys.has(mapFacts.mapKey)) invalid(mapFacts.mapKey, 'mapKey', 'duplicate mapKey');
+      mapKeys.add(mapFacts.mapKey);
+      matchKeys.add(mapFacts.matchKey);
+      if (semanticProfile === null) semanticProfile = mapFacts.semanticProfile;
+      else if (semanticProfile !== mapFacts.semanticProfile)
+        invalid(mapFacts.mapKey, 'semanticProfile', `mixed profile; expected ${semanticProfile}`);
+      analysisVersions.add(mapFacts.analysisVersion);
+      return mapFacts;
+    })
+    .sort((a, b) => lexicalCompare(a.mapKey, b.mapKey));
+
+  const globalWeapons = new Map<string, MutableWeapon>();
+  for (const mapFacts of validated) {
+    for (const row of sortedWeapons(mapFacts.playerWeapons)) {
+      addWeapon(globalWeapons, row);
+    }
+  }
+
+  const totalKills = [...globalWeapons.values()].reduce((sum, weapon) => sum + weapon.kills, 0);
+  const weapons = [...globalWeapons.values()]
+    .sort(weaponSort)
+    .map((row) => finalizeGlobalWeaponSummary(row, totalKills, options.labels));
+
+  return {
+    provenance: { semanticProfile, analysisVersions: [...analysisVersions].sort(lexicalCompare) },
+    totals: {
+      matchCount: matchKeys.size,
+      mapCount: mapKeys.size,
+      kills: totalKills,
+    },
+    weapons,
   };
 }

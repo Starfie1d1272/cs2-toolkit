@@ -196,6 +196,15 @@ export interface PerformancePlayerWeaponFact {
   headshotKills: number;
 }
 
+export interface WeaponMapFacts {
+  semanticProfile: string;
+  analysisVersion: string;
+  mapKey: string;
+  matchKey: string;
+  mapName: string;
+  playerWeapons: readonly PerformancePlayerWeaponFact[];
+}
+
 /**
  * Public additive input for player performance analytics. It contains
  * only already-frozen sufficient facts; it is not a DemoPackage replacement.
@@ -350,6 +359,28 @@ export interface PerformanceWeaponSummary {
 
 export interface PerformancePlayerWeaponSummary extends PerformanceWeaponSummary {
   teamEntityKeys: string[];
+}
+
+export interface WeaponSummary {
+  weapon: string;
+  kills: number;
+  headshotKills: number;
+  headshotRate: RatioSample;
+  killShare: RatioSample;
+  topPlayer: (EntityRef & { kills: number }) | null;
+}
+
+export interface WeaponStatsAnalytics {
+  provenance: {
+    semanticProfile: string | null;
+    analysisVersions: string[];
+  };
+  totals: {
+    matchCount: number;
+    mapCount: number;
+    kills: number;
+  };
+  weapons: WeaponSummary[];
 }
 
 export interface PerformanceGlobalWeaponSummary extends PerformanceWeaponSummary {
