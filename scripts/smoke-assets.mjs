@@ -84,6 +84,32 @@ try {
     }
   }
 
+  const sourcePkg = JSON.parse(fs.readFileSync(path.join(ASSETS_DIR, 'package.json'), 'utf8'));
+  const packedPkg = JSON.parse(
+    run('tar', ['-xOzf', assetsTgzPath, 'package/package.json'], tmpRoot),
+  );
+  const sourceGameDataSpec = sourcePkg.dependencies?.['@cs2-toolkit/game-data'];
+  if (
+    typeof sourceGameDataSpec !== 'string' ||
+    !/^workspace:\^\d+\.\d+\.\d+$/.test(sourceGameDataSpec)
+  ) {
+    throw new Error(
+      `Expected explicit caret workspace range for @cs2-toolkit/game-data in source package.json, got: ${sourceGameDataSpec}`,
+    );
+  }
+  const expectedPackedRange = sourceGameDataSpec.slice('workspace:'.length);
+  for (const [dep, spec] of Object.entries(packedPkg.dependencies ?? {})) {
+    if (typeof spec === 'string' && spec.startsWith('workspace:')) {
+      throw new Error(`Tarball package.json leaked workspace protocol for ${dep}: ${spec}`);
+    }
+  }
+  const packedGameDataSpec = packedPkg.dependencies?.['@cs2-toolkit/game-data'];
+  if (packedGameDataSpec !== expectedPackedRange) {
+    throw new Error(
+      `Expected packed @cs2-toolkit/game-data range "${expectedPackedRange}", got: ${packedGameDataSpec}`,
+    );
+  }
+
   const consumerDir = path.join(tmpRoot, 'consumer');
   fs.mkdirSync(consumerDir, { recursive: true });
   fs.writeFileSync(

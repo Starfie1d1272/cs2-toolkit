@@ -18,6 +18,7 @@
 4. **包独立可用性要求**
    - **通用要求**：每个后续落地的包必须可独立安装与按边界消费，不得依赖仓库内部未声明路径或隐式全局状态。
    - **npm 包（TypeScript / ESM）**：支持树摇消费，正确声明 `exports`、`files`、`types`，且通过 `pnpm pack` tarball 独立消费者冒烟测试（覆盖 Node.js ESM、TS 类型解析与浏览器目标打包）。
+   - **内部依赖兼容范围与版本纪律**：运行时内部依赖统一使用显式 caret 工作区范围（如 `"@cs2-toolkit/game-data": "workspace:^0.2.1"`），禁止使用会打包成精确锁版的 `workspace:*`；`game-data` 的向后兼容数据修正（中文名、价格/经济参数、兼容 schema 的新快照）走 `patch`，不触发下游包级联发版；新增公开 API 或不兼容 schema/契约变更走 `minor`（由 pnpm 工作区校验显式提醒同步评估下游兼容范围）。
    - **公共包文档同步**：只要公共包的导出 API、配置项或默认行为发生变化，必须在同一个 PR 中同步更新对应包的 `README.md`（以及受影响的根文档与迁移说明）。
    - **Rust Crates（仅在 Track 4 性能门禁通过或出现真实 Rust 消费者时按需引入；Track 5 已取消）**：保持最小 feature 与独立 `Cargo.toml` 边界，并通过 `cargo test` 与 `cargo package` / 下游真实集成验证。
 
