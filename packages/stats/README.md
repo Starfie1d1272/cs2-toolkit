@@ -38,7 +38,7 @@ const rounds: RoundFact[] = [
     teamAEconomy: 'full',
     teamBEconomy: 'full',
     winnerTeamKey: 'teamA',
-    winnerSide: 'ct',
+    winnerSide: 't',
   },
   {
     roundNumber: 3,
@@ -113,8 +113,6 @@ function restoreAndMerge(firstMapFacts: PerformanceMapFacts, secondMapFacts: Per
   return aggregatePerformanceProjections([restored, collectPerformanceProjection(secondMapFacts)]);
 }
 ```
-
-`scopePerformanceProjectionToTeam` keeps the map opening result and opposing team identity while zeroing opposing performance samples. It produces a lossy single-team contribution view, not a full two-team map projection.
 
 ## Statistics Units & Boundaries
 
