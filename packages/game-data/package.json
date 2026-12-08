@@ -1,6 +1,6 @@
 {
   "name": "@cs2-toolkit/game-data",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Versioned Counter-Strike 2 game data: map calibrations, weapon and item metadata, competitive economy constants, and build-aware snapshots.",
   "keywords": [
     "cs2",

@@ -85,14 +85,18 @@ import { getItemDisplayName, getLatestSnapshot } from '@cs2-toolkit/game-data';
 
 const snapshot = getLatestSnapshot();
 getItemDisplayName(snapshot, 'm4a1_silencer'); // 'M4A1-S'
+getItemDisplayName(snapshot, 'deagle', 'auto', 'zh-CN'); // '沙漠之鹰'
+getItemDisplayName(snapshot, 'molotov', 'auto', 'zh-CN'); // '燃烧瓶'
+getItemDisplayName(snapshot, 'incgrenade', 'auto', 'zh-CN'); // '燃烧弹'
+getItemDisplayName(snapshot, 'weapon_knife_css', 'valve', 'zh-CN'); // '海豹短刀'
 getItemDisplayName(snapshot, 'deserteagle', 'demo'); // 'Desert Eagle'
 getItemDisplayName(snapshot, 7, 'itemDefinitionId'); // 'AK-47'
 getItemDisplayName(snapshot, 'unknown_weapon'); // null
 ```
 
-- **Parameters**: `(snapshot: GameDataSnapshot, id: string | number, source?: ItemAliasSource)` (`source` defaults to `'auto'`).
-- **Return contract**: Returns the canonical English display name (`string`), or `null` if `id` does not resolve to an item in `snapshot` or has no maintained display name (fallback formatting and localized/product labels stay in the host).
-- **Version semantics**: `snapshot` governs whether an item exists and how aliases/IDs resolve; the English display name catalog itself is maintained at the SDK level (verified against Valve `items_game.txt` and `csgo_english.txt` for Build `26879581`) rather than covered by historical snapshot `contentSha256`.
+- **Parameters**: `(snapshot: GameDataSnapshot, id: string | number, source?: ItemAliasSource, locale?: ItemDisplayLocale)` (`source` defaults to `'auto'`, `locale` defaults to `'en'`, supports `'en' | 'zh-CN'`).
+- **Return contract**: Returns the canonical display name (`string`) for the requested locale, or `null` if `id` does not resolve to an item in `snapshot` or has no maintained display name (product-specific abbreviations, grouping, and unknown fallbacks stay in the host).
+- **Version semantics**: `snapshot` governs whether an item exists and how aliases/IDs resolve; the `'en'` (verified against Valve `items_game.txt` and `csgo_english.txt` for Build `26879581`) and `'zh-CN'` (official Valve `csgo_schinese` tokens, with descriptive fallbacks for `item_nvg` and `weapon_knife_twinblade`) catalogs are maintained at the SDK level rather than covered by historical snapshot `contentSha256`.
 
 ### Map Geometry & Radar Compatibility Hashes
 

@@ -341,15 +341,21 @@ describe('@cs2-toolkit/game-data', () => {
       expect(resolveItemId(latest, 'nonexistent_weapon_999')).toBeNull();
     });
 
-    it('resolves canonical English display names across all bundled snapshots, aliases, and null contracts', () => {
+    it('resolves canonical en and zh-CN display names across all bundled snapshots, aliases, and null contracts', () => {
       for (const rev of index.revisions) {
         const res = resolveSnapshot({ mode: 'historical', revision: rev.revision });
         expect(res.status).toBe('exact');
         if (res.status !== 'exact') continue;
         for (const item of Object.values(res.snapshot.items.items)) {
-          const name = getItemDisplayName(res.snapshot, item.id);
-          expect(name, `Missing display name for ${item.id} in ${rev.revision}`).toBeTruthy();
-          expect(name).not.toBe(item.id);
+          const enName = getItemDisplayName(res.snapshot, item.id);
+          expect(enName, `Missing en display name for ${item.id} in ${rev.revision}`).toBeTruthy();
+          expect(enName).not.toBe(item.id);
+          const zhName = getItemDisplayName(res.snapshot, item.id, 'auto', 'zh-CN');
+          expect(
+            zhName,
+            `Missing zh-CN display name for ${item.id} in ${rev.revision}`,
+          ).toBeTruthy();
+          expect(zhName).not.toBe(item.id);
         }
       }
       expect(getItemDisplayName(latest, 'ak47')).toBe('AK-47');
@@ -372,6 +378,33 @@ describe('@cs2-toolkit/game-data', () => {
       expect(getItemDisplayName(latest, 7, 'itemDefinitionId')).toBe('AK-47');
       expect(getItemDisplayName(latest, 'unknown_weapon')).toBeNull();
 
+      // Official Valve Simplified Chinese (zh-CN) checks
+      expect(getItemDisplayName(latest, 'deagle', 'auto', 'zh-CN')).toBe('沙漠之鹰');
+      expect(getItemDisplayName(latest, 'm4a1_silencer', 'auto', 'zh-CN')).toBe('M4A1消音版');
+      expect(getItemDisplayName(latest, 'usp', 'auto', 'zh-CN')).toBe('USP消音版');
+      expect(getItemDisplayName(latest, 'famas', 'auto', 'zh-CN')).toBe('法玛斯');
+      expect(getItemDisplayName(latest, 'galil', 'auto', 'zh-CN')).toBe('加利尔AR');
+      expect(getItemDisplayName(latest, 'glock', 'auto', 'zh-CN')).toBe('格洛克18型');
+      expect(getItemDisplayName(latest, 'fiveseven', 'auto', 'zh-CN')).toBe('FN57');
+      expect(getItemDisplayName(latest, 'elite', 'auto', 'zh-CN')).toBe('双持贝瑞塔');
+      expect(getItemDisplayName(latest, 'hegrenade', 'auto', 'zh-CN')).toBe('高爆手雷');
+      expect(getItemDisplayName(latest, 'flashbang', 'auto', 'zh-CN')).toBe('闪光震撼弹');
+      expect(getItemDisplayName(latest, 'smokegrenade', 'auto', 'zh-CN')).toBe('烟雾弹');
+      expect(getItemDisplayName(latest, 'molotov', 'auto', 'zh-CN')).toBe('燃烧瓶');
+      expect(getItemDisplayName(latest, 'incgrenade', 'auto', 'zh-CN')).toBe('燃烧弹');
+      expect(getItemDisplayName(latest, 'decoy', 'auto', 'zh-CN')).toBe('诱饵弹');
+      expect(getItemDisplayName(latest, 'c4', 'auto', 'zh-CN')).toBe('C4 炸弹');
+      expect(getItemDisplayName(latest, 'zeus', 'auto', 'zh-CN')).toBe('宙斯x27电击枪');
+      expect(getItemDisplayName(latest, 'item_assaultsuit', 'auto', 'zh-CN')).toBe(
+        '防弹背心 & 头盔',
+      );
+      expect(getItemDisplayName(latest, 'item_defuser', 'auto', 'zh-CN')).toBe('拆弹器');
+      expect(getItemDisplayName(latest, 'weapon_knifegg', 'auto', 'zh-CN')).toBe('黄金匕首');
+      expect(getItemDisplayName(latest, 'weapon_knife_css', 'valve', 'zh-CN')).toBe('海豹短刀');
+      expect(getItemDisplayName(latest, 'weapon_knife_karambit', 'valve', 'zh-CN')).toBe('爪子刀');
+      expect(getItemDisplayName(latest, 'item_nvg', 'valve', 'zh-CN')).toBe('夜视仪');
+      expect(getItemDisplayName(latest, 'weapon_knife_twinblade', 'valve', 'zh-CN')).toBe('双刃刀');
+
       // Target-existence check for extra demo alias & null contract for unmaintained item IDs
       const withoutDeagle = {
         ...latest,
@@ -390,6 +423,9 @@ describe('@cs2-toolkit/game-data', () => {
       };
       expect(resolveItemId(withoutDeagle, 'deserteagle', 'demo')).toBeNull();
       expect(getItemDisplayName(withoutDeagle, 'weapon_custom_unmaintained')).toBeNull();
+      expect(
+        getItemDisplayName(withoutDeagle, 'weapon_custom_unmaintained', 'auto', 'zh-CN'),
+      ).toBeNull();
     });
 
     it('uses buyTeams and limits mutuallyExclusiveWith to verified incendiary pair', () => {

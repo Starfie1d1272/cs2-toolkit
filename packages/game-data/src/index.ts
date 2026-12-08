@@ -7,6 +7,7 @@ export type {
   ItemAliasSource,
   ItemCategory,
   ItemDefinition,
+  ItemDisplayLocale,
   ItemsSnapshot,
   MapCalibration,
   MapDefinition,

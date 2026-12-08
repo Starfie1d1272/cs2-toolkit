@@ -198,3 +198,5 @@ export interface Point2D {
 export type MapLayer = 'default' | 'lower' | 'single' | 'unknown';
 
 export type ItemAliasSource = 'auto' | 'valve' | 'gsi' | 'demo' | 'itemDefinitionId' | 'short';
+
+export type ItemDisplayLocale = 'en' | 'zh-CN';
