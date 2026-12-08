@@ -30,11 +30,11 @@ export interface CreateGsiReceiverOptions {
   auth: GsiReceiverAuthOptions;
   maxBodyBytes?: number;
   requestTimeoutMs?: number;
-  /** Short local callback invoked after sending HTTP 204. */
-  onFrame: (frame: GsiReceiverFrame) => void | Promise<void>;
-  /** Short local callback invoked after sending a 4xx rejection response. */
-  onReject?: (info: GsiRejectInfo) => void | Promise<void>;
-  /** Error handler for synchronous throws or rejected Promises from `onFrame` or `onReject`. Defaults to `console.error`. */
+  /** Short fire-and-forget local callback invoked after sending HTTP 204. */
+  onFrame: (frame: GsiReceiverFrame) => void;
+  /** Short fire-and-forget local callback invoked after sending a 4xx rejection response. */
+  onReject?: (info: GsiRejectInfo) => void;
+  /** Synchronous error handler for throws or rejected Promises from `onFrame` or `onReject`. Defaults to `console.error`. */
   onError?: (error: unknown, source: 'onFrame' | 'onReject') => void;
 }
 
@@ -84,15 +84,19 @@ function reportCallbackError(
 }
 
 function invokeCallback(
-  fn: (() => void | Promise<void>) | undefined,
+  fn: (() => unknown) | undefined,
   source: 'onFrame' | 'onReject',
   onError?: (error: unknown, source: 'onFrame' | 'onReject') => void,
 ): void {
   if (!fn) return;
   try {
-    const result = fn();
-    if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
-      void result.then(undefined, (err: unknown) => {
+    const result: unknown = fn();
+    if (
+      result !== null &&
+      (typeof result === 'object' || typeof result === 'function') &&
+      typeof (result as { then?: unknown }).then === 'function'
+    ) {
+      void (result as PromiseLike<unknown>).then(undefined, (err: unknown) => {
         reportCallbackError(err, source, onError);
       });
     }
