@@ -183,6 +183,54 @@ describe('createGsiReceiver', () => {
     ]);
   });
 
+  it('isolates async Promise rejections returned by onFrame and onReject via onError', async () => {
+    const errors: Array<{ source: string; message: string }> = [];
+    const seenSeqs: number[] = [];
+
+    const receiver = createGsiReceiver({
+      auth: { mode: 'none' },
+      onFrame: async (frame) => {
+        seenSeqs.push(frame.seq);
+        if (frame.seq === 0) {
+          throw new Error('async-boom-frame');
+        }
+      },
+      onReject: async () => {
+        throw new Error('async-boom-reject');
+      },
+      onError: (err, source) => {
+        errors.push({ source, message: (err as Error).message });
+      },
+    });
+    receivers.push(receiver);
+
+    const { host, port } = await receiver.listen();
+    const baseUrl = `http://${host}:${port}`;
+
+    const r404 = await fetch(`${baseUrl}/missing`, { method: 'POST', body: '{}' });
+    expect(r404.status).toBe(404);
+
+    const r1 = await fetch(`${baseUrl}/gsi`, {
+      method: 'POST',
+      body: JSON.stringify({ map: { name: 'de_dust2' } }),
+    });
+    expect(r1.status).toBe(204);
+
+    const r2 = await fetch(`${baseUrl}/gsi`, {
+      method: 'POST',
+      body: JSON.stringify({ map: { name: 'de_mirage' } }),
+    });
+    expect(r2.status).toBe(204);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(seenSeqs).toEqual([0, 1]);
+    expect(errors).toEqual([
+      { source: 'onReject', message: 'async-boom-reject' },
+      { source: 'onFrame', message: 'async-boom-frame' },
+    ]);
+  });
+
   it('logs callback errors via console.error when onError is omitted', async () => {
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {

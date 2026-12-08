@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/gsi)
 
 Zero-dependency Counter-Strike 2 Game State Integration (GSI) protocol parser, player-view filter, Valve VDF CFG generator, and Node.js HTTP receiver.
@@ -17,8 +17,8 @@ npm install @cs2-toolkit/gsi
 pnpm add @cs2-toolkit/gsi
 ```
 
-- **Root entry (`@cs2-toolkit/gsi`)**: Universal pure ESM for modern browsers and Node.js `>=24.0.0` (zero `node:*` imports).
-- **Node entry (`@cs2-toolkit/gsi/node`)**: Requires Node.js `>=24.0.0`.
+- **Root entry (`@cs2-toolkit/gsi`)**: Universal pure ESM for modern browsers and Node.js `>=22.0.0` (zero `node:*` imports).
+- **Node entry (`@cs2-toolkit/gsi/node`)**: Requires Node.js `>=22.0.0`.
 
 ## Quick Start
 
@@ -72,8 +72,8 @@ Save the rendered CFG to CS2's config directory as `game/csgo/cfg/gamestate_inte
   - `sanitizeGsiPayload(raw)` — Shallow copy stripping top-level `auth`.
   - `toPlayerView(payload)` & `isLocalPlayer(payload)` — Whitelist-based player perspective projection and `provider.steamid === player.steamid` verification.
   - `renderGsiCfg(options)`, `PLAYER_COMPONENTS`, `OBSERVER_COMPONENTS` — BOM-free Valve VDF CFG generator with strict input validation and default `timeout: 1.1`.
-- `@cs2-toolkit/gsi/node` — Node.js 24+ runtime helpers:
-  - `createGsiReceiver(options)` — Native `node:http` receiver with loopback default (`127.0.0.1`), explicit `auth` (`{ token }` or `{ mode: 'none' }`), body size limit (`65536` bytes), request timeout (`5000` ms), `POST /` & `POST /gsi` routes (overridable via `path`; other POST paths return `404`), `GET /health`, ingress `auth` sanitization, synchronous callback isolation via `onError`, and HTTP `204` on L2 degraded payloads.
+- `@cs2-toolkit/gsi/node` — Node.js 22+ runtime helpers:
+  - `createGsiReceiver(options)` — Native `node:http` receiver with loopback default (`127.0.0.1`), explicit `auth` (`{ token }` or `{ mode: 'none' }`), body size limit (`65536` bytes), request timeout (`5000` ms), `POST /` & `POST /gsi` routes (overridable via `path`; other POST paths return `404`), `GET /health`, ingress `auth` sanitization, callback error isolation (both synchronous throws and rejected Promises) via `onError`, and HTTP `204` on L2 degraded payloads.
   - `generateGsiToken(bytes?)` & `verifyGsiToken(provided, expected)` — Constant-time SHA-256 + `timingSafeEqual` verification.
   - `captureGsiTimestamps()` — Dual-clock timestamps returning wall-clock ISO-8601 `receivedAt` and monotonic `receivedMonotonicNs: bigint`.
 
@@ -82,7 +82,7 @@ Save the rendered CFG to CS2's config directory as `game/csgo/cfg/gamestate_inte
 - **`toPlayerView` vs. `isLocalPlayer`**: `toPlayerView(payload)` only strips observer-only fields and reuses validated nested sub-objects without deep-cloning (treat the result as read-only). Because CS2 emits teammate data while spectating after death, player-economy consumers must also check `isLocalPlayer(payload)` to ensure the active player is the local user.
 - **`rawPayload` vs. `result.payload`**: `createGsiReceiver` delivers both `rawPayload` (sanitized raw JSON without `auth`, suitable for lossless NDJSON recording of unknown Valve fields) and `result.payload` (validated typed fields for application consumption).
 - **Partial Degradation (`'degraded'`) & Diagnostics**: When a block has `coverage.<block> === 'degraded'`, invalid fields within that block are omitted (while unrecognized enum strings yield `'unknown'` with an `unknown_enum` diagnostic). Diagnostics are capped at 64 entries and excess counts are reported in `suppressedCount`. Do not treat a degraded block (for example, `coverage.player === 'degraded'`) as a complete inventory or state snapshot.
-- **Synchronous Receiver Callbacks**: `onFrame` and `onReject` in `createGsiReceiver` are short, synchronous local callbacks. Synchronous throws are routed to `onError` (or `console.error` by default) so a failing consumer never stalls subsequent frames.
+- **Receiver Callbacks & Error Isolation**: `onFrame` and `onReject` in `createGsiReceiver` are fire-and-forget local callbacks invoked after the HTTP response is sent. Both synchronous throws and rejected Promises returned by async callbacks are caught and routed to `onError` (or `console.error` by default) so a failing consumer never crashes the receiver or stalls subsequent frames.
 - **Dual-Clock Timestamps**: `receivedAt` provides wall-clock ISO-8601 time for logging/recording, while `receivedMonotonicNs` (`process.hrtime.bigint()`) provides a monotonic clock for interval and latency calculations.
 
 ## Scope & Compatibility

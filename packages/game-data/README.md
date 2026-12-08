@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@cs2-toolkit/game-data)](https://www.npmjs.com/package/@cs2-toolkit/game-data)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
-[![node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
+[![node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/game-data)
 
 Versioned, zero-dependency Counter-Strike 2 game data snapshots—map calibrations, weapon and item metadata, and competitive economy constants—with build-aware resolution for Node.js and modern browsers.
@@ -17,7 +17,7 @@ npm install @cs2-toolkit/game-data
 pnpm add @cs2-toolkit/game-data
 ```
 
-Requires Node.js `>=24.0.0` or a modern ES module browser environment.
+Requires Node.js `>=22.0.0` or a modern ES module browser environment.
 
 ## Quick Start
 
