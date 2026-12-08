@@ -129,7 +129,7 @@ const sampler = new ReplaySampler({
   ],
 });
 const state = sampler.sample(0);
-assert.equal(state.mapInfo?.mapId, 'de_nuke');
+assert.equal(state.mapId, 'de_nuke');
 const canvasPt = worldToCanvasPoint({ x: 131, y: -697 }, nuke.calibration);
 assert.ok(Number.isFinite(canvasPt.x) && Number.isFinite(canvasPt.y));
 
