@@ -1,4 +1,5 @@
 import type {
+  DisplayLocale,
   GameDataSnapshot,
   MapCalibration,
   MapDefinition,
@@ -6,6 +7,41 @@ import type {
   MapPools,
   Point2D,
 } from './types.js';
+
+/**
+ * Official Valve Simplified Chinese (`zh-CN`) map display names keyed by map ID.
+ *
+ * Sourced from Valve CS2 `csgo_schinese` localization tokens (`SFUI_Map_*`,
+ * cross-checked against `ByMykel/counter-strike-file-tracker` commit
+ * `ff2af5f3773cecd50fb9d222c1a97df96b018720`).
+ * - `de_ancient_night` uses `VanityMapName_de_ancient_night` (`远古雨迹`) to match
+ *   its distinct English `Ancient (Night)` variant name.
+ * - `ar_shoots_night` uses `山林夜寨`.
+ *
+ * Maintained as an SDK-level catalog rather than part of historical snapshot
+ * `contentSha256`; English names reuse `map.name` directly from the snapshot.
+ */
+const MAP_DISPLAY_NAMES_ZH_CN: Readonly<Record<string, string>> = Object.freeze({
+  de_mirage: '荒漠迷城',
+  de_inferno: '炼狱小镇',
+  de_dust2: '炙热沙城 II',
+  de_nuke: '核子危机',
+  de_ancient: '远古遗迹',
+  de_anubis: '阿努比斯',
+  de_overpass: '死亡游乐园',
+  de_vertigo: '殒命大厦',
+  de_train: '列车停放站',
+  de_cache: '死城之谜',
+  de_cbble: '古堡激战',
+  de_poseidon: '波塞冬',
+  de_ancient_night: '远古雨迹',
+  cs_italy: '意大利小镇',
+  cs_office: '办公室',
+  ar_baggage: '行李仓库',
+  ar_pool_day: '泳池派对',
+  ar_shoots: '山林小寨',
+  ar_shoots_night: '山林夜寨',
+});
 
 export function resolveMapId(snapshot: GameDataSnapshot, name: string): string | null {
   const normalized = name.trim().toLowerCase();
@@ -31,6 +67,28 @@ export function getMap(snapshot: GameDataSnapshot, idOrName: string): MapDefinit
   const mapId = resolveMapId(snapshot, idOrName);
   if (!mapId || !Object.hasOwn(snapshot.maps.maps, mapId)) return null;
   return snapshot.maps.maps[mapId]!;
+}
+
+/**
+ * Resolve a map ID, name, or alias to its canonical display name in the
+ * requested locale (`'en'` reuses `map.name` from the snapshot; `'zh-CN'`
+ * uses official Valve Simplified Chinese map names).
+ *
+ * Returns `null` if the map is not in the snapshot or has no maintained name
+ * for the requested locale.
+ */
+export function getMapDisplayName(
+  snapshot: GameDataSnapshot,
+  idOrName: string,
+  locale: DisplayLocale = 'en',
+): string | null {
+  const map = getMap(snapshot, idOrName);
+  if (!map) return null;
+  if (locale === 'en') return map.name;
+  if (locale === 'zh-CN') {
+    return Object.hasOwn(MAP_DISPLAY_NAMES_ZH_CN, map.id) ? MAP_DISPLAY_NAMES_ZH_CN[map.id]! : null;
+  }
+  return null;
 }
 
 export function getMapPools(snapshot: GameDataSnapshot): MapPools {

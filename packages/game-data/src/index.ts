@@ -1,6 +1,7 @@
 export type {
   CompetitiveConstants,
   CompetitiveSnapshot,
+  DisplayLocale,
   GameDataIndex,
   GameDataSnapshot,
   ItemAliases,
@@ -37,6 +38,7 @@ export {
 export {
   classifyMapLayer,
   getMap,
+  getMapDisplayName,
   getMapPools,
   isMapRadarCompatible,
   normalizedToReferencePixel,
