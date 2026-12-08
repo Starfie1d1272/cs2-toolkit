@@ -7,7 +7,7 @@
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-12.25.1-F69220.svg)](https://pnpm.io/)
 
-面向 Counter-Strike 2 开发者的共享基础设施，提供版本化游戏数据、官方雷达与装备素材、WebGL 2 实时/回放雷达渲染，以及零依赖 GSI 协议解析与接收器。
+面向 Counter-Strike 2 开发者的共享基础设施，提供版本化游戏数据、官方雷达与装备素材、WebGL 2 实时/回放雷达渲染、零依赖 GSI 协议解析与接收器，以及赛事回合、经济和选手表现统计。
 
 ## 包架构
 
@@ -20,7 +20,7 @@
 
 ## 公共包
 
-四个公共包均已正式发布至 npm，彼此低耦合，可按实际需求独立安装：
+现有四个包已发布至 npm；新增的 `@cs2-toolkit/stats` 为 0.1.0，待首次发版。各包按边界独立维护，可按需安装：
 
 | 包                                               | 职责                                                                                   | 版本                                                                                                                | 文档                                     |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -28,8 +28,9 @@
 | [`@cs2-toolkit/assets`](./packages/assets)       | 竞技雷达底图与装备 SVG 图标、兼容校验、图像加载器与 CLI                                | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)       | [README](./packages/assets/README.md)    |
 | [`@cs2-toolkit/radar`](./packages/radar)         | 无框架 WebGL 2 雷达渲染核、实时呈现、回放采样、表现配置、自定义 URL 素材绑定与坐标几何 | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)         | [README](./packages/radar/README.md)     |
 | [`@cs2-toolkit/gsi`](./packages/gsi)             | 零依赖 GSI 容错解析、玩家视角过滤、CFG 生成与 Node 接收器                              | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)             | [README](./packages/gsi/README.md)       |
+| [`@cs2-toolkit/stats`](./packages/stats)         | 冻结比赛事实上的回合/经济统计、选手表现聚合与 v1 Projection                            | 0.1.0（待首发）                                                                                                     | [README](./packages/stats/README.md)     |
 
-> `@cs2-toolkit/game-data` 与 `@cs2-toolkit/gsi` 为零运行时依赖；`@cs2-toolkit/radar` 与 `@cs2-toolkit/assets` 仅依赖 `@cs2-toolkit/game-data`，`radar` 不强制依赖 `assets`（可注入自定义底图与图标）。
+> `@cs2-toolkit/game-data`、`@cs2-toolkit/gsi` 与 `@cs2-toolkit/stats` 为零运行时依赖；`@cs2-toolkit/radar` 与 `@cs2-toolkit/assets` 仅依赖 `@cs2-toolkit/game-data`，`radar` 不强制依赖 `assets`（可注入自定义底图与图标）。
 
 ## 按需安装与快速接入
 
@@ -42,6 +43,7 @@
 | 使用官方竞技雷达底图、装备 SVG 图标，或从本地 CS2 客户端提取雷达底图   | `@cs2-toolkit/assets`                                                             |
 | 构建 WebGL 2 实时观战小地图或浏览器端 2D Demo 回放                     | `@cs2-toolkit/radar`（使用自定义底图与图标时可不装 `@cs2-toolkit/assets`）        |
 | 解析 CS2 GSI 数据、运行 Node.js HTTP 接收器或生成 `.cfg` 配置          | `@cs2-toolkit/gsi`                                                                |
+| 汇总冻结比赛事实中的回合/经济统计、选手表现或 v1 Projection            | `@cs2-toolkit/stats`                                                              |
 | 在 Python / Rust / Go 等非 JS 环境中直接消费版本化游戏数据             | [静态 JSON 快照](./packages/game-data/README.md#language-independent-json-access) |
 
 ### 安装命令
@@ -60,6 +62,12 @@
   npm install @cs2-toolkit/gsi
   ```
 
+- **聚合冻结比赛事实的回合、经济与选手表现统计**（零运行时依赖；待 0.1.0 npm 首发后可安装）：
+
+  ```bash
+  npm install @cs2-toolkit/stats
+  ```
+
 - **构建实时或回放 2D 雷达**（`@cs2-toolkit/assets` 可选，支持改用自定义素材）：
 
   ```bash
@@ -72,7 +80,7 @@
   npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
   ```
 
-各包的完整接入示例与 API 说明请查阅对应 README：[`game-data`](./packages/game-data/README.md) · [`assets`](./packages/assets/README.md) · [`radar`](./packages/radar/README.md) · [`gsi`](./packages/gsi/README.md)。
+各包的完整接入示例与 API 说明请查阅对应 README：[`game-data`](./packages/game-data/README.md) · [`assets`](./packages/assets/README.md) · [`radar`](./packages/radar/README.md) · [`gsi`](./packages/gsi/README.md) · [`stats`](./packages/stats/README.md)。
 
 ## 生态项目
 

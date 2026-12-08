@@ -237,6 +237,8 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
 
+  packages/stats: {}
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':

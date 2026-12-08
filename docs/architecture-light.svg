@@ -11,7 +11,7 @@
     <!-- Top Outer Frame: cs2-toolkit -->
     <rect x="24" y="20" width="872" height="298" rx="18" fill="#faf5ff" stroke="#c084fc" stroke-width="1.6"/>
     <text x="460" y="56" text-anchor="middle" fill="#581c87" font-size="22" font-weight="700">cs2-toolkit</text>
-    <text x="460" y="79" text-anchor="middle" fill="#6b21a8" font-size="13.5" opacity="0.88">Shared foundations for Counter-Strike 2 developers</text>
+    <text x="460" y="79" text-anchor="middle" fill="#6b21a8" font-size="13.5" opacity="0.88">Shared CS2 data, tooling &amp; analytics foundations</text>
 
     <!-- Package Connectors -->
     <!-- game-data -> assets -->
@@ -38,11 +38,16 @@
     <text x="310" y="276" text-anchor="middle" fill="#6b21a8" font-size="12.5" opacity="0.88">Versioned maps · Weapons · Economy constants</text>
 
     <!-- gsi (standalone) -->
-    <rect x="608" y="102" width="262" height="192" rx="14" fill="#f3e8ff" stroke="#c084fc" stroke-width="1.6"/>
-    <text x="739" y="165" text-anchor="middle" fill="#581c87" font-size="19" font-weight="700">gsi</text>
-    <text x="739" y="191" text-anchor="middle" fill="#6b21a8" font-size="12.5" opacity="0.9">Read-only Game State Integration</text>
-    <text x="739" y="220" text-anchor="middle" fill="#6b21a8" font-size="12" opacity="0.82">Parser · CFG · Receiver</text>
-    <text x="739" y="242" text-anchor="middle" fill="#6b21a8" font-size="12" opacity="0.82">Zero dependencies</text>
+    <rect x="608" y="102" width="262" height="84" rx="14" fill="#f3e8ff" stroke="#c084fc" stroke-width="1.6"/>
+    <text x="739" y="133" text-anchor="middle" fill="#581c87" font-size="19" font-weight="700">gsi</text>
+    <text x="739" y="155" text-anchor="middle" fill="#6b21a8" font-size="12.5" opacity="0.9">Read-only Game State Integration</text>
+    <text x="739" y="176" text-anchor="middle" fill="#6b21a8" font-size="12" opacity="0.82">Parser · CFG · Receiver</text>
+
+    <!-- stats (standalone) -->
+    <rect x="608" y="202" width="262" height="92" rx="14" fill="#f3e8ff" stroke="#c084fc" stroke-width="1.6"/>
+    <text x="739" y="232" text-anchor="middle" fill="#581c87" font-size="19" font-weight="700">stats</text>
+    <text x="739" y="256" text-anchor="middle" fill="#6b21a8" font-size="12" opacity="0.88">Rounds · Economy · Player performance</text>
+    <text x="739" y="278" text-anchor="middle" fill="#6b21a8" font-size="12" opacity="0.82">v1 Projection · Zero dependencies</text>
 
     <!-- Bottom Panel: Product Ecosystem -->
     <rect x="24" y="340" width="872" height="118" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
