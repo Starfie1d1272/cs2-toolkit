@@ -26,6 +26,7 @@ const requiredPrefixes = [
   'cs2-toolkit-assets-',
   'cs2-toolkit-radar-',
   'cs2-toolkit-gsi-',
+  'cs2-toolkit-stats-',
 ];
 
 const tarballs = requiredPrefixes.map((prefix) => {
@@ -93,6 +94,13 @@ import { ReplaySampler, createRadarMapInfo, resolveTheme } from '@cs2-toolkit/ra
 import { worldToCanvasPoint } from '@cs2-toolkit/radar/geometry';
 import { PLAYER_COMPONENTS, parseGsiPayload, renderGsiCfg, toPlayerView } from '@cs2-toolkit/gsi';
 import { createGsiReceiver, generateGsiToken } from '@cs2-toolkit/gsi/node';
+import {
+  aggregateMapStats,
+  aggregatePerformanceProjections,
+  aggregatePerformanceStats,
+  collectRoundStats,
+  PERFORMANCE_PROJECTION_VERSION,
+} from '@cs2-toolkit/stats';
 
 // 1. game-data
 const resolved = resolveSnapshot({ mode: 'historical', gameBuild: '26879581' });
@@ -145,6 +153,20 @@ const parsed = parseGsiPayload({
 assert.equal(parsed.ok, true);
 assert.equal('bomb' in toPlayerView(parsed.payload), false);
 
+// 5. stats
+assert.equal(PERFORMANCE_PROJECTION_VERSION, 1);
+const roundStats = collectRoundStats([{
+  roundNumber: 1,
+  teamAEconomy: 'pistol',
+  teamBEconomy: 'pistol',
+  winnerTeamKey: 'teamA',
+  winnerSide: 't',
+}]);
+assert.equal(roundStats.teams.teamA.pistol.wins, 1);
+assert.equal(aggregatePerformanceStats([]).totals.roundCount, 0);
+assert.equal(aggregatePerformanceProjections([]).totals.mapCount, 0);
+assert.equal(typeof aggregateMapStats, 'function');
+
 const capturedErrors = [];
 const frames = [];
 const receiver = createGsiReceiver({
@@ -181,7 +203,7 @@ try {
   await receiver.close();
 }
 
-console.log(\`Node \${process.version} consumer smoke passed for all 4 packages\`);
+console.log(\`Node \${process.version} consumer smoke passed for all 5 packages\`);
 `;
 
   fs.writeFileSync(path.join(consumerDir, 'smoke.mjs'), smokeScript);

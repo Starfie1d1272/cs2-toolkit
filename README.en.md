@@ -7,7 +7,7 @@
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-12.25.1-F69220.svg)](https://pnpm.io/)
 
-Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, and a zero-dependency GSI parser and receiver.
+Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, a zero-dependency GSI parser and receiver, and round, economy, and player-performance statistics.
 
 ## Package Architecture
 
@@ -20,7 +20,7 @@ Shared developer infrastructure for Counter-Strike 2: versioned game data, offic
 
 ## Packages
 
-All four packages are published on npm and designed to be installed independently on demand:
+The four existing packages are published on npm. The new `@cs2-toolkit/stats` package is at 0.1.0 and awaiting its first release. Each package has an independent boundary and can be installed as needed:
 
 | Package                                          | Scope                                                                                                                                   | Version                                                                                                             | Docs                                     |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -28,8 +28,9 @@ All four packages are published on npm and designed to be installed independentl
 | [`@cs2-toolkit/assets`](./packages/assets)       | Competitive radar maps, equipment SVG icons, compatibility checks, image loader, and CLI                                                | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)       | [README](./packages/assets/README.md)    |
 | [`@cs2-toolkit/radar`](./packages/radar)         | Framework-agnostic WebGL 2 radar renderer, realtime presenter, replay sampler, presentation config, custom URL asset binding & geometry | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)         | [README](./packages/radar/README.md)     |
 | [`@cs2-toolkit/gsi`](./packages/gsi)             | Zero-dependency GSI parser, player-view filter, CFG generator, and Node.js HTTP receiver                                                | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)             | [README](./packages/gsi/README.md)       |
+| [`@cs2-toolkit/stats`](./packages/stats)         | Frozen round/economy analytics, player-performance aggregation, and v1 projections                                                      | 0.1.0 (unreleased)                                                                                                  | [README](./packages/stats/README.md)     |
 
-> `@cs2-toolkit/game-data` and `@cs2-toolkit/gsi` have zero runtime dependencies. `@cs2-toolkit/radar` and `@cs2-toolkit/assets` depend only on `@cs2-toolkit/game-data`; `radar` does not require `assets` if you supply custom artwork.
+> `@cs2-toolkit/game-data`, `@cs2-toolkit/gsi`, and `@cs2-toolkit/stats` have zero runtime dependencies. `@cs2-toolkit/radar` and `@cs2-toolkit/assets` depend only on `@cs2-toolkit/game-data`; `radar` does not require `assets` if you supply custom artwork.
 
 ## Quick Start
 
@@ -42,6 +43,7 @@ All four packages are published on npm and designed to be installed independentl
 | Use competitive radar maps and equipment icons, or extract radar maps from local CS2 VPK files | `@cs2-toolkit/assets`                                                                    |
 | Render a WebGL 2 live spectator minimap or browser 2D demo replay                              | `@cs2-toolkit/radar` (`@cs2-toolkit/assets` optional for custom art)                     |
 | Parse CS2 GSI payloads, run a Node.js HTTP receiver, or generate `.cfg`                        | `@cs2-toolkit/gsi`                                                                       |
+| Aggregate frozen round/economy facts, player performance, or v1 projections                    | `@cs2-toolkit/stats`                                                                     |
 | Consume versioned CS2 game data from Python, Rust, or Go without npm                           | [Static JSON snapshots](./packages/game-data/README.md#language-independent-json-access) |
 
 ### Install on Demand
@@ -60,6 +62,12 @@ Install only the packages your project needs:
   npm install @cs2-toolkit/gsi
   ```
 
+- **Aggregate frozen round, economy, and player-performance facts** (zero runtime dependencies; install after its 0.1.0 npm release):
+
+  ```bash
+  npm install @cs2-toolkit/stats
+  ```
+
 - **Build a live or replay 2D radar** (`@cs2-toolkit/assets` is optional if supplying custom maps/icons):
 
   ```bash
@@ -72,7 +80,7 @@ Install only the packages your project needs:
   npx cs2-assets sync --profile radar --target public/assets/cs2 --clean
   ```
 
-See each package's README for complete integration examples and API details: [`game-data`](./packages/game-data/README.md) · [`assets`](./packages/assets/README.md) · [`radar`](./packages/radar/README.md) · [`gsi`](./packages/gsi/README.md).
+See each package's README for complete integration examples and API details: [`game-data`](./packages/game-data/README.md) · [`assets`](./packages/assets/README.md) · [`radar`](./packages/radar/README.md) · [`gsi`](./packages/gsi/README.md) · [`stats`](./packages/stats/README.md).
 
 ## Ecosystem
 

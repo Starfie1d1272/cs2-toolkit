@@ -1,0 +1,51 @@
+{
+  "name": "@cs2-toolkit/stats",
+  "version": "0.1.0",
+  "description": "Zero-dependency Counter-Strike 2 round, economy, and player performance statistics.",
+  "keywords": [
+    "cs2",
+    "counter-strike",
+    "counter-strike-2",
+    "statistics",
+    "esports"
+  ],
+  "homepage": "https://github.com/Starfie1d1272/cs2-toolkit/tree/main/packages/stats#readme",
+  "bugs": {
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit/issues"
+  },
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit.git",
+    "directory": "packages/stats"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "dependencies": {},
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

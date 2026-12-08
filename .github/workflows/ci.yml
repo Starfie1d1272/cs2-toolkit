@@ -73,6 +73,13 @@ jobs:
           path: dist/cs2-toolkit-gsi-*.tgz
           if-no-files-found: error
 
+      - name: Upload verified @cs2-toolkit/stats tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cs2-toolkit-stats-tarball
+          path: dist/cs2-toolkit-stats-*.tgz
+          if-no-files-found: error
+
   node22-consumer-smoke:
     name: Node 22 Consumer Smoke
     needs: gatekeeper

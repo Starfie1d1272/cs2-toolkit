@@ -1,0 +1,20 @@
+name: Release @cs2-toolkit/stats
+
+on:
+  push:
+    tags: ['stats-v*']
+
+permissions: { contents: write, id-token: write }
+
+concurrency:
+  group: release-stats
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/_release-package.yml
+    with:
+      package_name: '@cs2-toolkit/stats'
+      package_dir: packages/stats
+      tag_prefix: stats-v
+      tarball_prefix: cs2-toolkit-stats

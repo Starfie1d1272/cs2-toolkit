@@ -1,8 +1,8 @@
 # cs2-toolkit
 
-> Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, and a zero-dependency GSI parser and receiver.
+> Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, a zero-dependency GSI parser and receiver, and round, economy, and player-performance statistics.
 
-All four npm packages are independently installable and dual-licensed under `MIT OR Apache-2.0` (Valve-extracted radar PNGs and equipment SVGs in `@cs2-toolkit/assets` are excluded from the code license; see `ASSETS-NOTICE.md`).
+The four existing npm packages are independently installable. The new `@cs2-toolkit/stats` package is at 0.1.0 and awaiting its first release. Packages are dual-licensed under `MIT OR Apache-2.0` (Valve-extracted radar PNGs and equipment SVGs in `@cs2-toolkit/assets` are excluded from the code license; see `ASSETS-NOTICE.md`).
 
 ## Packages
 
@@ -10,11 +10,13 @@ All four npm packages are independently installable and dual-licensed under `MIT
 - [@cs2-toolkit/assets](./packages/assets/README.md): Calibrated competitive radar PNGs, equipment SVG icons, build provenance manifest, compatibility checks, browser image loader, and `cs2-assets` sync/extract CLI.
 - [@cs2-toolkit/radar](./packages/radar/README.md): Framework-agnostic WebGL 2 radar renderer, realtime presenter, deterministic replay sampler, optional React wrapper (`@cs2-toolkit/radar/react`), and pure geometry (`@cs2-toolkit/radar/geometry`). Does not require `@cs2-toolkit/assets` when using custom artwork.
 - [@cs2-toolkit/gsi](./packages/gsi/README.md): Zero-dependency CS2 Game State Integration parser, player-view filter, `gamestate_integration.cfg` generator (browser-safe root `.`), and Node.js HTTP receiver (`@cs2-toolkit/gsi/node`).
+- [@cs2-toolkit/stats](./packages/stats/README.md): Zero-runtime-dependency round/economy analytics, player performance aggregation, and versioned v1 projections over frozen match facts.
 
 ## Quick Install
 
 - Game data & coordinate math: `npm install @cs2-toolkit/game-data`
 - GSI parser & receiver: `npm install @cs2-toolkit/gsi`
+- Round, economy & player-performance statistics: `npm install @cs2-toolkit/stats` after its 0.1.0 npm release
 - 2D radar renderer (`@cs2-toolkit/game-data` is included as a runtime dependency; install it directly if calling its APIs): `npm install @cs2-toolkit/radar`
 - Optional official radar maps & equipment icons: `npm install @cs2-toolkit/assets`
 
