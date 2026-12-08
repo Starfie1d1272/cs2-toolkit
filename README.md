@@ -20,7 +20,7 @@
 
 ## 公共包
 
-现有四个包已发布至 npm；新增的 `@cs2-toolkit/stats` 为 0.1.0，待首次发版。各包按边界独立维护，可按需安装：
+五个公共包均已发布至 npm，各包按边界独立维护，可按需安装：
 
 | 包                                               | 职责                                                                                   | 版本                                                                                                                | 文档                                     |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -28,7 +28,7 @@
 | [`@cs2-toolkit/assets`](./packages/assets)       | 竞技雷达底图与装备 SVG 图标、兼容校验、图像加载器与 CLI                                | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/assets)](https://www.npmjs.com/package/@cs2-toolkit/assets)       | [README](./packages/assets/README.md)    |
 | [`@cs2-toolkit/radar`](./packages/radar)         | 无框架 WebGL 2 雷达渲染核、实时呈现、回放采样、表现配置、自定义 URL 素材绑定与坐标几何 | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)         | [README](./packages/radar/README.md)     |
 | [`@cs2-toolkit/gsi`](./packages/gsi)             | 零依赖 GSI 容错解析、玩家视角过滤、CFG 生成与 Node 接收器                              | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)             | [README](./packages/gsi/README.md)       |
-| [`@cs2-toolkit/stats`](./packages/stats)         | 冻结比赛事实上的回合/经济统计、选手表现聚合与 v1 Projection                            | 0.1.0（待首发）                                                                                                     | [README](./packages/stats/README.md)     |
+| [`@cs2-toolkit/stats`](./packages/stats)         | 冻结比赛事实上的回合/经济统计、选手表现聚合与 v1 Projection                            | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/stats)](https://www.npmjs.com/package/@cs2-toolkit/stats)         | [README](./packages/stats/README.md)     |
 
 > `@cs2-toolkit/game-data`、`@cs2-toolkit/gsi` 与 `@cs2-toolkit/stats` 为零运行时依赖；`@cs2-toolkit/radar` 与 `@cs2-toolkit/assets` 仅依赖 `@cs2-toolkit/game-data`，`radar` 不强制依赖 `assets`（可注入自定义底图与图标）。
 

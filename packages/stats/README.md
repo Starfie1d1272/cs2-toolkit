@@ -84,7 +84,8 @@ The package exposes a single universal ESM entry point, `@cs2-toolkit/stats`:
 
 - `collectRoundStats(rounds)` aggregates frozen `RoundFact` rows without changing or inferring their supplied economy labels.
 - `aggregateMapStats(mapFacts, options?)` aggregates maps by stable team identity and derives rates from summed wins and opportunities. `MapRoundFacts.manAdvantage` optionally supplies frozen per-team man-advantage counts.
-- `aggregatePerformanceStats(facts)` aggregates frozen player-round performance facts across maps.
+- `aggregatePerformanceStats(facts, options?)` aggregates frozen player-round performance facts across maps.
+- `aggregateWeaponStats(facts, options?)` aggregates frozen `WeaponMapFacts` weapon kills, headshot rates, kill shares, and top players across maps without requiring full player-round or objective facts.
 - `collectPerformanceProjection`, `aggregatePerformanceProjections`, `remapPerformanceProjection`, and `scopePerformanceProjectionToTeam` provide the version 1 serialization, merge, and identity operations.
 
 ## Usage & Behavior

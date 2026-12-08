@@ -2,7 +2,7 @@
 
 > Shared developer infrastructure for Counter-Strike 2: versioned game data, official radar and equipment assets, framework-agnostic WebGL 2 live/replay radar rendering, a zero-dependency GSI parser and receiver, and round, economy, and player-performance statistics.
 
-The four existing npm packages are independently installable. The new `@cs2-toolkit/stats` package is at 0.1.0 and awaiting its first release. Packages are dual-licensed under `MIT OR Apache-2.0` (Valve-extracted radar PNGs and equipment SVGs in `@cs2-toolkit/assets` are excluded from the code license; see `ASSETS-NOTICE.md`).
+All five npm packages are independently installable and dual-licensed under `MIT OR Apache-2.0` (Valve-extracted radar PNGs and equipment SVGs in `@cs2-toolkit/assets` are excluded from the code license; see `ASSETS-NOTICE.md`).
 
 ## Packages
 
@@ -16,7 +16,7 @@ The four existing npm packages are independently installable. The new `@cs2-tool
 
 - Game data & coordinate math: `npm install @cs2-toolkit/game-data`
 - GSI parser & receiver: `npm install @cs2-toolkit/gsi`
-- Round, economy & player-performance statistics: `npm install @cs2-toolkit/stats` after its 0.1.0 npm release
+- Round, economy & player-performance statistics: `npm install @cs2-toolkit/stats`
 - 2D radar renderer (`@cs2-toolkit/game-data` is included as a runtime dependency; install it directly if calling its APIs): `npm install @cs2-toolkit/radar`
 - Optional official radar maps & equipment icons: `npm install @cs2-toolkit/assets`
 
