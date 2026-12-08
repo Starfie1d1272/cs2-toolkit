@@ -16,6 +16,7 @@ import type {
 } from '../src/index.js';
 
 interface PerformanceGolden {
+  source?: Record<string, string>;
   projection: PerformanceProjection;
   expectedAnalytics: unknown;
 }
@@ -186,15 +187,20 @@ describe('performance aggregation and v1 projections', () => {
   it('aggregates multiple maps and remaps team and player identities', () => {
     const first = performanceFacts();
     const second = performanceFacts('map-2', 'match-2', { mapName: 'de_nuke' });
-    const combined = aggregatePerformanceProjections([
-      collectPerformanceProjection(second),
-      collectPerformanceProjection(first),
-    ]);
-    expect(combined).toEqual(aggregatePerformanceStats([second, first]));
-    expect(combined.totals).toMatchObject({ matchCount: 2, mapCount: 2, roundCount: 2 });
+    const third = performanceFacts('map-3', 'match-3', {
+      mapName: 'de_ancient',
+      teamAWins: false,
+    });
+    const facts = [first, second, third];
+    const projections = facts.map((mapFacts) => collectPerformanceProjection(mapFacts));
+    const combined = aggregatePerformanceProjections(projections);
+    const reversed = aggregatePerformanceProjections([...projections].reverse());
+    expect(combined).toEqual(aggregatePerformanceStats(facts));
+    expect(reversed).toEqual(combined);
+    expect(combined.totals).toMatchObject({ matchCount: 3, mapCount: 3, roundCount: 3 });
     expect(
       combined.players.find((player) => player.player.entityKey === 'player-a')?.mapCount,
-    ).toBe(2);
+    ).toBe(3);
 
     const remapped = remapPerformanceProjection(collectPerformanceProjection(first), {
       teamEntityKey: (key) => `club:${key}`,
@@ -250,6 +256,8 @@ describe('performance aggregation and v1 projections', () => {
     const golden = JSON.parse(
       readFileSync(new URL('./fixtures/performance-projection-v1.json', import.meta.url), 'utf8'),
     ) as PerformanceGolden;
+    if (golden.source !== undefined)
+      expect(golden.source.projectionVersion).toEqual(expect.any(String));
     const deserialized = JSON.parse(JSON.stringify(golden.projection)) as PerformanceProjection;
     const actual = aggregatePerformanceProjections([deserialized]);
     const expected = normalizeLegacyRatios(golden.expectedAnalytics);

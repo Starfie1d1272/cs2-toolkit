@@ -1,48 +1,135 @@
 # @cs2-toolkit/stats
 
-Zero-runtime-dependency ESM statistics for frozen Counter-Strike 2 match facts. The package runs in browsers and Node.js and does not parse demos or own product-specific identity rules.
+[![npm version](https://img.shields.io/npm/v/@cs2-toolkit/stats)](https://www.npmjs.com/package/@cs2-toolkit/stats)
+[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT)
+[![node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/@cs2-toolkit/stats)
 
-## Install
+Zero-runtime-dependency Counter-Strike 2 statistics for frozen round facts and player performance projections. Runs in browsers and Node.js; it does not parse demos or apply product-specific identity rules.
+
+## Installation
+
+```sh
+npm install @cs2-toolkit/stats
+```
 
 ```sh
 pnpm add @cs2-toolkit/stats
 ```
 
-## Round and economy statistics
+## Quick Start
 
-`collectRoundStats(rounds)` accepts frozen `RoundFact` rows with a positive `roundNumber`, `teamAEconomy`, `teamBEconomy`, `winnerTeamKey` (`teamA` or `teamB`), and `winnerSide` (`t` or `ct`). It uses the economy labels on each row as supplied; round numbers do not reclassify economy.
-
-The result keeps per-team `pistol`, `round2`, and `economyVsFull` win/loss counts, plus derived `ecoSemiUpset` and `pistolSides`. Pistol counts require both teams to have the `pistol` label. Round 2 conversion and break opportunities require the next available row to have `roundNumber + 1`. Economy-vs-full counts are recorded only for the `eco`, `semi`, or `force` team against `full`; all other pairings are excluded.
-
-`aggregateMapStats(mapFacts)` combines map facts by stable team identity. It sums wins and opportunities before deriving rates, so map and global rates are weighted by their actual sample counts. Empty samples have a `null` value. `RatioSample` keeps the numerator and denominator visible and permits negative numerators, such as net flash efficiency.
+This four-round example covers a pistol round, the following round 2 conversion, and an eco win against a full buy:
 
 ```ts
 import { aggregateMapStats, collectRoundStats } from '@cs2-toolkit/stats';
+import type { RoundFact } from '@cs2-toolkit/stats';
 
-const rounds = collectRoundStats(frozenRounds);
-const stats = aggregateMapStats([
+const rounds: RoundFact[] = [
+  {
+    roundNumber: 1,
+    teamAEconomy: 'pistol',
+    teamBEconomy: 'pistol',
+    winnerTeamKey: 'teamA',
+    winnerSide: 't',
+  },
+  {
+    roundNumber: 2,
+    teamAEconomy: 'full',
+    teamBEconomy: 'full',
+    winnerTeamKey: 'teamA',
+    winnerSide: 'ct',
+  },
+  {
+    roundNumber: 3,
+    teamAEconomy: 'eco',
+    teamBEconomy: 'full',
+    winnerTeamKey: 'teamA',
+    winnerSide: 't',
+  },
+  {
+    roundNumber: 4,
+    teamAEconomy: 'semi',
+    teamBEconomy: 'full',
+    winnerTeamKey: 'teamB',
+    winnerSide: 'ct',
+  },
+];
+
+const roundStats = collectRoundStats(rounds);
+const analytics = aggregateMapStats([
   {
     semanticProfile: 'match-facts/1',
-    analysisVersion: 'parser/1',
+    analysisVersion: 'demo-parser/1',
     mapKey: 'match-42:de_mirage',
     matchKey: 'match-42',
     mapName: 'de_mirage',
     teamEntityKeys: { teamA: 'team-a', teamB: 'team-b' },
-    rounds: frozenRounds,
+    rounds,
   },
 ]);
+
+const teamA = analytics.teams.find((team) => team.team.entityKey === 'team-a')!;
+console.log({
+  pistol: teamA.pistol,
+  round2Conversion: teamA.round2.conversionRate,
+  ecoVsFull: teamA.economyVsFull.eco,
+  tCtWinRates: roundStats.teams.teamA.sideWinRates,
+});
 ```
 
-## Player performance
+## Entry Points & API
 
-`aggregatePerformanceStats(facts)` aggregates already-frozen `PerformanceMapFacts` across maps. Inputs preserve the existing combat, opening, trade, utility, objective, clutch, and weapon semantics. All displayed ratios use `RatioSample { numerator, denominator, value }`; zero denominators produce `value: null`.
+The package exposes a single universal ESM entry point, `@cs2-toolkit/stats`:
 
-The v1 single-map projection API is `collectPerformanceProjection`, `aggregatePerformanceProjections`, `remapPerformanceProjection`, and `scopePerformanceProjectionToTeam`. Projection version 1 stores quantities in fixed position arrays. The order of the `combat`, `opening`, `trade`, `utility`, `objective`, and `clutch` fields is part of the persisted format and must not change without a new projection version. Aggregation rejects projections with different `semanticProfile` values.
+- `collectRoundStats(rounds)` aggregates frozen `RoundFact` rows without changing or inferring their supplied economy labels.
+- `aggregateMapStats(mapFacts, options?)` aggregates maps by stable team identity and derives rates from summed wins and opportunities. `MapRoundFacts.manAdvantage` optionally supplies frozen per-team man-advantage counts.
+- `aggregatePerformanceStats(facts)` aggregates frozen player-round performance facts across maps.
+- `collectPerformanceProjection`, `aggregatePerformanceProjections`, `remapPerformanceProjection`, and `scopePerformanceProjectionToTeam` provide the version 1 serialization, merge, and identity operations.
 
-`scopePerformanceProjectionToTeam` is a lossy single-team contribution projection. It retains the map's opening result and the opposing team identity with zero performance samples. Player summaries are limited to the fixed appearance set recorded in the supplied map facts; the projection cannot infer unobserved players or a changing roster.
+## Usage & Behavior
 
-## Package contract
+- Pistol counts require both teams to have the `pistol` label. Round 2 conversion and break opportunities require the next row to have `roundNumber + 1`.
+- Economy-versus-full counts are recorded only when one team is labeled `eco`, `semi`, or `force` and the other is `full`. `ecoSemiUpset` combines the `eco` and `semi` counts.
+- Team T/CT results are inferred from `winnerSide`: the winning team played that side and the losing team played the opposite side.
+- If supplied, `manAdvantage` counts must use non-negative integer opportunities and wins, with wins no greater than opportunities. Across the two teams, `5v4` pairs with `4v5`, and `5v3` pairs with `3v5`; paired opportunities must match and paired wins must sum to those opportunities. If omitted, all counts are zero.
+- `RatioSample` includes numerator and denominator so consumers can display the sample size and interpret the rate.
 
-- ESM with bundled TypeScript declarations.
-- Zero runtime dependencies.
-- `MIT OR Apache-2.0`.
+## Performance Projection
+
+Projection version 1 stores its sufficient quantities in fixed position arrays. Preserve the serialized `data` as-is, and aggregate projections only when their `semanticProfile` values match.
+
+The `combat`, `opening`, `trade`, `utility`, `objective`, and `clutch` quantity order is part of the persisted v1 format. Do not reorder those fields without introducing a new projection version. Player summaries are limited to appearances recorded in the map facts and cannot infer unobserved players or later roster changes.
+
+```ts
+import { aggregatePerformanceProjections, collectPerformanceProjection } from '@cs2-toolkit/stats';
+import type { PerformanceMapFacts, PerformanceProjection } from '@cs2-toolkit/stats';
+
+function restoreAndMerge(firstMapFacts: PerformanceMapFacts, secondMapFacts: PerformanceMapFacts) {
+  const firstProjection = collectPerformanceProjection(firstMapFacts);
+  const persisted = JSON.stringify(firstProjection);
+  const restored = JSON.parse(persisted) as PerformanceProjection;
+
+  return aggregatePerformanceProjections([restored, collectPerformanceProjection(secondMapFacts)]);
+}
+```
+
+`scopePerformanceProjectionToTeam` keeps the map opening result and opposing team identity while zeroing opposing performance samples. It produces a lossy single-team contribution view, not a full two-team map projection.
+
+## Statistics Units & Boundaries
+
+- `RatioSample.value` is a raw ratio such as `0.5`, not a percentage. A zero denominator produces `null`.
+- `netBlindSecondsPerFlash` permits a negative numerator when team blind time exceeds enemy blind time.
+- Team round counts describe observed team-round samples. They are not calculated by adding five player round counts, since player appearances can be incomplete.
+- `scopePerformanceProjectionToTeam` creates a lossy single-team contribution projection; it does not preserve a full two-team map projection.
+- Global opening conversion counts each round with a validated opening duel once, using those rounds as its denominator. Per-team opening win rates use that team's first kills as the denominator; comeback rates use its first deaths.
+
+## Scope & Compatibility
+
+- ESM with bundled TypeScript declarations; zero runtime dependencies.
+- The package consumes already-frozen facts and leaves demo parsing, identity policy, and product-specific interpretation to the host.
+- Public exports use the single `.` entry point.
+
+## License
+
+Dual-licensed under [MIT](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT) OR [Apache-2.0](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-APACHE).

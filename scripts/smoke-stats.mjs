@@ -67,7 +67,6 @@ try {
   );
   const expectedMetadata = {
     name: '@cs2-toolkit/stats',
-    version: '0.1.0',
     license: 'MIT OR Apache-2.0',
     type: 'module',
   };
@@ -75,6 +74,13 @@ try {
     if (sourcePackage[field] !== expected || packedPackage[field] !== expected) {
       throw new Error(`Expected ${field}=${JSON.stringify(expected)} in source and packed package`);
     }
+  }
+  if (!(
+    typeof sourcePackage.version === 'string' &&
+    sourcePackage.version.length > 0 &&
+    packedPackage.version === sourcePackage.version
+  )) {
+    throw new Error('Stats packed package version must match its non-empty source package version');
   }
   for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
     if (Object.keys(sourcePackage[field] ?? {}).length !== 0)

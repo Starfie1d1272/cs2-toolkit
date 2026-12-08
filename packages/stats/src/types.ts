@@ -8,6 +8,10 @@ export interface WinLossCount {
   wins: number;
 }
 
+export type ManAdvantage = '5v4' | '4v5' | '5v3' | '3v5';
+export type ManAdvantageCounts = Record<ManAdvantage, WinLossCount>;
+export type ManAdvantageRates = Record<ManAdvantage, RatioSample>;
+
 export interface RatioSample {
   numerator: number;
   denominator: number;
@@ -26,6 +30,8 @@ export interface TeamRoundStats {
   rounds: number;
   roundWins: number;
   roundWinRate: RatioSample;
+  sideWins: Record<Side, WinLossCount>;
+  sideWinRates: Record<Side, RatioSample>;
   pistol: WinLossCount;
   pistolWinRate: RatioSample;
   round2: {
@@ -57,6 +63,7 @@ export interface MapRoundFacts {
   mapName: string;
   teamEntityKeys: Record<TeamSlot, string>;
   rounds: readonly RoundFact[];
+  manAdvantage?: Record<TeamSlot, ManAdvantageCounts>;
 }
 
 export interface EntityLabels {
@@ -72,6 +79,8 @@ export interface EntityRef {
 export interface TeamMapRoundSummary extends TeamRoundStats {
   team: EntityRef;
   mapCount: number;
+  manAdvantage: ManAdvantageCounts;
+  manAdvantageWinRates: ManAdvantageRates;
 }
 
 export interface MapRoundSummary {
@@ -82,6 +91,13 @@ export interface MapRoundSummary {
   sideWinRates: Record<Side, RatioSample>;
   pistolSides: Record<Side, WinLossCount>;
   pistolSideWinRates: Record<Side, RatioSample>;
+  round2: TeamRoundStats['round2'];
+  economyVsFull: Record<EconomyVsFull, WinLossCount>;
+  economyVsFullWinRates: Record<EconomyVsFull, RatioSample>;
+  ecoSemiUpset: WinLossCount;
+  ecoSemiUpsetWinRate: RatioSample;
+  manAdvantage: ManAdvantageCounts;
+  manAdvantageWinRates: ManAdvantageRates;
   teams: TeamMapRoundSummary[];
 }
 
@@ -98,10 +114,13 @@ export interface MapStatsAnalytics {
     sideWinRates: Record<Side, RatioSample>;
     pistolSides: Record<Side, WinLossCount>;
     pistolSideWinRates: Record<Side, RatioSample>;
+    round2: TeamRoundStats['round2'];
     economyVsFull: Record<EconomyVsFull, WinLossCount>;
     economyVsFullWinRates: Record<EconomyVsFull, RatioSample>;
     ecoSemiUpset: WinLossCount;
     ecoSemiUpsetWinRate: RatioSample;
+    manAdvantage: ManAdvantageCounts;
+    manAdvantageWinRates: ManAdvantageRates;
   };
   maps: MapRoundSummary[];
   teams: TeamMapRoundSummary[];

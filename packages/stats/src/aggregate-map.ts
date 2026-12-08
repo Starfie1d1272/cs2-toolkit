@@ -3,6 +3,9 @@ import type {
   EconomyVsFull,
   EntityLabels,
   EntityRef,
+  ManAdvantage,
+  ManAdvantageCounts,
+  ManAdvantageRates,
   MapRoundFacts,
   MapRoundSummary,
   MapStatsAnalytics,
@@ -15,38 +18,49 @@ import type {
   TeamSlot,
   WinLossCount,
 } from './types.js';
+import { ratioSample } from './ratio.js';
 
 const TEAM_SLOTS = ['teamA', 'teamB'] as const satisfies readonly TeamSlot[];
 const SIDES = ['t', 'ct'] as const satisfies readonly Side[];
 const ECONOMY_VS_FULL = ['eco', 'semi', 'force'] as const satisfies readonly EconomyVsFull[];
 const ECONOMIES = ['pistol', ...ECONOMY_VS_FULL, 'full'] as const satisfies readonly EconomyType[];
+const MAN_ADVANTAGES = ['5v4', '4v5', '5v3', '3v5'] as const satisfies readonly ManAdvantage[];
 
 type MutableCount = { opportunities: number; wins: number };
 
 interface MutableTeam {
   rounds: number;
   roundWins: number;
+  sideWins: Record<Side, MutableCount>;
   pistol: MutableCount;
   round2: { conversion: MutableCount; break: MutableCount };
   economyVsFull: Record<EconomyVsFull, MutableCount>;
 }
 
-interface MutableRoundStats {
+interface MutableTeamAggregate extends MutableTeam {
+  mapCount: number;
+  manAdvantage: Record<ManAdvantage, MutableCount>;
+}
+
+interface MutableRoundTotals {
   roundCount: number;
   sideWins: Record<Side, MutableCount>;
   pistolSides: Record<Side, MutableCount>;
+}
+
+interface MutableRoundStats extends MutableRoundTotals {
   teams: Record<TeamSlot, MutableTeam>;
 }
 
-interface MutableMapAggregate extends MutableRoundStats {
+interface MutableMapAggregate extends MutableRoundTotals {
   mapCount: number;
-  teamsByEntity: Map<string, MutableTeam & { mapCount: number }>;
+  teamsByEntity: Map<string, MutableTeamAggregate>;
 }
 
-interface MutableAggregate extends MutableRoundStats {
+interface MutableAggregate extends MutableRoundTotals {
   mapCount: number;
   mapNames: Map<string, MutableMapAggregate>;
-  teamsByEntity: Map<string, MutableTeam & { mapCount: number }>;
+  teamsByEntity: Map<string, MutableTeamAggregate>;
 }
 
 function zeroCount(): MutableCount {
@@ -57,30 +71,42 @@ function zeroEconomyCounts(): Record<EconomyVsFull, MutableCount> {
   return { eco: zeroCount(), semi: zeroCount(), force: zeroCount() };
 }
 
+function zeroManAdvantageCounts(): Record<ManAdvantage, MutableCount> {
+  return {
+    '5v4': zeroCount(),
+    '4v5': zeroCount(),
+    '5v3': zeroCount(),
+    '3v5': zeroCount(),
+  };
+}
+
 function zeroTeam(): MutableTeam {
   return {
     rounds: 0,
     roundWins: 0,
+    sideWins: { t: zeroCount(), ct: zeroCount() },
     pistol: zeroCount(),
     round2: { conversion: zeroCount(), break: zeroCount() },
     economyVsFull: zeroEconomyCounts(),
   };
 }
 
-function zeroStats(): MutableRoundStats {
+function zeroTeamAggregate(): MutableTeamAggregate {
+  return { ...zeroTeam(), mapCount: 0, manAdvantage: zeroManAdvantageCounts() };
+}
+
+function zeroRoundTotals(): MutableRoundTotals {
   return {
     roundCount: 0,
     sideWins: { t: zeroCount(), ct: zeroCount() },
     pistolSides: { t: zeroCount(), ct: zeroCount() },
-    teams: { teamA: zeroTeam(), teamB: zeroTeam() },
   };
 }
 
-function ratio(numerator: number, denominator: number): RatioSample {
+function zeroStats(): MutableRoundStats {
   return {
-    numerator,
-    denominator,
-    value: denominator === 0 ? null : numerator / denominator,
+    ...zeroRoundTotals(),
+    teams: { teamA: zeroTeam(), teamB: zeroTeam() },
   };
 }
 
@@ -97,11 +123,19 @@ function addOpportunity(target: MutableCount, won: boolean): void {
 function addTeam(target: MutableTeam, source: TeamRoundStats): void {
   target.rounds += source.rounds;
   target.roundWins += source.roundWins;
+  for (const side of SIDES) addCount(target.sideWins[side], source.sideWins[side]);
   addCount(target.pistol, source.pistol);
   addCount(target.round2.conversion, source.round2.conversion);
   addCount(target.round2.break, source.round2.break);
   for (const economy of ECONOMY_VS_FULL)
     addCount(target.economyVsFull[economy], source.economyVsFull[economy]);
+}
+
+function addManAdvantage(
+  target: Record<ManAdvantage, MutableCount>,
+  source: ManAdvantageCounts,
+): void {
+  for (const advantage of MAN_ADVANTAGES) addCount(target[advantage], source[advantage]);
 }
 
 function derivedEcoSemiUpset(economyVsFull: Record<EconomyVsFull, WinLossCount>): WinLossCount {
@@ -112,6 +146,7 @@ function derivedEcoSemiUpset(economyVsFull: Record<EconomyVsFull, WinLossCount>)
 }
 
 function finalizeTeam(value: MutableTeam): TeamRoundStats {
+  const sideWins = finalizeSides(value.sideWins);
   const economyVsFull = Object.fromEntries(
     ECONOMY_VS_FULL.map((economy) => [economy, { ...value.economyVsFull[economy] }]),
   ) as Record<EconomyVsFull, WinLossCount>;
@@ -119,24 +154,29 @@ function finalizeTeam(value: MutableTeam): TeamRoundStats {
   return {
     rounds: value.rounds,
     roundWins: value.roundWins,
-    roundWinRate: ratio(value.roundWins, value.rounds),
+    roundWinRate: ratioSample(value.roundWins, value.rounds),
+    sideWins,
+    sideWinRates: finalizeSideRates(sideWins),
     pistol: { ...value.pistol },
-    pistolWinRate: ratio(value.pistol.wins, value.pistol.opportunities),
+    pistolWinRate: ratioSample(value.pistol.wins, value.pistol.opportunities),
     round2: {
       conversion: { ...value.round2.conversion },
-      conversionRate: ratio(value.round2.conversion.wins, value.round2.conversion.opportunities),
+      conversionRate: ratioSample(
+        value.round2.conversion.wins,
+        value.round2.conversion.opportunities,
+      ),
       break: { ...value.round2.break },
-      breakRate: ratio(value.round2.break.wins, value.round2.break.opportunities),
+      breakRate: ratioSample(value.round2.break.wins, value.round2.break.opportunities),
     },
     economyVsFull,
     economyVsFullWinRates: Object.fromEntries(
       ECONOMY_VS_FULL.map((economy) => [
         economy,
-        ratio(economyVsFull[economy].wins, economyVsFull[economy].opportunities),
+        ratioSample(economyVsFull[economy].wins, economyVsFull[economy].opportunities),
       ]),
     ) as Record<EconomyVsFull, RatioSample>,
     ecoSemiUpset,
-    ecoSemiUpsetWinRate: ratio(ecoSemiUpset.wins, ecoSemiUpset.opportunities),
+    ecoSemiUpsetWinRate: ratioSample(ecoSemiUpset.wins, ecoSemiUpset.opportunities),
   };
 }
 
@@ -146,13 +186,17 @@ function finalizeSides(value: Record<Side, MutableCount>): Record<Side, WinLossC
 
 function finalizeSideRates(value: Record<Side, WinLossCount>): Record<Side, RatioSample> {
   return {
-    t: ratio(value.t.wins, value.t.opportunities),
-    ct: ratio(value.ct.wins, value.ct.opportunities),
+    t: ratioSample(value.t.wins, value.t.opportunities),
+    ct: ratioSample(value.ct.wins, value.ct.opportunities),
   };
 }
 
 function otherTeam(team: TeamSlot): TeamSlot {
   return team === 'teamA' ? 'teamB' : 'teamA';
+}
+
+function otherSide(side: Side): Side {
+  return side === 't' ? 'ct' : 't';
 }
 
 function validateRound(row: RoundFact, index: number): void {
@@ -195,8 +239,12 @@ export function collectRoundStats(rounds: readonly RoundFact[]): RoundStats {
     }
     for (const team of TEAM_SLOTS) {
       const stats = result.teams[team];
+      const wonRound = winner === team;
       stats.rounds += 1;
-      if (winner === team) stats.roundWins += 1;
+      if (wonRound) stats.roundWins += 1;
+      const teamSide = wonRound ? row.winnerSide : otherSide(row.winnerSide);
+      stats.sideWins[teamSide].opportunities += 1;
+      if (wonRound) stats.sideWins[teamSide].wins += 1;
     }
 
     if (isPistolVsPistol(row)) {
@@ -254,7 +302,57 @@ function entityRef(entityKey: string, labels: EntityLabels | undefined, kind: 't
   return { entityKey, displayName: labels?.[kind]?.[entityKey] ?? entityKey };
 }
 
-function addRoundStats(target: MutableRoundStats, source: RoundStats): void {
+function validateManAdvantage(mapFacts: MapRoundFacts): void {
+  if (mapFacts.manAdvantage === undefined) return;
+  const byTeam = mapFacts.manAdvantage;
+  if (!byTeam || typeof byTeam !== 'object')
+    throw new Error(`Invalid MapRoundFacts ${mapFacts.mapKey}.manAdvantage: expected team counts`);
+
+  for (const team of TEAM_SLOTS) {
+    const counts = byTeam[team];
+    if (!counts || typeof counts !== 'object')
+      throw new Error(`Invalid MapRoundFacts ${mapFacts.mapKey}.manAdvantage.${team}`);
+    for (const advantage of MAN_ADVANTAGES) {
+      const count = counts[advantage];
+      if (
+        !count ||
+        !Number.isSafeInteger(count.opportunities) ||
+        count.opportunities < 0 ||
+        !Number.isSafeInteger(count.wins) ||
+        count.wins < 0 ||
+        count.wins > count.opportunities
+      )
+        throw new Error(
+          `Invalid MapRoundFacts ${mapFacts.mapKey}.manAdvantage.${team}.${advantage}`,
+        );
+    }
+  }
+
+  for (const [advantage, opposite] of [
+    ['5v4', '4v5'],
+    ['5v3', '3v5'],
+  ] as const) {
+    const advantageCounts = TEAM_SLOTS.map((team) => byTeam[team][advantage]);
+    const oppositeCounts = TEAM_SLOTS.map((team) => byTeam[team][opposite]);
+    const opportunities = advantageCounts.reduce((total, count) => total + count.opportunities, 0);
+    const oppositeOpportunities = oppositeCounts.reduce(
+      (total, count) => total + count.opportunities,
+      0,
+    );
+    const wins = advantageCounts.reduce((total, count) => total + count.wins, 0);
+    const oppositeWins = oppositeCounts.reduce((total, count) => total + count.wins, 0);
+    if (opportunities !== oppositeOpportunities)
+      throw new Error(
+        `Invalid MapRoundFacts ${mapFacts.mapKey}.manAdvantage: ${advantage}/${opposite} opportunities must match`,
+      );
+    if (wins + oppositeWins !== opportunities)
+      throw new Error(
+        `Invalid MapRoundFacts ${mapFacts.mapKey}.manAdvantage: ${advantage}/${opposite} wins must sum to opportunities`,
+      );
+  }
+}
+
+function addRoundStats(target: MutableRoundTotals, source: RoundStats): void {
   target.roundCount += source.roundCount;
   for (const side of SIDES) {
     addCount(target.sideWins[side], source.sideWins[side]);
@@ -264,7 +362,7 @@ function addRoundStats(target: MutableRoundStats, source: RoundStats): void {
 
 function createAggregate(): MutableAggregate {
   return {
-    ...zeroStats(),
+    ...zeroRoundTotals(),
     mapCount: 0,
     mapNames: new Map(),
     teamsByEntity: new Map(),
@@ -273,7 +371,7 @@ function createAggregate(): MutableAggregate {
 
 function createMapAggregate(): MutableMapAggregate {
   return {
-    ...zeroStats(),
+    ...zeroRoundTotals(),
     mapCount: 0,
     teamsByEntity: new Map(),
   };
@@ -293,20 +391,124 @@ function addToAggregate(
   for (const slot of TEAM_SLOTS) {
     const entityKey = mapFacts.teamEntityKeys[slot];
     const source = stats.teams[slot];
-    const team = aggregate.teamsByEntity.get(entityKey) ?? {
-      ...zeroTeam(),
-      mapCount: 0,
-    };
+    const sourceManAdvantage = mapFacts.manAdvantage?.[slot] ?? zeroManAdvantageCounts();
+    const team = aggregate.teamsByEntity.get(entityKey) ?? zeroTeamAggregate();
     team.mapCount += 1;
     addTeam(team, source);
+    addManAdvantage(team.manAdvantage, sourceManAdvantage);
     aggregate.teamsByEntity.set(entityKey, team);
 
-    const teamInMap = map.teamsByEntity.get(entityKey) ?? { ...zeroTeam(), mapCount: 0 };
+    const teamInMap = map.teamsByEntity.get(entityKey) ?? zeroTeamAggregate();
     teamInMap.mapCount += 1;
     addTeam(teamInMap, source);
+    addManAdvantage(teamInMap.manAdvantage, sourceManAdvantage);
     map.teamsByEntity.set(entityKey, teamInMap);
   }
   aggregate.mapNames.set(mapFacts.mapName, map);
+}
+
+interface MutableTeamMetrics {
+  round2: MutableTeam['round2'];
+  economyVsFull: Record<EconomyVsFull, MutableCount>;
+  manAdvantage: Record<ManAdvantage, MutableCount>;
+}
+
+function zeroTeamMetrics(): MutableTeamMetrics {
+  return {
+    round2: { conversion: zeroCount(), break: zeroCount() },
+    economyVsFull: zeroEconomyCounts(),
+    manAdvantage: zeroManAdvantageCounts(),
+  };
+}
+
+function sumTeamMetrics(teams: Iterable<MutableTeamAggregate>): MutableTeamMetrics {
+  const result = zeroTeamMetrics();
+  for (const team of teams) {
+    addCount(result.round2.conversion, team.round2.conversion);
+    addCount(result.round2.break, team.round2.break);
+    for (const economy of ECONOMY_VS_FULL)
+      addCount(result.economyVsFull[economy], team.economyVsFull[economy]);
+    addManAdvantage(result.manAdvantage, team.manAdvantage);
+  }
+  return result;
+}
+
+function finalizeRound2(value: MutableTeam['round2']): TeamRoundStats['round2'] {
+  return {
+    conversion: { ...value.conversion },
+    conversionRate: ratioSample(value.conversion.wins, value.conversion.opportunities),
+    break: { ...value.break },
+    breakRate: ratioSample(value.break.wins, value.break.opportunities),
+  };
+}
+
+function finalizeEconomyCounts(
+  value: Record<EconomyVsFull, MutableCount>,
+): Record<EconomyVsFull, WinLossCount> {
+  return Object.fromEntries(
+    ECONOMY_VS_FULL.map((economy) => [economy, { ...value[economy] }]),
+  ) as Record<EconomyVsFull, WinLossCount>;
+}
+
+function finalizeManAdvantageCounts(value: Record<ManAdvantage, MutableCount>): ManAdvantageCounts {
+  return Object.fromEntries(
+    MAN_ADVANTAGES.map((advantage) => [advantage, { ...value[advantage] }]),
+  ) as ManAdvantageCounts;
+}
+
+function finalizeManAdvantageRates(value: ManAdvantageCounts): ManAdvantageRates {
+  return Object.fromEntries(
+    MAN_ADVANTAGES.map((advantage) => [
+      advantage,
+      ratioSample(value[advantage].wins, value[advantage].opportunities),
+    ]),
+  ) as ManAdvantageRates;
+}
+
+function finalizeTeamMetrics(
+  value: MutableTeamMetrics,
+): Pick<
+  MapRoundSummary,
+  | 'round2'
+  | 'economyVsFull'
+  | 'economyVsFullWinRates'
+  | 'ecoSemiUpset'
+  | 'ecoSemiUpsetWinRate'
+  | 'manAdvantage'
+  | 'manAdvantageWinRates'
+> {
+  const economyVsFull = finalizeEconomyCounts(value.economyVsFull);
+  const ecoSemiUpset = derivedEcoSemiUpset(economyVsFull);
+  const manAdvantage = finalizeManAdvantageCounts(value.manAdvantage);
+  return {
+    round2: finalizeRound2(value.round2),
+    economyVsFull,
+    economyVsFullWinRates: Object.fromEntries(
+      ECONOMY_VS_FULL.map((economy) => [
+        economy,
+        ratioSample(economyVsFull[economy].wins, economyVsFull[economy].opportunities),
+      ]),
+    ) as Record<EconomyVsFull, RatioSample>,
+    ecoSemiUpset,
+    ecoSemiUpsetWinRate: ratioSample(ecoSemiUpset.wins, ecoSemiUpset.opportunities),
+    manAdvantage,
+    manAdvantageWinRates: finalizeManAdvantageRates(manAdvantage),
+  };
+}
+
+function finalizeTeamMapSummary(
+  entityKey: string,
+  value: MutableTeamAggregate,
+  labels: EntityLabels | undefined,
+): TeamMapRoundSummary {
+  const manAdvantage = finalizeManAdvantageCounts(value.manAdvantage);
+  return {
+    team: entityRef(entityKey, labels, 'teams'),
+    mapCount: value.mapCount,
+    ...finalizeTeam(value),
+    manAdvantage,
+    manAdvantageWinRates: finalizeManAdvantageRates(manAdvantage),
+  };
 }
 
 function finalizeMapSummary(
@@ -316,13 +518,10 @@ function finalizeMapSummary(
 ): MapRoundSummary {
   const sideWins = finalizeSides(value.sideWins);
   const pistolSides = finalizeSides(value.pistolSides);
+  const teamMetrics = finalizeTeamMetrics(sumTeamMetrics(value.teamsByEntity.values()));
   const teams = [...value.teamsByEntity.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
-    .map(([entityKey, stats]) => ({
-      team: entityRef(entityKey, labels, 'teams'),
-      mapCount: stats.mapCount,
-      ...finalizeTeam(stats),
-    }));
+    .map(([entityKey, stats]) => finalizeTeamMapSummary(entityKey, stats, labels));
   return {
     mapName,
     mapCount: value.mapCount,
@@ -331,6 +530,7 @@ function finalizeMapSummary(
     sideWinRates: finalizeSideRates(sideWins),
     pistolSides,
     pistolSideWinRates: finalizeSideRates(pistolSides),
+    ...teamMetrics,
     teams,
   };
 }
@@ -369,29 +569,18 @@ export function aggregateMapStats(
     else if (semanticProfile !== mapFacts.semanticProfile)
       throw new Error(`Invalid MapRoundFacts ${mapFacts.mapKey}.semanticProfile: mixed profile`);
     analysisVersions.add(mapFacts.analysisVersion);
+    validateManAdvantage(mapFacts);
     addToAggregate(aggregate, mapFacts, collectRoundStats(mapFacts.rounds));
   }
 
   const teams = [...aggregate.teamsByEntity.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
-    .map(([entityKey, stats]): TeamMapRoundSummary => ({
-      team: entityRef(entityKey, options.labels, 'teams'),
-      mapCount: stats.mapCount,
-      ...finalizeTeam(stats),
-    }));
+    .map(([entityKey, stats]) => finalizeTeamMapSummary(entityKey, stats, options.labels));
   const maps: MapRoundSummary[] = [...aggregate.mapNames.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .map(([mapName, stats]) => finalizeMapSummary(mapName, stats, options.labels));
 
-  const economyVsFull = zeroEconomyCounts();
-  for (const team of aggregate.teamsByEntity.values()) {
-    for (const economy of ECONOMY_VS_FULL)
-      addCount(economyVsFull[economy], team.economyVsFull[economy]);
-  }
-  const finalizedEconomy = Object.fromEntries(
-    ECONOMY_VS_FULL.map((economy) => [economy, { ...economyVsFull[economy] }]),
-  ) as Record<EconomyVsFull, WinLossCount>;
-  const ecoSemiUpset = derivedEcoSemiUpset(finalizedEconomy);
+  const teamMetrics = finalizeTeamMetrics(sumTeamMetrics(aggregate.teamsByEntity.values()));
   const sideWins = finalizeSides(aggregate.sideWins);
   const pistolSides = finalizeSides(aggregate.pistolSides);
 
@@ -405,15 +594,7 @@ export function aggregateMapStats(
       sideWinRates: finalizeSideRates(sideWins),
       pistolSides,
       pistolSideWinRates: finalizeSideRates(pistolSides),
-      economyVsFull: finalizedEconomy,
-      economyVsFullWinRates: Object.fromEntries(
-        ECONOMY_VS_FULL.map((economy) => [
-          economy,
-          ratio(finalizedEconomy[economy].wins, finalizedEconomy[economy].opportunities),
-        ]),
-      ) as Record<EconomyVsFull, RatioSample>,
-      ecoSemiUpset,
-      ecoSemiUpsetWinRate: ratio(ecoSemiUpset.wins, ecoSemiUpset.opportunities),
+      ...teamMetrics,
     },
     maps,
     teams,

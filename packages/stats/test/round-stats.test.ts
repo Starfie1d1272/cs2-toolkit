@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { aggregateMapStats, collectRoundStats } from '../src/index.js';
-import type { EconomyType, MapRoundFacts, RoundFact, TeamSlot } from '../src/index.js';
+import type {
+  EconomyType,
+  ManAdvantageCounts,
+  MapRoundFacts,
+  RoundFact,
+  TeamSlot,
+} from '../src/index.js';
 
 const economies: EconomyType[] = ['pistol', 'eco', 'semi', 'force', 'full'];
 
@@ -19,6 +25,7 @@ function mapFacts(
   mapName: string,
   teamEntityKeys: Record<TeamSlot, string>,
   rounds: readonly RoundFact[],
+  manAdvantage?: Record<TeamSlot, ManAdvantageCounts>,
 ): MapRoundFacts {
   return {
     semanticProfile: 'fixture/1',
@@ -28,6 +35,17 @@ function mapFacts(
     mapName,
     teamEntityKeys,
     rounds,
+    ...(manAdvantage ? { manAdvantage } : {}),
+  };
+}
+
+function advantageCounts(overrides: Partial<ManAdvantageCounts> = {}): ManAdvantageCounts {
+  return {
+    '5v4': { opportunities: 0, wins: 0 },
+    '4v5': { opportunities: 0, wins: 0 },
+    '5v3': { opportunities: 0, wins: 0 },
+    '3v5': { opportunities: 0, wins: 0 },
+    ...overrides,
   };
 }
 
@@ -137,6 +155,42 @@ describe('collectRoundStats', () => {
     });
   });
 
+  it('tracks each team T/CT results through a half switch', () => {
+    const stats = collectRoundStats([
+      round(1, 'full', 'full', 'teamA', 't'),
+      round(2, 'full', 'full', 'teamB', 'ct'),
+      round(13, 'full', 'full', 'teamA', 'ct'),
+      round(14, 'full', 'full', 'teamB', 't'),
+    ]);
+
+    for (const team of [stats.teams.teamA, stats.teams.teamB]) {
+      expect(team.sideWins).toEqual({
+        t: { opportunities: 2, wins: 1 },
+        ct: { opportunities: 2, wins: 1 },
+      });
+      expect(team.sideWinRates).toEqual({
+        t: { numerator: 1, denominator: 2, value: 0.5 },
+        ct: { numerator: 1, denominator: 2, value: 0.5 },
+      });
+    }
+  });
+
+  it('returns a null team side rate when that team had no rounds on that side', () => {
+    const stats = collectRoundStats([
+      round(1, 'full', 'full', 'teamA', 't'),
+      round(2, 'full', 'full', 'teamA', 't'),
+    ]);
+
+    expect(stats.teams.teamA.sideWins.ct).toEqual({ opportunities: 0, wins: 0 });
+    expect(stats.teams.teamA.sideWinRates.ct).toEqual({
+      numerator: 0,
+      denominator: 0,
+      value: null,
+    });
+    expect(stats.teams.teamB.sideWins.t).toEqual({ opportunities: 0, wins: 0 });
+    expect(stats.teams.teamB.sideWinRates.t.value).toBeNull();
+  });
+
   it('aggregates counts before calculating map and global rates across team identities', () => {
     const first = mapFacts('map-1', 'de_mirage', { teamA: 'alpha', teamB: 'beta' }, [
       round(1, 'eco', 'full', 'teamA', 't'),
@@ -151,6 +205,12 @@ describe('collectRoundStats', () => {
     const alpha = stats.teams.find((team) => team.team.entityKey === 'alpha')!;
 
     expect(alpha.roundWinRate).toEqual({ numerator: 1, denominator: 10, value: 0.1 });
+    expect(alpha.sideWins).toEqual({
+      t: { opportunities: 10, wins: 1 },
+      ct: { opportunities: 0, wins: 0 },
+    });
+    expect(alpha.sideWinRates.t).toEqual({ numerator: 1, denominator: 10, value: 0.1 });
+    expect(alpha.sideWinRates.ct.value).toBeNull();
     expect(alpha.economyVsFull.eco).toEqual({ opportunities: 10, wins: 1 });
     expect(alpha.economyVsFullWinRates.eco).toEqual({
       numerator: 1,
@@ -173,5 +233,122 @@ describe('collectRoundStats', () => {
     expect(
       stats.maps[0]!.teams.find((team) => team.team.entityKey === 'alpha')!.economyVsFull.eco,
     ).toEqual(alpha.economyVsFull.eco);
+    expect(alpha.manAdvantage['5v4']).toEqual({ opportunities: 0, wins: 0 });
+  });
+
+  it('aggregates round 2 and economy counts in map and global summaries', () => {
+    const first = mapFacts('r2-map-1', 'de_mirage', { teamA: 'alpha', teamB: 'beta' }, [
+      round(1, 'pistol', 'pistol', 'teamA', 't'),
+      round(2, 'full', 'full', 'teamA', 'ct'),
+      round(3, 'eco', 'full', 'teamA', 't'),
+    ]);
+    const second = mapFacts('r2-map-2', 'de_mirage', { teamA: 'beta', teamB: 'alpha' }, [
+      round(1, 'pistol', 'pistol', 'teamA', 't'),
+      round(2, 'full', 'full', 'teamB', 'ct'),
+      round(3, 'full', 'eco', 'teamB', 'ct'),
+    ]);
+    const stats = aggregateMapStats([first, second]);
+    const map = stats.maps[0]!;
+
+    const expectedRound2 = {
+      conversion: { opportunities: 2, wins: 1 },
+      conversionRate: { numerator: 1, denominator: 2, value: 0.5 },
+      break: { opportunities: 2, wins: 1 },
+      breakRate: { numerator: 1, denominator: 2, value: 0.5 },
+    };
+    expect(stats.totals.round2).toEqual(expectedRound2);
+    expect(map.round2).toEqual(expectedRound2);
+    expect(stats.totals.economyVsFull.eco).toEqual({ opportunities: 2, wins: 2 });
+    expect(map.economyVsFull.eco).toEqual({ opportunities: 2, wins: 2 });
+    expect(stats.totals.economyVsFullWinRates.eco).toEqual({
+      numerator: 2,
+      denominator: 2,
+      value: 1,
+    });
+    expect(map.economyVsFullWinRates.eco).toEqual(stats.totals.economyVsFullWinRates.eco);
+    expect(map.ecoSemiUpset).toEqual({ opportunities: 2, wins: 2 });
+    expect(map.ecoSemiUpsetWinRate.value).toBe(1);
+  });
+
+  it('accumulates validated man advantage counts across maps and team identities', () => {
+    const first = mapFacts(
+      'adv-map-1',
+      'de_nuke',
+      { teamA: 'alpha', teamB: 'beta' },
+      [round(1, 'full', 'full')],
+      {
+        teamA: advantageCounts({ '5v4': { opportunities: 2, wins: 1 } }),
+        teamB: advantageCounts({ '4v5': { opportunities: 2, wins: 1 } }),
+      },
+    );
+    const second = mapFacts(
+      'adv-map-2',
+      'de_nuke',
+      { teamA: 'beta', teamB: 'alpha' },
+      [round(1, 'full', 'full')],
+      {
+        teamA: advantageCounts({ '5v3': { opportunities: 1, wins: 1 } }),
+        teamB: advantageCounts({ '3v5': { opportunities: 1, wins: 0 } }),
+      },
+    );
+    const stats = aggregateMapStats([first, second]);
+    const alpha = stats.teams.find((team) => team.team.entityKey === 'alpha')!;
+
+    expect(alpha.manAdvantage['5v4']).toEqual({ opportunities: 2, wins: 1 });
+    expect(alpha.manAdvantage['3v5']).toEqual({ opportunities: 1, wins: 0 });
+    expect(alpha.manAdvantageWinRates['3v5']).toEqual({
+      numerator: 0,
+      denominator: 1,
+      value: 0,
+    });
+    expect(stats.totals.manAdvantage).toEqual({
+      '5v4': { opportunities: 2, wins: 1 },
+      '4v5': { opportunities: 2, wins: 1 },
+      '5v3': { opportunities: 1, wins: 1 },
+      '3v5': { opportunities: 1, wins: 0 },
+    });
+    expect(stats.maps[0]!.manAdvantage).toEqual(stats.totals.manAdvantage);
+    expect(stats.totals.manAdvantageWinRates['5v4']).toEqual({
+      numerator: 1,
+      denominator: 2,
+      value: 0.5,
+    });
+    expect(stats.maps[0]!.manAdvantageWinRates).toEqual(stats.totals.manAdvantageWinRates);
+  });
+
+  it.each([
+    { opportunities: -1, wins: 0 },
+    { opportunities: 1.5, wins: 1 },
+    { opportunities: 1, wins: 2 },
+  ])('rejects invalid individual man advantage counts: %o', (invalidCount) => {
+    const invalidCounts = advantageCounts({ '5v4': invalidCount }) as ManAdvantageCounts;
+    const invalid = mapFacts('invalid-count', 'de_mirage', { teamA: 'a', teamB: 'b' }, [], {
+      teamA: invalidCounts,
+      teamB: advantageCounts(),
+    });
+
+    expect(() => aggregateMapStats([invalid])).toThrow(/manAdvantage\.teamA\.5v4/);
+  });
+
+  it.each([
+    {
+      name: 'unmatched paired opportunities',
+      teamA: advantageCounts({ '5v4': { opportunities: 2, wins: 1 } }),
+      teamB: advantageCounts({ '4v5': { opportunities: 1, wins: 0 } }),
+      error: /opportunities must match/,
+    },
+    {
+      name: 'non-complementary paired wins',
+      teamA: advantageCounts({ '5v4': { opportunities: 1, wins: 1 } }),
+      teamB: advantageCounts({ '4v5': { opportunities: 1, wins: 1 } }),
+      error: /wins must sum to opportunities/,
+    },
+  ])('rejects $name in man advantage counts', ({ teamA, teamB, error }) => {
+    const invalid = mapFacts('invalid-advantage', 'de_mirage', { teamA: 'a', teamB: 'b' }, [], {
+      teamA,
+      teamB,
+    });
+
+    expect(() => aggregateMapStats([invalid])).toThrow(error);
   });
 });

@@ -27,6 +27,7 @@ import type {
   TeamSlot,
   PerformancePlayerWeaponFact,
 } from './types.js';
+import { ratioSample } from './ratio.js';
 
 const TEAM_SLOTS = ['teamA', 'teamB'] as const satisfies readonly TeamSlot[];
 const CLUTCH_KEYS = ['1', '2', '3', '4', '5'] as const satisfies readonly ClutchSplitKey[];
@@ -708,11 +709,7 @@ function addWeapon(target: Map<string, MutableWeapon>, row: PerformancePlayerWea
 }
 
 function rate(successes: number, attempts: number): RatioSample {
-  return {
-    numerator: successes,
-    denominator: attempts,
-    value: attempts > 0 ? successes / attempts : null,
-  };
+  return ratioSample(successes, attempts);
 }
 
 function finalizeSample(rounds: number): PerformanceSample {
