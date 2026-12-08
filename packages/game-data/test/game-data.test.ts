@@ -9,7 +9,9 @@ import {
   getLatestSnapshot,
   getLossBonus,
   getMap,
+  getMapDisplayName,
   getMapPools,
+  type DisplayLocale,
   getSnapshotIndex,
   isMapRadarCompatible,
   normalizedToReferencePixel,
@@ -187,6 +189,31 @@ describe('@cs2-toolkit/game-data', () => {
       expect(resolveMapId(latest, 'de_nonexistent_xyz')).toBeNull();
       expect(resolveMapId(latest, 'constructor')).toBeNull();
       expect(resolveMapId(latest, 'toString')).toBeNull();
+    });
+
+    it('resolves en and zh-CN display names across all 19 maps, aliases, and null contracts', () => {
+      for (const rev of index.revisions) {
+        const res = resolveSnapshot({ mode: 'historical', revision: rev.revision });
+        expect(res.status).toBe('exact');
+        if (res.status !== 'exact') continue;
+        for (const map of Object.values(res.snapshot.maps.maps)) {
+          expect(getMapDisplayName(res.snapshot, map.id)).toBe(map.name);
+          const zhName = getMapDisplayName(res.snapshot, map.id, 'zh-CN');
+          expect(zhName, `Missing zh-CN map name for ${map.id} in ${rev.revision}`).toBeTruthy();
+          expect(zhName).not.toBe(map.id);
+        }
+      }
+      expect(getMapDisplayName(latest, 'Mirage')).toBe('Mirage');
+      expect(getMapDisplayName(latest, 'Mirage', 'zh-CN')).toBe('荒漠迷城');
+      expect(getMapDisplayName(latest, 'd2')).toBe('Dust II');
+      expect(getMapDisplayName(latest, 'd2', 'zh-CN')).toBe('炙热沙城 II');
+      expect(getMapDisplayName(latest, 'cobblestone', 'zh-CN')).toBe('古堡激战');
+      expect(getMapDisplayName(latest, 'de_ancient_night')).toBe('Ancient (Night)');
+      expect(getMapDisplayName(latest, 'de_ancient_night', 'zh-CN')).toBe('远古雨迹');
+      expect(getMapDisplayName(latest, 'ar_shoots_night', 'zh-CN')).toBe('山林夜寨');
+      expect(getMapDisplayName(latest, 'de_unknown_map')).toBeNull();
+      expect(getMapDisplayName(latest, 'de_unknown_map', 'zh-CN')).toBeNull();
+      expect(getMapDisplayName(latest, 'de_mirage', 'fr' as DisplayLocale)).toBeNull();
     });
 
     it('does not clamp out-of-bounds world coordinates', () => {
@@ -426,6 +453,8 @@ describe('@cs2-toolkit/game-data', () => {
       expect(
         getItemDisplayName(withoutDeagle, 'weapon_custom_unmaintained', 'auto', 'zh-CN'),
       ).toBeNull();
+      expect(getItemDisplayName(latest, 'unknown_weapon', 'auto', 'zh-CN')).toBeNull();
+      expect(getItemDisplayName(latest, 'ak47', 'auto', 'fr' as DisplayLocale)).toBeNull();
     });
 
     it('uses buyTeams and limits mutuallyExclusiveWith to verified incendiary pair', () => {

@@ -53,8 +53,8 @@ if (resolved.status === 'exact') {
 `@cs2-toolkit/game-data` exposes a single universal ESM entry point (`.`):
 
 - **Snapshot resolution**: `resolveSnapshot`, `getLatestSnapshot`, `getSnapshotIndex`, `SnapshotConflictError`, `SnapshotNotFoundError`.
-- **Maps & pure geometry**: `resolveMapId`, `getMap`, `getMapPools`, `worldToNormalized`, `normalizedToReferencePixel`, `classifyMapLayer`, `isMapRadarCompatible`.
-- **Items & aliases**: `resolveItemId`, `getItem`, `getItemDisplayName` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, canonical English display names, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
+- **Maps & pure geometry**: `resolveMapId`, `getMap`, `getMapDisplayName`, `getMapPools`, `worldToNormalized`, `normalizedToReferencePixel`, `classifyMapLayer`, `isMapRadarCompatible`.
+- **Items & aliases**: `resolveItemId`, `getItem`, `getItemDisplayName` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, official localized display names for `'en' | 'zh-CN'`, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
 - **Competitive economy**: `getCompetitiveRules`, `getLossBonus`.
 
 All snapshots are inlined and deeply frozen at module initialization with zero filesystem (`node:fs`) or network access at runtime.
@@ -78,25 +78,26 @@ All snapshots are inlined and deeply frozen at module initialization with zero f
 - **Historical mode** (`mode: 'historical'`): Matches an explicit `revision` or `gameBuild` against bundled snapshots. Returns `'exact'` (`matchedBy: 'revision' | 'gameBuild'`) when found, `'known-build-missing'` for recognized builds without a bundled snapshot, or `'unknown'` when unrecognized. Passing both `revision` and `gameBuild` when they disagree throws `SnapshotConflictError`.
 - **Realtime mode** (`mode: 'realtime'`): Attempts exact matching first; only falls back to the latest bundled snapshot (`'realtime-fallback'`) when `allowRealtimeFallback: true` is explicitly passed (defaults to `false`).
 
-### Item Display Names (`getItemDisplayName`)
+### Item & Map Display Names (`getItemDisplayName`, `getMapDisplayName`)
 
 ```ts
-import { getItemDisplayName, getLatestSnapshot } from '@cs2-toolkit/game-data';
+import { getItemDisplayName, getLatestSnapshot, getMapDisplayName } from '@cs2-toolkit/game-data';
 
 const snapshot = getLatestSnapshot();
 getItemDisplayName(snapshot, 'm4a1_silencer'); // 'M4A1-S'
 getItemDisplayName(snapshot, 'deagle', 'auto', 'zh-CN'); // '沙漠之鹰'
-getItemDisplayName(snapshot, 'molotov', 'auto', 'zh-CN'); // '燃烧瓶'
-getItemDisplayName(snapshot, 'incgrenade', 'auto', 'zh-CN'); // '燃烧弹'
 getItemDisplayName(snapshot, 'weapon_knife_css', 'valve', 'zh-CN'); // '海豹短刀'
-getItemDisplayName(snapshot, 'deserteagle', 'demo'); // 'Desert Eagle'
-getItemDisplayName(snapshot, 7, 'itemDefinitionId'); // 'AK-47'
-getItemDisplayName(snapshot, 'unknown_weapon'); // null
+getItemDisplayName(snapshot, 'unknown_weapon', 'auto', 'zh-CN'); // null
+
+getMapDisplayName(snapshot, 'd2'); // 'Dust II'
+getMapDisplayName(snapshot, 'd2', 'zh-CN'); // '炙热沙城 II'
+getMapDisplayName(snapshot, 'de_ancient_night', 'zh-CN'); // '远古雨迹'
+getMapDisplayName(snapshot, 'unknown_map', 'zh-CN'); // null
 ```
 
-- **Parameters**: `(snapshot: GameDataSnapshot, id: string | number, source?: ItemAliasSource, locale?: ItemDisplayLocale)` (`source` defaults to `'auto'`, `locale` defaults to `'en'`, supports `'en' | 'zh-CN'`).
-- **Return contract**: Returns the canonical display name (`string`) for the requested locale, or `null` if `id` does not resolve to an item in `snapshot` or has no maintained display name (product-specific abbreviations, grouping, and unknown fallbacks stay in the host).
-- **Version semantics**: `snapshot` governs whether an item exists and how aliases/IDs resolve; the `'en'` (verified against Valve `items_game.txt` and `csgo_english.txt` for Build `26879581`) and `'zh-CN'` (official Valve `csgo_schinese` tokens, with descriptive fallbacks for `item_nvg` and `weapon_knife_twinblade`) catalogs are maintained at the SDK level rather than covered by historical snapshot `contentSha256`.
+- **Shared `DisplayLocale`**: Both helpers accept `locale?: DisplayLocale` (`'en' | 'zh-CN'`, defaulting to `'en'`).
+- **Return contract**: Returns the official display name (`string`) for the requested locale, or `null` if the ID does not resolve in `snapshot`, has no maintained name, or `locale` is unsupported. Product-specific abbreviations, grouping, and unknown fallbacks stay in the host.
+- **Version semantics**: `snapshot` governs item/map existence, aliases, and English `map.name`; the item `'en'`/`'zh-CN'` and map `'zh-CN'` catalogs (sourced from Valve `csgo_english` / `csgo_schinese` localization tokens, with descriptive fallbacks for `item_nvg` and `weapon_knife_twinblade`) are maintained at the SDK level rather than covered by historical snapshot `contentSha256`.
 
 ### Map Geometry & Radar Compatibility Hashes
 
@@ -109,7 +110,7 @@ getItemDisplayName(snapshot, 'unknown_weapon'); // null
 ## Scope & Compatibility
 
 - **Dependencies**: Zero runtime dependencies (`sideEffects: false`, ESM-only).
-- **Objective facts only**: Contains verified Valve map calibrations, weapon/item metadata, canonical English item names, and official Competitive Bomb Defusal constants. Product-specific strategy thresholds, localized/product-specific UI labels, and buy heuristics are intentionally excluded.
+- **Objective facts only**: Contains verified Valve map calibrations, weapon/item metadata, official Valve localized display names (`en` / `zh-CN`), and official Competitive Bomb Defusal constants. Product-specific strategy thresholds, custom abbreviations/translations, display policies, and buy heuristics are intentionally excluded.
 - **No Valve image assets**: Contains pure structured data only; compiled radar textures, PNGs, and SVG icons are not bundled.
 - **Historical fidelity**: Historical demos are never silently re-evaluated against newer patch rules—missing builds are reported explicitly instead of fabricating or back-porting rules.
 

@@ -1,9 +1,4 @@
-import type {
-  GameDataSnapshot,
-  ItemAliasSource,
-  ItemDefinition,
-  ItemDisplayLocale,
-} from './types.js';
+import type { DisplayLocale, GameDataSnapshot, ItemAliasSource, ItemDefinition } from './types.js';
 
 const EXTRA_DEMO_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   deserteagle: 'weapon_deagle',
@@ -205,7 +200,7 @@ const ITEM_DISPLAY_NAMES_ZH_CN: Readonly<Record<string, string>> = Object.freeze
 });
 
 const ITEM_DISPLAY_NAMES_BY_LOCALE: Readonly<
-  Record<ItemDisplayLocale, Readonly<Record<string, string>>>
+  Record<DisplayLocale, Readonly<Record<string, string>>>
 > = Object.freeze({
   en: ITEM_DISPLAY_NAMES,
   'zh-CN': ITEM_DISPLAY_NAMES_ZH_CN,
@@ -306,7 +301,7 @@ export function getItemDisplayName(
   snapshot: GameDataSnapshot,
   id: string | number,
   source: ItemAliasSource = 'auto',
-  locale: ItemDisplayLocale = 'en',
+  locale: DisplayLocale = 'en',
 ): string | null {
   const itemId = resolveItemId(snapshot, id, source);
   if (!itemId || !Object.hasOwn(snapshot.items.items, itemId)) return null;
