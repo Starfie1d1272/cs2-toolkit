@@ -1,6 +1,6 @@
 {
   "name": "@cs2-toolkit/gsi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency Counter-Strike 2 Game State Integration (GSI) protocol parser, player-view filter, CFG generator, and Node.js HTTP receiver.",
   "keywords": [
     "cs2",
