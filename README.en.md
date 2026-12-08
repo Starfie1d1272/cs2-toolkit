@@ -33,6 +33,19 @@ All four packages are published on npm and designed to be installed independentl
 
 ## Quick Start
 
+### Choose by Task
+
+| I want to…                                                                  | Use                                                                                      |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Look up CS2 weapon prices, kill awards, economy rules, or localized names   | `@cs2-toolkit/game-data`                                                                 |
+| Convert world coordinates to radar pixels & resolve dual-layer map floors   | `@cs2-toolkit/game-data`                                                                 |
+| Bundle official competitive radar maps, equipment SVG icons, or extract VPK | `@cs2-toolkit/assets`                                                                    |
+| Render a WebGL 2 live spectator minimap or browser 2D demo replay           | `@cs2-toolkit/radar` (`@cs2-toolkit/assets` optional for custom art)                     |
+| Parse CS2 GSI payloads, run a Node.js HTTP receiver, or generate `.cfg`     | `@cs2-toolkit/gsi`                                                                       |
+| Consume versioned CS2 game data from Python, Rust, or Go without npm        | [Static JSON snapshots](./packages/game-data/README.md#language-independent-json-access) |
+
+### Install on Demand
+
 Install only the packages your project needs:
 
 - **Query map calibrations, weapon prices, and economy constants**:
@@ -80,8 +93,9 @@ Companion domain libraries and native runtimes: [**rival-rating**](https://githu
 
 ## Architecture & Documentation
 
-- [SPEC.md](./SPEC.md): Architecture boundaries, versioning model, compliance rules, and current status
+- [SPEC.md](./SPEC.md): Architecture boundaries, versioning model, compliance rules, and milestone status
 - [AGENTS.md](./AGENTS.md): Engineering guidelines and verification workflow
+- [llms.txt](./llms.txt): Concise index of packages, install commands, and static JSON endpoints for AI coding agents
 - [docs/](./docs/): Historical cross-repository design/audit records and [Build 26879581 verification report](./docs/evidence/build-26879581/REPORT.md)
 
 ## License & Asset Boundaries

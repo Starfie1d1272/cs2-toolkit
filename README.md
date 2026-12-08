@@ -33,6 +33,19 @@
 
 ## 按需安装与快速接入
 
+### 按开发任务选包
+
+| 我想做什么                                                             | 推荐入口                                                                          |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 查询 CS2 武器价格、击杀奖励、经济常数或中英文官方名称                  | `@cs2-toolkit/game-data`                                                          |
+| 将世界坐标转换为雷达坐标，或判断双层地图（Nuke / Train / Vertigo）楼层 | `@cs2-toolkit/game-data`                                                          |
+| 使用官方竞技雷达底图、装备 SVG 图标，或从本地 CS2 客户端提取素材       | `@cs2-toolkit/assets`                                                             |
+| 构建 WebGL 2 实时观战小地图或浏览器端 2D Demo 回放                     | `@cs2-toolkit/radar`（使用自定义底图与图标时可不装 `@cs2-toolkit/assets`）        |
+| 解析 CS2 GSI 数据、运行 Node.js HTTP 接收器或生成 `.cfg` 配置          | `@cs2-toolkit/gsi`                                                                |
+| 在 Python / Rust / Go 等非 JS 环境中直接消费版本化游戏数据             | [静态 JSON 快照](./packages/game-data/README.md#language-independent-json-access) |
+
+### 安装命令
+
 按场景仅安装所需的包，避免引入不必要的二进制素材或框架依赖：
 
 - **查询地图校准、武器价格与经济常数**（无需素材或雷达）：
@@ -80,8 +93,9 @@
 
 ## 架构与文档
 
-- [SPEC.md](./SPEC.md)：架构边界、版本模型、合规红线与当前状态
+- [SPEC.md](./SPEC.md)：架构边界、版本模型、合规红线与里程碑状态
 - [AGENTS.md](./AGENTS.md)：工程执行约束与检查流程
+- [llms.txt](./llms.txt)：面向 AI Coding Agent 的极简包目录、安装命令与静态 JSON 入口
 - [docs/](./docs/)：历史跨仓设计、审计决策记录与 [Build 26879581 原始数据核验报告](./docs/evidence/build-26879581/REPORT.md)
 
 ## 许可证与素材边界
