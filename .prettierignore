@@ -5,3 +5,6 @@ coverage/
 target/
 # Preserve the production-derived v1 golden fixture as imported JSON.
 packages/stats/test/fixtures/performance-projection-v1.json
+
+# Generated Repo Wiki output.
+.qoder/

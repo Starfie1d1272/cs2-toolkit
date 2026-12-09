@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: assets_package
+title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）
+scope:
+    - packages/assets/
+source_files: []
+depends_on: []
+related_to:
+    - path: radar_package
+      reason: radar 通过 assets 包的 AssetProvider / ASSETS_MANIFEST 获取 CS2 竞技地图图标与装备 SVG 的指纹与缓存实现。
+kk_module_id: c073e789-b864-49b6-b197-718127332dda
+kk_cards:
+    architecture_design:
+        id: 55261bc4-cfa0-4249-b141-81daa58efb2a
+        title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）
+    coding_conventions:
+        id: d2fcc55e-66c2-4774-9d13-f7ee9f9d927d
+        title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）
+    overview:
+        id: 2756c406-7079-405f-9c6b-82b6b1f736fb
+        title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）
+    tech_stack:
+        id: 91227100-0764-4d34-a7b0-3854e996c9df
+        title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）
+    unique_setup_and_commands:
+        id: b09f2773-cf4f-4c88-88e6-5fb8fd0be517
+        title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）

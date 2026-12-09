@@ -1,0 +1,47 @@
+schema_version: 1
+module_path: root
+title: CS2 Toolkit 多包仓库根
+scope:
+    - README.md
+    - README.en.md
+    - AGENTS.md
+    - package.json
+    - pnpm-workspace.yaml
+    - renovate.json
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 6014460d-82a2-4df3-91df-67ed80f4b831
+kk_cards:
+    architecture_design:
+        id: 14328257-7697-4fb1-8d95-f90a3b722ef1
+        title: CS2 Toolkit 多包仓库根
+    coding_conventions:
+        id: 4fabefed-449f-4519-b591-661b2e862978
+        title: CS2 Toolkit 多包仓库根
+    overview:
+        id: b240abdc-8036-4028-8731-6bcb5397ccf0
+        title: CS2 Toolkit 多包仓库根
+    tech_stack:
+        id: 37ae2934-bda4-421c-baa1-a0c2a41de282
+        title: CS2 Toolkit 多包仓库根
+    unique_setup_and_commands:
+        id: 5e03679a-5fd4-45cd-b6bd-753f9c0622c7
+        title: CS2 Toolkit 多包仓库根
+    build_system:
+        id: 56dc0782-ee88-4447-bff7-c745963d2cb2
+        title: pnpm monorepo 构建与 GitHub Actions 发布流水线
+    configuration_system:
+        id: 660c2f3e-bf0d-41c5-ac92-c8061ac2fc9c
+        title: 配置系统：pnpm Workspace + JSON Schema + 显式选项对象（无运行时环境变量注入）
+    dependency_management:
+        id: 43164a28-57e4-43fd-b417-3df20f2f3824
+        title: pnpm workspace 多包依赖与版本锁定管理
+    error_handling:
+        id: 0efb6075-b666-4cca-b684-2617d2a747a3
+        title: CS2 Toolkit 多包错误处理模式（原生错误 + 自定义快照错误 + GSI 回调 onError）
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling

@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: scripts
+title: CS2 Toolkit 构建与冒烟测试脚本集
+scope:
+    - scripts/
+source_files: []
+depends_on: []
+related_to:
+    - path: ci_workflows
+      reason: scripts/smoke-*.mjs 冒烟测试对应 .github/workflows 中四个 @cs2-toolkit/* 包的 CI 检查步骤，是同一构建验证链路的两端。
+kk_module_id: 033ef1a6-9772-4d1c-b81c-73e0e954a8d4
+kk_ordinal: 6
+kk_cards:
+    architecture_design:
+        id: 625c29bf-4139-4654-b0cc-86ea27282a13
+        title: CS2 Toolkit 构建与冒烟测试脚本集
+    coding_conventions:
+        id: 658fe987-8198-4128-807d-fb2e09c50762
+        title: CS2 Toolkit 构建与冒烟测试脚本集
+    overview:
+        id: 335cb404-58fd-465e-a82a-6f15928478df
+        title: CS2 Toolkit 构建与冒烟测试脚本集
+    tech_stack:
+        id: 02b2dc40-9ebe-4893-8e07-bd2a3b6ff8f7
+        title: CS2 Toolkit 构建与冒烟测试脚本集
+    unique_setup_and_commands:
+        id: fbb80e23-9e6e-4e6a-ab97-dae9d92cbdc2
+        title: CS2 Toolkit 构建与冒烟测试脚本集
