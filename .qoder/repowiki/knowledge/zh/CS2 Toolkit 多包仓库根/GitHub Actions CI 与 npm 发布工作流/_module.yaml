@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: ci_workflows
+title: GitHub Actions CI 与 npm 发布工作流
+scope:
+    - .github/workflows/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 7a9acb79-e3c7-49c6-8025-f1d77a9e3a5d
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 8858404e-a667-48a2-9233-2c4f75d322d1
+        title: GitHub Actions CI 与 npm 发布工作流
+    coding_conventions:
+        id: e06ac510-e425-4aaf-b20d-17061f459a02
+        title: GitHub Actions CI 与 npm 发布工作流
+    overview:
+        id: e9c5f42a-b5fe-4272-9675-27ef0763fc2f
+        title: GitHub Actions CI 与 npm 发布工作流
+    tech_stack:
+        id: 7f62d8eb-398a-4118-bc90-0490b71501dd
+        title: GitHub Actions CI 与 npm 发布工作流
+    unique_setup_and_commands:
+        id: 7282c094-4c4e-4226-9d0d-cc981d138d38
+        title: GitHub Actions CI 与 npm 发布工作流

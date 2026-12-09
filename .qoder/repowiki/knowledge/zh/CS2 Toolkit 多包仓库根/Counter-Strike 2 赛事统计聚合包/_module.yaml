@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: stats_package
+title: Counter-Strike 2 赛事统计聚合包
+scope:
+    - packages/stats/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 99f383c4-c45a-4427-9f51-dccdf1ad3984
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 7c2255c2-6052-4a46-b53c-fc85134f533e
+        title: Counter-Strike 2 赛事统计聚合包
+    coding_conventions:
+        id: d8d6ed40-3d26-4370-b334-07a30cc2fba7
+        title: Counter-Strike 2 赛事统计聚合包
+    overview:
+        id: ed93016d-12cc-4615-8e84-b8929453f810
+        title: Counter-Strike 2 赛事统计聚合包
+    tech_stack:
+        id: ca6d9582-de54-4319-a835-0f178e3cdbdf
+        title: Counter-Strike 2 赛事统计聚合包
+    unique_setup_and_commands:
+        id: 7bd5c407-ed35-4d5a-8e42-a1c3df129586
+        title: Counter-Strike 2 赛事统计聚合包

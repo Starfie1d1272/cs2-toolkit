@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: gsi_package
+title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+scope:
+    - packages/gsi/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: b23bd603-96ac-49e4-bf48-6742621e8390
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: a9d44321-d3e2-443a-b549-6cb9c75b12cf
+        title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+    coding_conventions:
+        id: f5e260b9-167d-4638-9a57-bad9f66bd521
+        title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+    overview:
+        id: 33d64613-77e2-4084-9432-785f28c05846
+        title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+    tech_stack:
+        id: 97b15829-0813-451c-85a4-f15f747b0043
+        title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+    unique_setup_and_commands:
+        id: 019c37bf-8ca6-491a-8bd8-a37a32397048
+        title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器

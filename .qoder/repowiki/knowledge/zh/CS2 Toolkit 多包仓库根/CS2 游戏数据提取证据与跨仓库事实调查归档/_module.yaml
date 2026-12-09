@@ -1,0 +1,24 @@
+schema_version: 1
+module_path: docs_evidence
+title: CS2 游戏数据提取证据与跨仓库事实调查归档
+scope:
+    - docs/
+    - assets/cs2/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 95db2fe5-fc0b-495d-aa62-3f60eac89ac9
+kk_ordinal: 8
+kk_cards:
+    architecture_design:
+        id: e5f5a52e-b1c3-4d0c-852a-f070f82cf374
+        title: CS2 游戏数据提取证据与跨仓库事实调查归档
+    coding_conventions:
+        id: d4ffdf58-18a9-453b-9696-bbe83a0fc748
+        title: CS2 游戏数据提取证据与跨仓库事实调查归档
+    overview:
+        id: 55fc0329-1ae4-448e-9edb-b67f9bc4bd53
+        title: CS2 游戏数据提取证据与跨仓库事实调查归档
+    tech_stack:
+        id: d8f11177-25cc-43b9-8d6c-22acc5a7b171
+        title: CS2 游戏数据提取证据与跨仓库事实调查归档

@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: game_data_package
+title: CS2 版本化游戏数据 SDK
+scope:
+    - packages/game-data/
+source_files: []
+depends_on: []
+related_to:
+    - path: stats_package
+      reason: 赛事统计聚合库依据 game-data 提供的版本化物品元数据与竞争模式常量对 RoundFact / PerformanceMapFacts 做投影与汇总。
+    - path: radar_package
+      reason: 雷达渲染器在实时流与回放采样中消费 game-data 的地图校准、物品元数据等查询 API，用于定位游戏世界几何。
+kk_module_id: 7c091512-d0ae-49d3-b589-c94b15038198
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 6976ac0a-e36b-4e3b-872a-597e98d97a10
+        title: CS2 版本化游戏数据 SDK
+    coding_conventions:
+        id: 2b82b0b9-21be-49c4-9ece-8f990a8e1672
+        title: CS2 版本化游戏数据 SDK
+    overview:
+        id: 969a2174-e49d-47e2-ae4d-45f7019cc105
+        title: CS2 版本化游戏数据 SDK
+    tech_stack:
+        id: c4d682d9-cb8d-4c80-9142-52d4137772f9
+        title: CS2 版本化游戏数据 SDK
+    unique_setup_and_commands:
+        id: 3185741c-5e31-4dd9-816f-d574a59fffa4
+        title: CS2 版本化游戏数据 SDK

@@ -1,0 +1,123 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+commit: b6cb04f96650a196e0252652809b01a469cf38c5
+branch: main
+exported_at: "2026-12-09T10:43:13Z"
+modules:
+    assets_package:
+        dir_name: CS2 雷达资产包（地图_图标 + 资产提供者与 CLI）
+        title: CS2 雷达资产包（地图/图标 + 资产提供者与 CLI）
+        scope:
+            - packages/assets/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: radar_package
+              reason: radar 通过 assets 包的 AssetProvider / ASSETS_MANIFEST 获取 CS2 竞技地图图标与装备 SVG 的指纹与缓存实现。
+    ci_workflows:
+        dir_name: GitHub Actions CI 与 npm 发布工作流
+        title: GitHub Actions CI 与 npm 发布工作流
+        scope:
+            - .github/workflows/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    data_snapshots:
+        dir_name: CS2 数据快照与 JSON Schema 校验规则
+        title: CS2 数据快照与 JSON Schema 校验规则
+        scope:
+            - data/
+            - schemas/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: game_data_package
+              reason: game-data 的基于构建号的快照解析直接读取 data/snapshots/*.json 以及 schemas/*.json Schema 作为静态构建产物的输入。
+    docs_evidence:
+        dir_name: CS2 游戏数据提取证据与跨仓库事实调查归档
+        title: CS2 游戏数据提取证据与跨仓库事实调查归档
+        scope:
+            - docs/
+            - assets/cs2/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    game_data_package:
+        dir_name: CS2 版本化游戏数据 SDK
+        title: CS2 版本化游戏数据 SDK
+        scope:
+            - packages/game-data/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: stats_package
+              reason: 赛事统计聚合库依据 game-data 提供的版本化物品元数据与竞争模式常量对 RoundFact / PerformanceMapFacts 做投影与汇总。
+            - path: radar_package
+              reason: 雷达渲染器在实时流与回放采样中消费 game-data 的地图校准、物品元数据等查询 API，用于定位游戏世界几何。
+    gsi_package:
+        dir_name: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+        title: Counter-Strike 2 Game State Integration (GSI) 协议解析与本地收发器
+        scope:
+            - packages/gsi/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    radar_package:
+        dir_name: CS2 WebGL 雷达渲染包 (@cs2-toolkit_radar)
+        title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)
+        scope:
+            - packages/radar/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    root:
+        dir_name: CS2 Toolkit 多包仓库根
+        title: CS2 Toolkit 多包仓库根
+        scope:
+            - README.md
+            - README.en.md
+            - AGENTS.md
+            - package.json
+            - pnpm-workspace.yaml
+            - renovate.json
+        source_files: []
+        children:
+            - assets_package
+            - ci_workflows
+            - data_snapshots
+            - docs_evidence
+            - game_data_package
+            - gsi_package
+            - radar_package
+            - scripts
+            - stats_package
+        depends_on: []
+        related_to: []
+    scripts:
+        dir_name: CS2 Toolkit 构建与冒烟测试脚本集
+        title: CS2 Toolkit 构建与冒烟测试脚本集
+        scope:
+            - scripts/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: ci_workflows
+              reason: scripts/smoke-*.mjs 冒烟测试对应 .github/workflows 中四个 @cs2-toolkit/* 包的 CI 检查步骤，是同一构建验证链路的两端。
+    stats_package:
+        dir_name: Counter-Strike 2 赛事统计聚合包
+        title: Counter-Strike 2 赛事统计聚合包
+        scope:
+            - packages/stats/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: radar_package
+title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)
+scope:
+    - packages/radar/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: f6ddb7b4-53c0-47df-9fa8-da425780b6d5
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 7ba8fef0-be45-4365-a223-3bdef4f4e9c7
+        title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)
+    coding_conventions:
+        id: a738f8c9-e223-4d30-8062-2a07ce87ca41
+        title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)
+    overview:
+        id: 0586bf25-9633-4b97-bc09-324741c693c0
+        title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)
+    tech_stack:
+        id: 9592f603-4e0b-4684-8e3e-0b4d58aab56d
+        title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)
+    unique_setup_and_commands:
+        id: 4d488089-ae05-46ab-be0e-7c2a783f167f
+        title: CS2 WebGL 雷达渲染包 (@cs2-toolkit/radar)

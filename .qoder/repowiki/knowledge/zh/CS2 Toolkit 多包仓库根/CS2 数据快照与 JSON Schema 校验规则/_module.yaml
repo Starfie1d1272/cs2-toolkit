@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: data_snapshots
+title: CS2 数据快照与 JSON Schema 校验规则
+scope:
+    - data/
+    - schemas/
+source_files: []
+depends_on: []
+related_to:
+    - path: game_data_package
+      reason: game-data 的基于构建号的快照解析直接读取 data/snapshots/*.json 以及 schemas/*.json Schema 作为静态构建产物的输入。
+kk_module_id: 5d7e261a-0dbd-4ec4-904e-c7fcb2795482
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: 8012e8ec-884f-484b-8e32-80e9e6b0f347
+        title: CS2 数据快照与 JSON Schema 校验规则
+    coding_conventions:
+        id: 41bede28-c2c6-4f61-8451-88bb5d7b0100
+        title: CS2 数据快照与 JSON Schema 校验规则
+    overview:
+        id: 369b457c-93e4-4e23-b588-9b81a4ac5b30
+        title: CS2 数据快照与 JSON Schema 校验规则
+    tech_stack:
+        id: b01c1fe0-af75-4ef0-aa4b-84ed56a6d325
+        title: CS2 数据快照与 JSON Schema 校验规则
