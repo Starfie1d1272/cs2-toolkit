@@ -245,6 +245,47 @@ type _Check = [RadarAssetProvider, RadarDiagnostic, RadarMapInfo, RadarRenderSta
 `;
   runStrictTypecheck(consumerDir, tsConsumer);
 
+  // Standalone consumer: game-data + radar only, proving radar needs neither assets nor react.
+  const standaloneDir = createIsolatedConsumer(
+    path.join(tmpRoot, 'standalone'),
+    [gameDataTarball.tgzPath, radarTarball.tgzPath],
+    { name: 'external-radar-standalone-smoke-consumer' },
+  );
+
+  const standaloneScript = `
+import assert from 'node:assert/strict';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import { createRadarMapInfo, sampleReplayState } from '@cs2-toolkit/radar';
+import {
+  resolveRadarCanvasPlacement,
+  worldToCanvasPoint,
+} from '@cs2-toolkit/radar/geometry';
+
+await assert.rejects(() => import('@cs2-toolkit/assets'));
+await assert.rejects(() => import('react'));
+
+const snap = getLatestSnapshot();
+const nukeDef = getMap(snap, 'de_nuke');
+assert.ok(nukeDef);
+
+const mapInfo = createRadarMapInfo(nukeDef);
+const replayState = sampleReplayState({ mapId: 'de_nuke', mapInfo, samples: [] }, 0);
+assert.equal(replayState.mapId, 'de_nuke');
+
+const placement = resolveRadarCanvasPlacement(
+  'de_nuke',
+  'default',
+  'clean',
+  undefined,
+  nukeDef.calibration.calibrationSha256,
+);
+assert.ok(placement);
+assert.equal(typeof worldToCanvasPoint, 'function');
+console.log('ESM standalone radar check passed (no assets, no react)');
+`;
+  fs.writeFileSync(path.join(standaloneDir, 'smoke.mjs'), standaloneScript);
+  const standaloneOut = run(process.execPath, ['smoke.mjs'], standaloneDir).trim();
+
   const browserEntry = `
 export {
   RealtimePresenter,
@@ -268,6 +309,7 @@ export {
         tarballSha256: radarTarball.tarballSha256,
         persistedTarball: tarballsDir ? null : persistTarball(radarTarball, outDir),
         esmCheck: esmOut,
+        standaloneCheck: standaloneOut,
         tsTypecheck: 'passed (3-package zero-cast)',
         browserBundleBytes: bundleBytes.length,
         browserBundleGzipBytes: bundleGzipBytes,

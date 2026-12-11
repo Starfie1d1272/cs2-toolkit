@@ -23,7 +23,7 @@ function usage() {
     '  --steam-build-id <id>           Numeric Steam build ID (required with --vpk or when appmanifest_730.acf is absent)',
     '  --output <dir>                  Output directory (writes assets-manifest.json & runtime manifest.json)',
     '  --cli <path>                    Path to Source2Viewer-CLI (or SOURCE2VIEWER_CLI env)',
-    '  --maps <id1,id2,...>            Comma-separated map IDs (defaults to 10 competitive maps)',
+    '  --maps <id1,id2,...>            Comma-separated map IDs (defaults to bound build competitive maps)',
     '  --allow-unpinned-cli            Bypass pinned Source2Viewer-CLI version check',
     '',
     `Pinned extractor: ${TOOLCHAIN.valveResourceFormat.tool} ${TOOLCHAIN.valveResourceFormat.version}`,

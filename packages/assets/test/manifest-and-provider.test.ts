@@ -1,4 +1,4 @@
-import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import { getMap, resolveSnapshot } from '@cs2-toolkit/game-data';
 import { describe, expect, it, vi } from 'vitest';
 import {
   BUILD_ID,
@@ -23,7 +23,12 @@ describe('@cs2-toolkit/assets manifest & provider', () => {
   });
 
   it('aligns 100% with game-data@0.1.1 vtexSha256 and calibrationSha256 for all 10 maps / 13 layers', () => {
-    const snapshot = getLatestSnapshot();
+    const resolved = resolveSnapshot({ mode: 'historical', gameBuild: BUILD_ID });
+    expect(resolved.status).toBe('exact');
+    if (resolved.status !== 'exact') {
+      throw new Error(`Expected an exact snapshot for build ${BUILD_ID}`);
+    }
+    const snapshot = resolved.snapshot;
     const provider = createAssetProvider({ baseUrl: '/assets/cs2' });
     expect(provider.buildId).toBe('26879581');
 

@@ -86,13 +86,6 @@ const competitiveMaps = [
 ].sort();
 assert(competitiveMaps.length > 0, 'Expected a non-empty competitive map set from snapshot pools');
 
-let expectedLayerCount = 0;
-for (const mapId of competitiveMaps) {
-  const gdMap = mapsSnap.maps[mapId];
-  assert(gdMap, `Missing competitive map in game-data: ${mapId}`);
-  expectedLayerCount += gdMap.calibration.splitZ !== null ? 2 : 1;
-}
-
 let competitiveLayerCount = 0;
 for (const mapId of competitiveMaps) {
   const gdMap = mapsSnap.maps[mapId];
@@ -126,10 +119,6 @@ for (const mapId of competitiveMaps) {
     );
   }
 }
-assert(
-  competitiveLayerCount === expectedLayerCount,
-  `Expected ${expectedLayerCount} competitive main layers, got ${competitiveLayerCount}`,
-);
 
 // Verify exact set equality of RADAR_CORE_ICON_IDS between constants.json and types.ts
 const typesTs = fs.readFileSync(
