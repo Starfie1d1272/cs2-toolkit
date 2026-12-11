@@ -1,70 +1,52 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  REPO_ROOT,
+  assertNoNodeBuiltinImports,
+  createIsolatedConsumer,
+  createSmokeTempRoot,
+  obtainTarball,
+  parseSmokeArgs,
+  persistTarball,
+  readSourcePackageJson,
+  run,
+  runBrowserBundle,
+  runStrictTypecheck,
+} from './lib/smoke-harness.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const STATS_DIR = path.join(ROOT, 'packages', 'stats');
+const STATS_DIR = path.join(REPO_ROOT, 'packages', 'stats');
+const { skipBuild, outDir, tarballsDir } = parseSmokeArgs();
 
-function run(cmd, args, cwd) {
-  return execFileSync(cmd, args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-}
-
-const args = process.argv.slice(2);
-const skipBuild = args.includes('--skip-build');
-const outDirIndex = args.indexOf('--out-dir');
-const outDirArg = outDirIndex === -1 ? null : args[outDirIndex + 1];
 const distEntry = path.join(STATS_DIR, 'dist', 'index.js');
-
 if (skipBuild) {
-  if (!fs.existsSync(distEntry))
+  if (!fs.existsSync(distEntry)) {
     throw new Error(`--skip-build specified, but built entrypoint is missing: ${distEntry}`);
+  }
 } else {
-  run('pnpm', ['--filter', '@cs2-toolkit/stats', 'build'], ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/stats', 'build'], REPO_ROOT);
 }
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-stats-smoke-'));
+const tmpRoot = createSmokeTempRoot('cs2-toolkit-stats-smoke-');
 try {
-  const packOutput = run('pnpm', ['pack', '--pack-destination', tmpRoot], STATS_DIR).trim();
-  const tarball = fs.readdirSync(tmpRoot).find((name) => name.startsWith('cs2-toolkit-stats-'));
-  if (!tarball) throw new Error(`Expected a cs2-toolkit-stats-*.tgz in ${tmpRoot}`);
+  const tarball = obtainTarball({
+    pkgDir: STATS_DIR,
+    destDir: path.join(tmpRoot, 'pack'),
+    tarballsDir,
+    filePrefix: 'cs2-toolkit-stats-',
+    verifyOptions: {
+      isAllowedEntry: (rel) =>
+        rel === 'package.json' ||
+        rel === 'README.md' ||
+        rel === 'LICENSE-MIT' ||
+        rel === 'LICENSE-APACHE' ||
+        rel.startsWith('dist/'),
+      requiredEntries: ['package/README.md', 'package/dist/index.js', 'package/dist/index.d.ts'],
+    },
+  });
 
-  const tarballPath = path.join(tmpRoot, tarball);
-  const tarballBytes = fs.readFileSync(tarballPath);
-  const tarballSha256 = crypto.createHash('sha256').update(tarballBytes).digest('hex');
-  const files = run('tar', ['-tzf', tarballPath], tmpRoot).trim().split('\n').filter(Boolean);
-  for (const entry of files) {
-    const relative = entry.replace(/^package\//, '');
-    const allowed =
-      relative === 'package.json' ||
-      relative === 'README.md' ||
-      relative === 'LICENSE-MIT' ||
-      relative === 'LICENSE-APACHE' ||
-      relative.startsWith('dist/');
-    if (!allowed) throw new Error(`Unexpected file in stats tarball: ${entry}`);
-  }
-  for (const required of [
-    'package/LICENSE-MIT',
-    'package/LICENSE-APACHE',
-    'package/README.md',
-    'package/dist/index.js',
-    'package/dist/index.d.ts',
-  ]) {
-    if (!files.includes(required)) throw new Error(`Stats tarball is missing ${required}`);
-  }
-
-  const sourcePackage = JSON.parse(fs.readFileSync(path.join(STATS_DIR, 'package.json'), 'utf8'));
-  const packedPackage = JSON.parse(
-    run('tar', ['-xOzf', tarballPath, 'package/package.json'], tmpRoot),
-  );
+  const sourcePackage = readSourcePackageJson(STATS_DIR);
+  const packedPackage = tarball.packedPackage;
   const expectedMetadata = {
     name: '@cs2-toolkit/stats',
     license: 'MIT OR Apache-2.0',
@@ -83,31 +65,18 @@ try {
     throw new Error('Stats packed package version must match its non-empty source package version');
   }
   for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
-    if (Object.keys(sourcePackage[field] ?? {}).length !== 0)
+    if (Object.keys(sourcePackage[field] ?? {}).length !== 0) {
       throw new Error(`Stats source package must have no runtime ${field}`);
-    if (Object.keys(packedPackage[field] ?? {}).length !== 0)
+    }
+    if (Object.keys(packedPackage[field] ?? {}).length !== 0) {
       throw new Error(`Stats tarball must have no runtime ${field}`);
-  }
-  for (const [dependency, range] of Object.entries(packedPackage.devDependencies ?? {})) {
-    if (typeof range === 'string' && range.startsWith('workspace:'))
-      throw new Error(`Stats tarball leaked workspace protocol for ${dependency}: ${range}`);
+    }
   }
 
-  const consumerDir = path.join(tmpRoot, 'consumer');
-  fs.mkdirSync(consumerDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(consumerDir, 'package.json'),
-    JSON.stringify(
-      { name: 'external-stats-smoke-consumer', private: true, type: 'module' },
-      null,
-      2,
-    ),
-  );
-  run(
-    'npm',
-    ['install', '--no-audit', '--no-fund', '--offline', '--ignore-scripts', tarballPath],
-    consumerDir,
-  );
+  const consumerDir = createIsolatedConsumer(tmpRoot, [tarball.tgzPath], {
+    name: 'external-stats-smoke-consumer',
+    installArgs: ['--ignore-scripts'],
+  });
 
   const esmSource = `
 import assert from 'node:assert/strict';
@@ -199,24 +168,7 @@ void count;
 void ratio;
 type _PerformanceTypes = [PerformanceMapFacts, PerformanceProjection, PerformanceProjectionIdentityRemap];
 `;
-  fs.writeFileSync(path.join(consumerDir, 'smoke.ts'), tsSource);
-  fs.writeFileSync(
-    path.join(consumerDir, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'NodeNext',
-        moduleResolution: 'NodeNext',
-        lib: ['ES2022', 'DOM'],
-        types: [],
-        strict: true,
-        noEmit: true,
-        skipLibCheck: false,
-      },
-      include: ['smoke.ts'],
-    }),
-  );
-  run(path.join(ROOT, 'node_modules', '.bin', 'tsc'), ['-p', 'tsconfig.json'], consumerDir);
+  runStrictTypecheck(consumerDir, tsSource, { types: [], skipLibCheck: false });
 
   const browserEntry = `
 export {
@@ -231,43 +183,20 @@ export {
   scopePerformanceProjectionToTeam,
 } from '@cs2-toolkit/stats';
 `;
-  const browserEntryPath = path.join(consumerDir, 'browser-entry.mjs');
-  const browserBundlePath = path.join(consumerDir, 'browser-bundle.js');
-  fs.writeFileSync(browserEntryPath, browserEntry);
-  run(
-    path.join(ROOT, 'node_modules', '.bin', 'esbuild'),
-    [
-      browserEntryPath,
-      '--bundle',
-      '--platform=browser',
-      '--format=esm',
-      '--minify',
-      `--outfile=${browserBundlePath}`,
-    ],
-    consumerDir,
-  );
-  if (/node:[a-z]+/i.test(fs.readFileSync(browserBundlePath, 'utf8')))
-    throw new Error('Browser bundle contains a forbidden node:* reference');
-
-  let persistedTarball = null;
-  if (outDirArg) {
-    const destination = path.join(path.resolve(ROOT, outDirArg), tarball);
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.copyFileSync(tarballPath, destination);
-    persistedTarball = path.relative(ROOT, destination);
-  }
+  const browserBundlePath = runBrowserBundle(consumerDir, browserEntry);
+  assertNoNodeBuiltinImports(browserBundlePath, '@cs2-toolkit/stats');
 
   console.log(
     JSON.stringify(
       {
-        tarball,
-        tarballBytes: tarballBytes.length,
-        tarballSha256,
-        persistedTarball,
+        tarball: tarball.tgzName,
+        tarballBytes: tarball.tarballBytes,
+        tarballSha256: tarball.tarballSha256,
+        persistedTarball: tarballsDir ? null : persistTarball(tarball, outDir),
         esmCheck: esmOutput,
         typecheck: 'passed (zero-node browser types)',
         browserBundleBytes: fs.statSync(browserBundlePath).size,
-        packOutput: packOutput.split('\n').pop(),
+        packOutput: tarball.packOutput,
       },
       null,
       2,

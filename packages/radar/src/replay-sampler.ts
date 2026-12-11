@@ -13,7 +13,7 @@ import {
   resolvePlayerFlash,
   shortestAngle,
   type RadarMapResolver,
-} from './realtime-presenter.js';
+} from './presentation.js';
 import type {
   RadarFramePayload,
   RadarMapInfo,

@@ -19,7 +19,8 @@
     "radar:smoke": "node scripts/smoke-radar.mjs --skip-build --out-dir dist",
     "gsi:smoke": "node scripts/smoke-gsi.mjs --skip-build --out-dir dist",
     "stats:smoke": "node scripts/smoke-stats.mjs --skip-build --out-dir dist",
-    "check": "pnpm format:check && pnpm game-data:validate && pnpm assets:validate && pnpm --filter @cs2-toolkit/game-data build && pnpm --filter @cs2-toolkit/assets build && pnpm --filter @cs2-toolkit/radar build && pnpm --filter @cs2-toolkit/gsi build && pnpm --filter @cs2-toolkit/stats build && pnpm --filter @cs2-toolkit/game-data test && pnpm --filter @cs2-toolkit/assets test && pnpm --filter @cs2-toolkit/radar test && pnpm --filter @cs2-toolkit/gsi test && pnpm --filter @cs2-toolkit/stats test && pnpm game-data:smoke && pnpm assets:smoke && pnpm radar:smoke && pnpm gsi:smoke && pnpm stats:smoke"
+    "smoke": "node scripts/smoke.mjs --skip-build --out-dir dist",
+    "check": "pnpm format:check && pnpm game-data:validate && pnpm assets:validate && pnpm -r build && pnpm -r test && pnpm smoke"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

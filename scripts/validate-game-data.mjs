@@ -5,6 +5,7 @@ import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import {
+  buildCatalogOutput,
   buildIndexAndEmbeddedOutputs,
   buildSingleSnapshotFiles,
   hasCompleteRadarAssets,
@@ -158,6 +159,61 @@ for (const [relPath, expectedContent] of Object.entries(expectedIndexFiles)) {
 console.log(
   `[ok] Determinism check passed (${candidateRevisions.length} candidate snapshot(s), ${frozenSnapshots.size} frozen snapshot(s))`,
 );
+
+// 2b. SDK-level display catalog: structure completeness + deterministic generation
+const catalog = readJson('data/catalog.json');
+assert(catalog.schemaVersion === 1, 'data/catalog.json must declare schemaVersion 1');
+assert(
+  JSON.stringify(Object.keys(catalog).sort()) ===
+    JSON.stringify(['extraDemoAliases', 'itemDisplayNames', 'mapDisplayNames', 'schemaVersion']),
+  `data/catalog.json must declare exactly schemaVersion, mapDisplayNames, itemDisplayNames and extraDemoAliases, got: ${Object.keys(catalog).join(', ')}`,
+);
+
+function assertPlainObject(value, label) {
+  assert(
+    typeof value === 'object' && value !== null && !Array.isArray(value),
+    `${label} must be a JSON object`,
+  );
+}
+
+function assertStringMap(value, label) {
+  assertPlainObject(value, label);
+  const entries = Object.entries(value);
+  assert(entries.length > 0, `${label} must not be empty`);
+  for (const [key, text] of entries) {
+    assert(key.length > 0, `${label} contains an empty key`);
+    assert(
+      typeof text === 'string' && text.length > 0,
+      `${label}.${key} must be a non-empty string`,
+    );
+  }
+}
+
+assertPlainObject(catalog.mapDisplayNames, 'data/catalog.json mapDisplayNames');
+assertPlainObject(catalog.itemDisplayNames, 'data/catalog.json itemDisplayNames');
+assert(
+  JSON.stringify(Object.keys(catalog.mapDisplayNames).sort()) === JSON.stringify(['zh-CN']),
+  'data/catalog.json mapDisplayNames must declare exactly the "zh-CN" locale',
+);
+assert(
+  JSON.stringify(Object.keys(catalog.itemDisplayNames).sort()) === JSON.stringify(['en', 'zh-CN']),
+  'data/catalog.json itemDisplayNames must declare exactly the "en" and "zh-CN" locales',
+);
+assertStringMap(catalog.mapDisplayNames['zh-CN'], 'data/catalog.json mapDisplayNames.zh-CN');
+assertStringMap(catalog.itemDisplayNames.en, 'data/catalog.json itemDisplayNames.en');
+assertStringMap(catalog.itemDisplayNames['zh-CN'], 'data/catalog.json itemDisplayNames.zh-CN');
+assertStringMap(catalog.extraDemoAliases, 'data/catalog.json extraDemoAliases');
+
+const expectedCatalogFiles = await buildCatalogOutput();
+for (const [relPath, expectedContent] of Object.entries(expectedCatalogFiles)) {
+  const absPath = path.join(REPO_ROOT, relPath);
+  assert(fs.existsSync(absPath), `Missing generated file: ${relPath}`);
+  assert(
+    fs.readFileSync(absPath, 'utf8') === expectedContent,
+    `Generated display catalog out of date (run pnpm game-data:generate): ${relPath}`,
+  );
+}
+console.log('[ok] Display catalog structure and deterministic generation check passed');
 
 // 3. JSON Schema validation & referential integrity for ALL snapshots (frozen + candidate)
 const ajv = new Ajv2020({ allErrors: true, strict: true });

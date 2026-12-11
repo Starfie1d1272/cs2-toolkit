@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { getMap, resolveSnapshot } from '@cs2-toolkit/game-data';
+import { COMPETITIVE_MAP_IDS } from '../dist/manifest.js';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,8 +16,7 @@ const PACKAGE_ROOT = path.resolve(__dirname, '..');
 export const TOOLCHAIN = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'toolchain.json'), 'utf8'),
 );
-const CONSTANTS = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'constants.json'), 'utf8'));
-export const DEFAULT_COMPETITIVE_MAPS = CONSTANTS.competitiveMapIds;
+export const DEFAULT_COMPETITIVE_MAPS = COMPETITIVE_MAP_IDS;
 
 function assert(condition, message) {
   if (!condition) {

@@ -1,27 +1,20 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  REPO_ROOT,
+  createIsolatedConsumer,
+  createSmokeTempRoot,
+  obtainTarball,
+  parseSmokeArgs,
+  persistTarball,
+  run,
+  runBrowserBundle,
+  runStrictTypecheck,
+} from './lib/smoke-harness.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const PKG_DIR = path.join(ROOT, 'packages', 'game-data');
-
-function run(cmd, args, cwd) {
-  return execFileSync(cmd, args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-}
-
-const args = process.argv.slice(2);
-const skipBuild = args.includes('--skip-build');
-const outDirIdx = args.indexOf('--out-dir');
-const outDirArg = outDirIdx !== -1 ? args[outDirIdx + 1] : null;
+const PKG_DIR = path.join(REPO_ROOT, 'packages', 'game-data');
+const { skipBuild, outDir, tarballsDir } = parseSmokeArgs();
 
 const distEntry = path.join(PKG_DIR, 'dist', 'index.js');
 if (skipBuild) {
@@ -29,69 +22,29 @@ if (skipBuild) {
     throw new Error(`--skip-build specified, but built entrypoint is missing: ${distEntry}`);
   }
 } else {
-  run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], REPO_ROOT);
 }
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-smoke-'));
+const tmpRoot = createSmokeTempRoot('cs2-toolkit-smoke-');
 try {
-  const packOut = run('pnpm', ['pack', '--pack-destination', tmpRoot], PKG_DIR).trim();
-  const tgzFiles = fs.readdirSync(tmpRoot).filter((f) => f.endsWith('.tgz'));
-  if (tgzFiles.length !== 1) {
-    throw new Error(`Expected 1 tarball in ${tmpRoot}, found: ${tgzFiles.join(', ')}`);
-  }
-  const tgzName = tgzFiles[0];
-  const tgzPath = path.join(tmpRoot, tgzName);
-  const tgzBytes = fs.readFileSync(tgzPath);
-  const tgzSha256 = crypto.createHash('sha256').update(tgzBytes).digest('hex');
+  const tarball = obtainTarball({
+    pkgDir: PKG_DIR,
+    destDir: path.join(tmpRoot, 'pack'),
+    tarballsDir,
+    filePrefix: 'cs2-toolkit-game-data-',
+    verifyOptions: {
+      isAllowedEntry: (rel) =>
+        rel === 'package.json' ||
+        rel === 'README.md' ||
+        rel === 'LICENSE-MIT' ||
+        rel === 'LICENSE-APACHE' ||
+        rel.startsWith('dist/'),
+    },
+  });
 
-  const tarList = run('tar', ['-tzf', tgzPath], tmpRoot).trim().split('\n').filter(Boolean);
-  for (const entry of tarList) {
-    const rel = entry.replace(/^package\//, '');
-    const allowed =
-      rel === 'package.json' ||
-      rel === 'README.md' ||
-      rel === 'LICENSE-MIT' ||
-      rel === 'LICENSE-APACHE' ||
-      rel.startsWith('dist/');
-    if (!allowed) {
-      throw new Error(`Unexpected file in tarball: ${entry}`);
-    }
-  }
-  if (
-    !tarList.some((e) => e === 'package/LICENSE-MIT') ||
-    !tarList.some((e) => e === 'package/LICENSE-APACHE')
-  ) {
-    throw new Error('Tarball is missing LICENSE-MIT or LICENSE-APACHE');
-  }
-
-  const consumerDir = path.join(tmpRoot, 'consumer');
-  fs.mkdirSync(consumerDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(consumerDir, 'package.json'),
-    JSON.stringify(
-      {
-        name: 'external-smoke-consumer',
-        private: true,
-        type: 'module',
-      },
-      null,
-      2,
-    ),
-  );
-
-  run(
-    'npm',
-    [
-      'install',
-      '--no-audit',
-      '--no-fund',
-      '--offline',
-      '--cache',
-      path.join(tmpRoot, 'npm-cache'),
-      tgzPath,
-    ],
-    consumerDir,
-  );
+  const consumerDir = createIsolatedConsumer(tmpRoot, [tarball.tgzPath], {
+    name: 'external-smoke-consumer',
+  });
 
   const esmScript = `
 import assert from 'node:assert/strict';
@@ -162,26 +115,8 @@ if (res.status === 'exact' || res.status === 'realtime-fallback') {
   void bonus;
 }
 `;
-  fs.writeFileSync(path.join(consumerDir, 'smoke.ts'), tsConsumer);
-  fs.writeFileSync(
-    path.join(consumerDir, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'NodeNext',
-        moduleResolution: 'NodeNext',
-        strict: true,
-        noEmit: true,
-        skipLibCheck: true,
-      },
-      include: ['smoke.ts'],
-    }),
-  );
-  const tscBin = path.join(ROOT, 'node_modules', '.bin', 'tsc');
-  run(tscBin, ['-p', 'tsconfig.json'], consumerDir);
+  runStrictTypecheck(consumerDir, tsConsumer);
 
-  const esbuildBin = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
-  const bundleOutPath = path.join(consumerDir, 'browser-bundle.js');
   const browserEntry = `
 export {
   resolveSnapshot,
@@ -192,40 +127,20 @@ export {
   getLossBonus,
 } from '@cs2-toolkit/game-data';
 `;
-  fs.writeFileSync(path.join(consumerDir, 'browser-entry.mjs'), browserEntry);
-  run(
-    esbuildBin,
-    [
-      'browser-entry.mjs',
-      '--bundle',
-      '--platform=browser',
-      '--format=esm',
-      '--minify',
-      `--outfile=${bundleOutPath}`,
-    ],
-    consumerDir,
-  );
+  const bundleOutPath = runBrowserBundle(consumerDir, browserEntry);
   const bundleSize = fs.statSync(bundleOutPath).size;
-
-  let persistedTarball = null;
-  if (outDirArg) {
-    const destPath = path.join(path.resolve(ROOT, outDirArg), tgzName);
-    fs.mkdirSync(path.dirname(destPath), { recursive: true });
-    fs.copyFileSync(tgzPath, destPath);
-    persistedTarball = path.relative(ROOT, destPath);
-  }
 
   console.log(
     JSON.stringify(
       {
-        tarball: tgzName,
-        tarballBytes: tgzBytes.length,
-        tarballSha256: tgzSha256,
-        persistedTarball,
+        tarball: tarball.tgzName,
+        tarballBytes: tarball.tarballBytes,
+        tarballSha256: tarball.tarballSha256,
+        persistedTarball: tarballsDir ? null : persistTarball(tarball, outDir),
         esmCheck: esmOut,
         tsTypecheck: 'passed',
         browserBundleBytes: bundleSize,
-        packOutput: packOut.split('\n').pop(),
+        packOutput: tarball.packOutput,
       },
       null,
       2,
