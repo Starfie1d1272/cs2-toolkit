@@ -15,7 +15,7 @@ import {
   resolveRadarSiteBadges,
   type RadarCanvasPlacement,
 } from './geometry.js';
-import { RADAR_PRESENTATION, layerOpacity } from './realtime-presenter.js';
+import { RADAR_PRESENTATION, layerOpacity } from './presentation.js';
 import { cleanTheme, resolveTheme, type RadarTheme, type RadarThemeInput } from './theme.js';
 import type {
   RadarDiagnostic,

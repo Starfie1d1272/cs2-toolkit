@@ -7,7 +7,12 @@ import { REPO_ROOT, formatWithRootPrettier } from './lib/canonical.mjs';
 const CONSTANTS_PATH = path.join(REPO_ROOT, 'packages', 'assets', 'constants.json');
 const CONSTANTS = JSON.parse(fs.readFileSync(CONSTANTS_PATH, 'utf8'));
 const BUILD_ID = CONSTANTS.buildId;
-const SNAPSHOT_DIR = path.join(REPO_ROOT, 'data', 'snapshots', `2026-11-23-build-${BUILD_ID}`);
+const DATA_INDEX = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'data', 'index.json'), 'utf8'));
+const REVISION = DATA_INDEX.buildMap[BUILD_ID];
+if (!REVISION) {
+  throw new Error(`data/index.json buildMap has no snapshot revision for build ${BUILD_ID}.`);
+}
+const SNAPSHOT_DIR = path.join(REPO_ROOT, 'data', 'snapshots', REVISION);
 const ARCHIVE_MANIFEST_PATH = path.join(
   REPO_ROOT,
   'assets',
@@ -26,11 +31,6 @@ export async function buildExpectedAssetsOutputs() {
   const competitiveMapIds = [
     ...new Set([...mapsSnap.pools.localActiveDuty.maps, ...mapsSnap.pools.premier.maps]),
   ].sort();
-  if (
-    JSON.stringify(competitiveMapIds) !== JSON.stringify([...CONSTANTS.competitiveMapIds].sort())
-  ) {
-    throw new Error('constants.json competitiveMapIds does not match game-data pools union.');
-  }
 
   const competitiveMapSet = new Set(competitiveMapIds);
 

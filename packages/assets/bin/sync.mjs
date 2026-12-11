@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateAssetsManifest } from '../dist/validate-manifest.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_FILES_ROOT = path.resolve(__dirname, '..', 'files');
@@ -91,10 +92,7 @@ export function syncAssets({
     throw new Error(`Source runtime manifest not found: ${manifestPath}`);
   }
 
-  const sourceManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  if (!Array.isArray(sourceManifest.maps) || !Array.isArray(sourceManifest.icons)) {
-    throw new Error('Invalid source manifest.json: expected maps and icons arrays.');
-  }
+  const sourceManifest = validateAssetsManifest(JSON.parse(fs.readFileSync(manifestPath, 'utf8')));
 
   if (sourceManifest.profile === 'radar' && profile === 'competitive') {
     throw new Error(

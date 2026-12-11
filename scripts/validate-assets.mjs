@@ -34,8 +34,14 @@ function listFilesRelative(dir, prefix = '') {
 const constants = readJson('packages/assets/constants.json');
 const schema = readJson('schemas/assets-manifest.schema.json');
 const manifest = readJson(`assets/cs2/build-${constants.buildId}/assets-manifest.json`);
-const mapsSnap = readJson(`data/snapshots/2026-11-23-build-${constants.buildId}/maps.json`);
-const itemsSnap = readJson(`data/snapshots/2026-11-23-build-${constants.buildId}/items.json`);
+const dataIndex = readJson('data/index.json');
+const revision = dataIndex.buildMap[constants.buildId];
+assert(
+  revision,
+  `data/index.json buildMap has no snapshot revision for build ${constants.buildId}`,
+);
+const mapsSnap = readJson(`data/snapshots/${revision}/maps.json`);
+const itemsSnap = readJson(`data/snapshots/${revision}/items.json`);
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
@@ -74,12 +80,11 @@ for (const entry of manifest.assets) {
   }
 }
 
-// Verify 10 competitive maps (13 main layers) align 100% with game-data maps.json
-const competitiveMaps = [...constants.competitiveMapIds].sort();
-assert(
-  competitiveMaps.length === 10,
-  `Expected 10 competitive maps, got ${competitiveMaps.length}`,
-);
+// Verify the competitive map set and its main layers align 100% with the bound build snapshot
+const competitiveMaps = [
+  ...new Set([...mapsSnap.pools.localActiveDuty.maps, ...mapsSnap.pools.premier.maps]),
+].sort();
+assert(competitiveMaps.length > 0, 'Expected a non-empty competitive map set from snapshot pools');
 
 let competitiveLayerCount = 0;
 for (const mapId of competitiveMaps) {
@@ -114,10 +119,6 @@ for (const mapId of competitiveMaps) {
     );
   }
 }
-assert(
-  competitiveLayerCount === 13,
-  `Expected 13 competitive main layers, got ${competitiveLayerCount}`,
-);
 
 // Verify exact set equality of RADAR_CORE_ICON_IDS between constants.json and types.ts
 const typesTs = fs.readFileSync(

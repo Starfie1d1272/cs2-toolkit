@@ -1,30 +1,24 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import {
+  REPO_ROOT,
+  assertWorkspaceRangePreserved,
+  createIsolatedConsumer,
+  createSmokeTempRoot,
+  obtainTarball,
+  parseSmokeArgs,
+  persistTarball,
+  run,
+  runBrowserBundle,
+  runStrictTypecheck,
+} from './lib/smoke-harness.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const GAME_DATA_DIR = path.join(ROOT, 'packages', 'game-data');
-const ASSETS_DIR = path.join(ROOT, 'packages', 'assets');
-const RADAR_DIR = path.join(ROOT, 'packages', 'radar');
-
-function run(cmd, args, cwd) {
-  return execFileSync(cmd, args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-}
-
-const args = process.argv.slice(2);
-const skipBuild = args.includes('--skip-build');
-const outDirIdx = args.indexOf('--out-dir');
-const outDirArg = outDirIdx !== -1 ? args[outDirIdx + 1] : null;
+const GAME_DATA_DIR = path.join(REPO_ROOT, 'packages', 'game-data');
+const ASSETS_DIR = path.join(REPO_ROOT, 'packages', 'assets');
+const RADAR_DIR = path.join(REPO_ROOT, 'packages', 'radar');
+const { skipBuild, outDir, tarballsDir } = parseSmokeArgs();
 
 const distEntry = path.join(RADAR_DIR, 'dist', 'index.js');
 if (skipBuild) {
@@ -32,119 +26,77 @@ if (skipBuild) {
     throw new Error(`--skip-build specified, but built entrypoint is missing: ${distEntry}`);
   }
 } else {
-  run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], ROOT);
-  run('pnpm', ['--filter', '@cs2-toolkit/assets', 'build'], ROOT);
-  run('pnpm', ['--filter', '@cs2-toolkit/radar', 'build'], ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/game-data', 'build'], REPO_ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/assets', 'build'], REPO_ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/radar', 'build'], REPO_ROOT);
 }
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-radar-smoke-'));
+const tmpRoot = createSmokeTempRoot('cs2-toolkit-radar-smoke-');
 try {
-  run('pnpm', ['pack', '--pack-destination', tmpRoot], GAME_DATA_DIR);
-  run('pnpm', ['pack', '--pack-destination', tmpRoot], ASSETS_DIR);
-  const packOut = run('pnpm', ['pack', '--pack-destination', tmpRoot], RADAR_DIR).trim();
+  const gameDataTarball = obtainTarball({
+    pkgDir: GAME_DATA_DIR,
+    destDir: path.join(tmpRoot, 'game-data-pack'),
+    tarballsDir,
+    filePrefix: 'cs2-toolkit-game-data-',
+    verifyOptions: {
+      isAllowedEntry: (rel) =>
+        rel === 'package.json' ||
+        rel === 'README.md' ||
+        rel === 'LICENSE-MIT' ||
+        rel === 'LICENSE-APACHE' ||
+        rel.startsWith('dist/'),
+    },
+  });
 
-  const tgzFiles = fs.readdirSync(tmpRoot).filter((f) => f.endsWith('.tgz'));
-  const gameDataTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-game-data-'));
-  const assetsTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-assets-'));
-  const radarTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-radar-'));
-  if (!gameDataTgz || !assetsTgz || !radarTgz) {
-    throw new Error(
-      `Expected game-data, assets, and radar tarballs in ${tmpRoot}, found: ${tgzFiles.join(', ')}`,
-    );
-  }
+  const assetsTarball = obtainTarball({
+    pkgDir: ASSETS_DIR,
+    destDir: path.join(tmpRoot, 'assets-pack'),
+    tarballsDir,
+    filePrefix: 'cs2-toolkit-assets-',
+    verifyOptions: {
+      isAllowedEntry: (rel) =>
+        rel === 'package.json' ||
+        rel === 'constants.json' ||
+        rel === 'README.md' ||
+        rel === 'LICENSE-MIT' ||
+        rel === 'LICENSE-APACHE' ||
+        rel === 'ASSETS-NOTICE.md' ||
+        rel.startsWith('dist/') ||
+        rel.startsWith('bin/') ||
+        rel.startsWith('files/'),
+    },
+  });
 
-  const gameDataTgzPath = path.join(tmpRoot, gameDataTgz);
-  const assetsTgzPath = path.join(tmpRoot, assetsTgz);
-  const radarTgzPath = path.join(tmpRoot, radarTgz);
-  const radarTgzBytes = fs.readFileSync(radarTgzPath);
-  const radarTgzSha256 = crypto.createHash('sha256').update(radarTgzBytes).digest('hex');
+  const radarTarball = obtainTarball({
+    pkgDir: RADAR_DIR,
+    destDir: path.join(tmpRoot, 'radar-pack'),
+    tarballsDir,
+    filePrefix: 'cs2-toolkit-radar-',
+    verifyOptions: {
+      isAllowedEntry: (rel) =>
+        rel === 'package.json' ||
+        rel === 'README.md' ||
+        rel === 'LICENSE-MIT' ||
+        rel === 'LICENSE-APACHE' ||
+        rel === 'THIRD-PARTY-NOTICES.md' ||
+        rel.startsWith('dist/'),
+      forbiddenEntryPattern: /\.(png|jpg|jpeg|webp|svg|woff2?|ttf)$/i,
+      requiredEntries: [
+        'package/THIRD-PARTY-NOTICES.md',
+        'package/dist/index.js',
+        'package/dist/geometry.js',
+        'package/dist/react.js',
+      ],
+    },
+  });
 
-  const tarList = run('tar', ['-tzf', radarTgzPath], tmpRoot).trim().split('\n').filter(Boolean);
-  for (const entry of tarList) {
-    const rel = entry.replace(/^package\//, '');
-    const allowed =
-      rel === 'package.json' ||
-      rel === 'README.md' ||
-      rel === 'LICENSE-MIT' ||
-      rel === 'LICENSE-APACHE' ||
-      rel === 'THIRD-PARTY-NOTICES.md' ||
-      rel.startsWith('dist/');
-    if (!allowed) {
-      throw new Error(`Unexpected file in tarball: ${entry}`);
-    }
-    if (/\.(png|jpg|jpeg|webp|svg|woff2?|ttf)$/i.test(rel)) {
-      throw new Error(`Binary/font asset is forbidden in @cs2-toolkit/radar: ${entry}`);
-    }
-  }
-  for (const required of [
-    'package/LICENSE-MIT',
-    'package/LICENSE-APACHE',
-    'package/THIRD-PARTY-NOTICES.md',
-    'package/dist/index.js',
-    'package/dist/geometry.js',
-    'package/dist/react.js',
-  ]) {
-    if (!tarList.includes(required)) {
-      throw new Error(`Tarball is missing ${required}`);
-    }
-  }
-
-  const sourcePkg = JSON.parse(fs.readFileSync(path.join(RADAR_DIR, 'package.json'), 'utf8'));
-  const packedPkg = JSON.parse(
-    run('tar', ['-xOzf', radarTgzPath, 'package/package.json'], tmpRoot),
-  );
-  const sourceGameDataSpec = sourcePkg.dependencies?.['@cs2-toolkit/game-data'];
-  if (
-    typeof sourceGameDataSpec !== 'string' ||
-    !/^workspace:\^\d+\.\d+\.\d+$/.test(sourceGameDataSpec)
-  ) {
-    throw new Error(
-      `Expected explicit caret workspace range for @cs2-toolkit/game-data in source package.json, got: ${sourceGameDataSpec}`,
-    );
-  }
-  const expectedPackedRange = sourceGameDataSpec.slice('workspace:'.length);
-  for (const [dep, spec] of Object.entries(packedPkg.dependencies ?? {})) {
-    if (typeof spec === 'string' && spec.startsWith('workspace:')) {
-      throw new Error(`Tarball package.json leaked workspace protocol for ${dep}: ${spec}`);
-    }
-  }
-  const packedGameDataSpec = packedPkg.dependencies?.['@cs2-toolkit/game-data'];
-  if (packedGameDataSpec !== expectedPackedRange) {
-    throw new Error(
-      `Expected packed @cs2-toolkit/game-data range "${expectedPackedRange}", got: ${packedGameDataSpec}`,
-    );
-  }
-
-  const consumerDir = path.join(tmpRoot, 'consumer');
-  fs.mkdirSync(consumerDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(consumerDir, 'package.json'),
-    JSON.stringify(
-      {
-        name: 'external-radar-smoke-consumer',
-        private: true,
-        type: 'module',
-      },
-      null,
-      2,
-    ),
-  );
+  assertWorkspaceRangePreserved(RADAR_DIR, radarTarball.packedPackage, '@cs2-toolkit/game-data');
 
   // Install all 3 tarballs without react to prove . and ./geometry have zero hard React dependency.
-  run(
-    'npm',
-    [
-      'install',
-      '--no-audit',
-      '--no-fund',
-      '--offline',
-      '--cache',
-      path.join(tmpRoot, 'npm-cache'),
-      gameDataTgzPath,
-      assetsTgzPath,
-      radarTgzPath,
-    ],
-    consumerDir,
+  const consumerDir = createIsolatedConsumer(
+    tmpRoot,
+    [gameDataTarball.tgzPath, assetsTarball.tgzPath, radarTarball.tgzPath],
+    { name: 'external-radar-smoke-consumer' },
   );
 
   const esmScript = `
@@ -291,27 +243,49 @@ void RealtimePresenter;
 void ReplaySampler;
 type _Check = [RadarAssetProvider, RadarDiagnostic, RadarMapInfo, RadarRenderState, RadarStatus];
 `;
-  fs.writeFileSync(path.join(consumerDir, 'smoke.ts'), tsConsumer);
-  fs.writeFileSync(
-    path.join(consumerDir, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'NodeNext',
-        moduleResolution: 'NodeNext',
-        lib: ['ES2022', 'DOM'],
-        strict: true,
-        noEmit: true,
-        skipLibCheck: true,
-      },
-      include: ['smoke.ts'],
-    }),
-  );
-  const tscBin = path.join(ROOT, 'node_modules', '.bin', 'tsc');
-  run(tscBin, ['-p', 'tsconfig.json'], consumerDir);
+  runStrictTypecheck(consumerDir, tsConsumer);
 
-  const esbuildBin = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
-  const bundleOutPath = path.join(consumerDir, 'browser-bundle.js');
+  // Standalone consumer: game-data + radar only, proving radar needs neither assets nor react.
+  const standaloneDir = createIsolatedConsumer(
+    path.join(tmpRoot, 'standalone'),
+    [gameDataTarball.tgzPath, radarTarball.tgzPath],
+    { name: 'external-radar-standalone-smoke-consumer' },
+  );
+
+  const standaloneScript = `
+import assert from 'node:assert/strict';
+import { getLatestSnapshot, getMap } from '@cs2-toolkit/game-data';
+import { createRadarMapInfo, sampleReplayState } from '@cs2-toolkit/radar';
+import {
+  resolveRadarCanvasPlacement,
+  worldToCanvasPoint,
+} from '@cs2-toolkit/radar/geometry';
+
+await assert.rejects(() => import('@cs2-toolkit/assets'));
+await assert.rejects(() => import('react'));
+
+const snap = getLatestSnapshot();
+const nukeDef = getMap(snap, 'de_nuke');
+assert.ok(nukeDef);
+
+const mapInfo = createRadarMapInfo(nukeDef);
+const replayState = sampleReplayState({ mapId: 'de_nuke', mapInfo, samples: [] }, 0);
+assert.equal(replayState.mapId, 'de_nuke');
+
+const placement = resolveRadarCanvasPlacement(
+  'de_nuke',
+  'default',
+  'clean',
+  undefined,
+  nukeDef.calibration.calibrationSha256,
+);
+assert.ok(placement);
+assert.equal(typeof worldToCanvasPoint, 'function');
+console.log('ESM standalone radar check passed (no assets, no react)');
+`;
+  fs.writeFileSync(path.join(standaloneDir, 'smoke.mjs'), standaloneScript);
+  const standaloneOut = run(process.execPath, ['smoke.mjs'], standaloneDir).trim();
+
   const browserEntry = `
 export {
   RealtimePresenter,
@@ -323,42 +297,23 @@ export {
   sampleReplayState,
 } from '@cs2-toolkit/radar';
 `;
-  fs.writeFileSync(path.join(consumerDir, 'browser-entry.mjs'), browserEntry);
-  run(
-    esbuildBin,
-    [
-      'browser-entry.mjs',
-      '--bundle',
-      '--platform=browser',
-      '--format=esm',
-      '--minify',
-      `--outfile=${bundleOutPath}`,
-    ],
-    consumerDir,
-  );
+  const bundleOutPath = runBrowserBundle(consumerDir, browserEntry);
   const bundleBytes = fs.readFileSync(bundleOutPath);
   const bundleGzipBytes = zlib.gzipSync(bundleBytes).length;
-
-  let persistedTarball = null;
-  if (outDirArg) {
-    const destPath = path.join(path.resolve(ROOT, outDirArg), radarTgz);
-    fs.mkdirSync(path.dirname(destPath), { recursive: true });
-    fs.copyFileSync(radarTgzPath, destPath);
-    persistedTarball = path.relative(ROOT, destPath);
-  }
 
   console.log(
     JSON.stringify(
       {
-        tarball: radarTgz,
-        tarballBytes: radarTgzBytes.length,
-        tarballSha256: radarTgzSha256,
-        persistedTarball,
+        tarball: radarTarball.tgzName,
+        tarballBytes: radarTarball.tarballBytes,
+        tarballSha256: radarTarball.tarballSha256,
+        persistedTarball: tarballsDir ? null : persistTarball(radarTarball, outDir),
         esmCheck: esmOut,
+        standaloneCheck: standaloneOut,
         tsTypecheck: 'passed (3-package zero-cast)',
         browserBundleBytes: bundleBytes.length,
         browserBundleGzipBytes: bundleGzipBytes,
-        packOutput: packOut.split('\n').pop(),
+        packOutput: radarTarball.packOutput,
       },
       null,
       2,

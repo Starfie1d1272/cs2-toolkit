@@ -33,7 +33,7 @@
 | **`cs2-headless-observer`**        | GOTV 实时采集原生运行时            | 保持 `AGPL-3.0` + Steamworks 例外                                      | 保持独立仓库（原生 DLL 与 Steamworks 生命周期独立）                                                         |
 | **`cs2-c4-damage`**                | 独立 C4 伤害预测库                 | 保持 `Apache-2.0` 归档                                                 | **正式退役**（官方字段已满足需求，不迁入 toolkit）                                                          |
 
-> 注：`@cs2dak/tournament` 目前仅在公共包清单中登记，暂不列入本次迁移任务，未来有明确独立复用需求时再评估。
+> 注：各下游仓库的实时迁移进度、版本锁版与验收状态统一在中央 [`spec/BACKLOG.md`](../spec/BACKLOG.md) 维护，本规格书不再重复登记。
 
 ---
 
@@ -167,7 +167,7 @@ cs2-toolkit/
 
 - **避开 GitHub Actions `paths` 陷阱**：不对必需检查使用 workflow 级 `paths` 过滤（被跳过的 workflow 会永久停在 Pending 并阻塞 PR 合并）。
 - **按依赖影响范围执行**：通过统一入口计算变更影响面（例如修改 `data/*.json` 时，必须同时触发 Schema 校验、TS 测试，以及未来依赖该 JSON 生成的 Rust 验证）。
-- **当前 `Gatekeeper` CI 检查项**：统一通过 `pnpm check` 执行格式检查（`prettier --check`）、`game-data` 与 `assets` 确定性生成/Schema/哈希不可变校验、各已落地包的 TypeScript 构建与单元测试，以及 `pnpm pack` 独立消费者冒烟测试（Node.js ESM、TS 类型解析与浏览器 bundler）。
+- **当前 `Gatekeeper` CI 检查项**：统一通过 `pnpm check` 执行格式检查（`prettier --check`）、`game-data` 与 `assets` 确定性生成/Schema/哈希不可变校验、全量包的 TypeScript 构建与单元测试，以及统一入口 `pnpm smoke`（每个包只 `pnpm pack` 一次，再在各自独立的临时消费者目录中完成 Node.js ESM、TS 类型解析与浏览器 bundler 冒烟）。
 
 ### 7.3 跨仓库迁移 7 步闭环
 
@@ -183,19 +183,12 @@ cs2-toolkit/
 
 ---
 
-## 8. 依赖驱动路线图与弹性验收标准
+## 8. 跨仓库进度与事实源
 
-> **事实源约定**：各包当前发布版本以 npm 与 GitHub Releases 为准，各下游消费仓锁定的实际版本以对应仓库的 `package.json` 与 lockfile 为准；本表仅记录架构里程碑与验收状态，不再重复维护实时版本号台账。
+本规格书只保留**长期架构边界与数据契约**；施工台账、Track 进度与下游锁版状态不再在此维护。
 
-各 Track 按**实际依赖关系**并行推进，互不强行阻塞：
-
-| Track                                 | 范围                                                                                                                                                                                                                         | 前置依赖                     | 验收与停止标准（Exit Criteria）                                                                                                                                                         |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Track 0：退役与清理**               | 正式退役 `cs2-c4-damage`；盘点现有公开包清单                                                                                                                                                                                 | **无**（不阻塞 Track 1）     | **已完成**：Mizar 已切换官方 `health_c4_preview` 并删除旧 C4 预测链路；`cs2-c4-damage` 保留 npm 历史版本并归档                                                                          |
-| **Track 1：`game-data`（P0）**        | 落地 `data/`、`schemas/` 与 `packages/game-data/`；实现三轴版本化快照、武器/地图元数据、官方中英文名称与经济常数（见 [track-1-game-data-design.md](./docs/track-1-game-data-design.md)）                                     | 仓库初始化完成               | **已完成**：四个消费仓（Mizar #1068 / #1125、RoundSense #25 / #40、RivalHub、DAK）均已接入并删除旧数据表；后续进入 `1.0.0` 前需补齐一次真实双快照演进验证                               |
-| **Track 2：`assets` & `radar`（P1）** | 落地 `@cs2-toolkit/assets` 与 `@cs2-toolkit/radar`（见 [track-2-radar-design.md](./docs/track-2-radar-design.md)），并已反哺回放表现配置、C4 终态与自定义 URL 素材绑定等公共能力                                             | Track 1（已完成）            | **代码迁移闭环已完成**：Mizar（#1069 / #1122）、RivalHub（#1606）与 DAK（2E 源码消费迁移）均已接入共享素材与雷达包；DAK Windows Studio 实机打包与 RivalHub 网页 2D 复盘验收仍在持续推进 |
-| **Track 3a：`gsi`（P1）**             | **已完成**：落地零外部依赖、仅 `.` 与 `./node` 双入口的 `@cs2-toolkit/gsi`（见 [tracks-3-5-and-dak-audit.md](./docs/tracks-3-5-and-dak-audit.md) §3）；原 Track 5 改道的 Node/TS Steam 发现与 CFG 冲突检测按后续独立需求评估 | **无**（已完成）             | **已完成**：通过跨视角 Golden Fixtures 与浏览器零 `node:*` 冒烟校验（toolkit #17 / #18），Mizar（PR #1072）与 RoundSense（PR #30）完成迁移并删旧代码                                    |
-| **Track 3b：`economy`（P1）**         | **已调研收敛，暂缓独立发包**（见 [tracks-3-5-and-dak-audit.md](./docs/tracks-3-5-and-dak-audit.md) §4）：267 场 + 12 场 `.dem` 实证连败降档 `max(0, L - 1)`；先由 RoundSense 内部解耦 `src/mechanics/`                       | Track 1（已完成）            | 仅在出现**第 2 个真实消费者**（如 Mizar 下回合保底现金条或 DAK What-if 反事实复盘）时抽取 `@cs2-toolkit/economy`                                                                        |
-| **Track 3c：`stats`（P1）**           | 落地零运行时依赖的 `@cs2-toolkit/stats`，覆盖冻结回合经济事实、选手表现聚合与 v1 Performance Projection                                                                                                                      | 冻结的回合与选手表现事实输入 | **Toolkit 包实现与独立消费者冒烟已完成**；下游真实集成、删除重复实现与回归仍按 §7.3 闭环推进                                                                                            |
-| **Track 4：`crates/spatial`（P2）**   | **No-Go Rust · 改道 DAK 专项**（见 [tracks-3-5-and-dak-audit.md](./docs/tracks-3-5-and-dak-audit.md) §5 & §7.2）：DAK 非 Tauri 宿主且尚无基线；改在 DAK 内先修 2 个正确性 Bug → B0 实测基线 → B1 扁平 TypedArray 纯 TS 优化  | **DAK 专项 B0/B1 实测门禁**  | 仅当 B1 后仍存在显著绝对等待卡顿、接口不污染边界且端到端净收益 ≥2–3× 时评估最小 Rust 原型；否则**正式取消 `crates/spatial`**                                                            |
-| **Track 5：`crates/desktop`（P2）**   | **已审计正式取消**（见 [tracks-3-5-and-dak-audit.md](./docs/tracks-3-5-and-dak-audit.md) §6）：两仓 `src-tauri` Rust 重合仅 90–150 行，Steam 发现与 GSI CFG 在 Rust 侧为 0 行                                                | **已完成审计结案**           | **正式取消 `crates/desktop`**（不引入 Rust Workspace / Windows CI）；Steam/VDF 发现与 CFG 冲突检测改道 Node/TS 评估，双仓原生壳按领域 Issues 各自轻量演进                               |
+- **跨仓实时进度**：统一见中央 [`spec/BACKLOG.md`](../spec/BACKLOG.md)。
+- **本包发布版本**：以 npm 与 GitHub Releases 为准。
+- **下游锁定版本**：以各消费仓自己的 `package.json` 与 lockfile 为准。
+- **已结案决策**（不再随进度更新）：`cs2-c4-damage` 正式退役；桌面 Rust 层（`crates/desktop`）审计后正式取消；空间计算 Rust 化改道下游专项实测门禁（见 §6.2）；`economy` 仅在出现第 2 个真实消费者时按需抽取。
+- **历史设计与审计记录**：保留在 [`docs/`](./docs/)（`track-1-game-data-design.md`、`track-2-radar-design.md`、`tracks-3-5-and-dak-audit.md`），作为决策背景而非进度事实源。

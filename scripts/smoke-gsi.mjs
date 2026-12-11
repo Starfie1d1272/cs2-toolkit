@@ -1,28 +1,22 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import {
+  REPO_ROOT,
+  assertNoNodeBuiltinImports,
+  createIsolatedConsumer,
+  createSmokeTempRoot,
+  obtainTarball,
+  parseSmokeArgs,
+  persistTarball,
+  run,
+  runBrowserBundle,
+  runStrictTypecheck,
+} from './lib/smoke-harness.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const GSI_DIR = path.join(ROOT, 'packages', 'gsi');
-
-function run(cmd, args, cwd) {
-  return execFileSync(cmd, args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-}
-
-const args = process.argv.slice(2);
-const skipBuild = args.includes('--skip-build');
-const outDirIdx = args.indexOf('--out-dir');
-const outDirArg = outDirIdx !== -1 ? args[outDirIdx + 1] : null;
+const GSI_DIR = path.join(REPO_ROOT, 'packages', 'gsi');
+const { skipBuild, outDir, tarballsDir } = parseSmokeArgs();
 
 const distEntry = path.join(GSI_DIR, 'dist', 'index.js');
 const distNodeEntry = path.join(GSI_DIR, 'dist', 'node.js');
@@ -33,76 +27,35 @@ if (skipBuild) {
     );
   }
 } else {
-  run('pnpm', ['--filter', '@cs2-toolkit/gsi', 'build'], ROOT);
+  run('pnpm', ['--filter', '@cs2-toolkit/gsi', 'build'], REPO_ROOT);
 }
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cs2-toolkit-gsi-smoke-'));
+const tmpRoot = createSmokeTempRoot('cs2-toolkit-gsi-smoke-');
 try {
-  const packOut = run('pnpm', ['pack', '--pack-destination', tmpRoot], GSI_DIR).trim();
-  const tgzFiles = fs.readdirSync(tmpRoot).filter((f) => f.endsWith('.tgz'));
-  const gsiTgz = tgzFiles.find((f) => f.startsWith('cs2-toolkit-gsi-'));
-  if (!gsiTgz) {
-    throw new Error(`Expected cs2-toolkit-gsi-*.tgz in ${tmpRoot}, found: ${tgzFiles.join(', ')}`);
-  }
+  const tarball = obtainTarball({
+    pkgDir: GSI_DIR,
+    destDir: path.join(tmpRoot, 'pack'),
+    tarballsDir,
+    filePrefix: 'cs2-toolkit-gsi-',
+    verifyOptions: {
+      isAllowedEntry: (rel) =>
+        rel === 'package.json' ||
+        rel === 'README.md' ||
+        rel === 'LICENSE-MIT' ||
+        rel === 'LICENSE-APACHE' ||
+        rel.startsWith('dist/'),
+      requiredEntries: [
+        'package/dist/index.js',
+        'package/dist/index.d.ts',
+        'package/dist/node.js',
+        'package/dist/node.d.ts',
+      ],
+    },
+  });
 
-  const gsiTgzPath = path.join(tmpRoot, gsiTgz);
-  const gsiTgzBytes = fs.readFileSync(gsiTgzPath);
-  const gsiTgzSha256 = crypto.createHash('sha256').update(gsiTgzBytes).digest('hex');
-
-  const tarList = run('tar', ['-tzf', gsiTgzPath], tmpRoot).trim().split('\n').filter(Boolean);
-  for (const entry of tarList) {
-    const rel = entry.replace(/^package\//, '');
-    const allowed =
-      rel === 'package.json' ||
-      rel === 'README.md' ||
-      rel === 'LICENSE-MIT' ||
-      rel === 'LICENSE-APACHE' ||
-      rel.startsWith('dist/');
-    if (!allowed) {
-      throw new Error(`Unexpected file in tarball: ${entry}`);
-    }
-  }
-  for (const required of [
-    'package/LICENSE-MIT',
-    'package/LICENSE-APACHE',
-    'package/dist/index.js',
-    'package/dist/index.d.ts',
-    'package/dist/node.js',
-    'package/dist/node.d.ts',
-  ]) {
-    if (!tarList.includes(required)) {
-      throw new Error(`Tarball is missing ${required}`);
-    }
-  }
-
-  const consumerDir = path.join(tmpRoot, 'consumer');
-  fs.mkdirSync(consumerDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(consumerDir, 'package.json'),
-    JSON.stringify(
-      {
-        name: 'external-gsi-smoke-consumer',
-        private: true,
-        type: 'module',
-      },
-      null,
-      2,
-    ),
-  );
-
-  run(
-    'npm',
-    [
-      'install',
-      '--no-audit',
-      '--no-fund',
-      '--offline',
-      '--cache',
-      path.join(tmpRoot, 'npm-cache'),
-      gsiTgzPath,
-    ],
-    consumerDir,
-  );
+  const consumerDir = createIsolatedConsumer(tmpRoot, [tarball.tgzPath], {
+    name: 'external-gsi-smoke-consumer',
+  });
 
   const esmScript = `
 import assert from 'node:assert/strict';
@@ -212,29 +165,9 @@ void clean;
 void OBSERVER_COMPONENTS;
 type _Check = [GsiCoverage, GsiDiagnostic, GsiPayload];
 `;
-  fs.writeFileSync(path.join(consumerDir, 'smoke.ts'), tsConsumer);
-  fs.writeFileSync(
-    path.join(consumerDir, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'NodeNext',
-        moduleResolution: 'NodeNext',
-        lib: ['ES2022', 'DOM'],
-        types: [],
-        strict: true,
-        noEmit: true,
-        skipLibCheck: false,
-      },
-      include: ['smoke.ts'],
-    }),
-  );
-  const tscBin = path.join(ROOT, 'node_modules', '.bin', 'tsc');
-  run(tscBin, ['-p', 'tsconfig.json'], consumerDir);
+  runStrictTypecheck(consumerDir, tsConsumer, { types: [], skipLibCheck: false });
 
   // Browser bundle check via esbuild: zero node:* references
-  const esbuildBin = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
-  const bundleOutPath = path.join(consumerDir, 'browser-bundle.js');
   const browserEntry = `
 export {
   OBSERVER_COMPONENTS,
@@ -246,46 +179,23 @@ export {
   toPlayerView,
 } from '@cs2-toolkit/gsi';
 `;
-  fs.writeFileSync(path.join(consumerDir, 'browser-entry.mjs'), browserEntry);
-  run(
-    esbuildBin,
-    [
-      'browser-entry.mjs',
-      '--bundle',
-      '--platform=browser',
-      '--format=esm',
-      '--minify',
-      `--outfile=${bundleOutPath}`,
-    ],
-    consumerDir,
-  );
-  const bundleText = fs.readFileSync(bundleOutPath, 'utf8');
-  if (/node:[a-z]+/i.test(bundleText)) {
-    throw new Error('Browser bundle of @cs2-toolkit/gsi contains forbidden node:* reference');
-  }
+  const bundleOutPath = runBrowserBundle(consumerDir, browserEntry);
+  const bundleText = assertNoNodeBuiltinImports(bundleOutPath, '@cs2-toolkit/gsi');
   const bundleBytes = Buffer.byteLength(bundleText, 'utf8');
   const bundleGzipBytes = zlib.gzipSync(bundleText).length;
-
-  let persistedTarball = null;
-  if (outDirArg) {
-    const destPath = path.join(path.resolve(ROOT, outDirArg), gsiTgz);
-    fs.mkdirSync(path.dirname(destPath), { recursive: true });
-    fs.copyFileSync(gsiTgzPath, destPath);
-    persistedTarball = path.relative(ROOT, destPath);
-  }
 
   console.log(
     JSON.stringify(
       {
-        tarball: gsiTgz,
-        tarballBytes: gsiTgzBytes.length,
-        tarballSha256: gsiTgzSha256,
-        persistedTarball,
+        tarball: tarball.tgzName,
+        tarballBytes: tarball.tarballBytes,
+        tarballSha256: tarball.tarballSha256,
+        persistedTarball: tarballsDir ? null : persistTarball(tarball, outDir),
         esmCheck: esmOut,
         tsTypecheck: 'passed (zero-node browser types)',
         browserBundleBytes: bundleBytes,
         browserBundleGzipBytes: bundleGzipBytes,
-        packOutput: packOut.split('\n').pop(),
+        packOutput: tarball.packOutput,
       },
       null,
       2,
