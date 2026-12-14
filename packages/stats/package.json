@@ -31,10 +31,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./schemas/performance-projection-v1.schema.json": "./schemas/performance-projection-v1.schema.json",
+    "./schemas/map-round-facts.schema.json": "./schemas/map-round-facts.schema.json"
   },
   "files": [
     "dist",
+    "schemas",
+    "CONTRACT.md",
     "README.md",
     "LICENSE-MIT",
     "LICENSE-APACHE"

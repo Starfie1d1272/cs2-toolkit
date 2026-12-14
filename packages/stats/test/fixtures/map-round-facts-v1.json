@@ -1,0 +1,1684 @@
+{
+  "description": "Minimal cross-language golden fixture for MapRoundFacts, collectRoundStats(), and aggregateMapStats(). Covers pistol, R2 conversion/break, economyVsFull, ecoSemiUpset, omitted vs present manAdvantage, and swapped teamA/teamB slots across maps.",
+  "maps": [
+    {
+      "semanticProfile": "match-facts/1",
+      "analysisVersion": "demo-parser/1",
+      "mapKey": "golden-match-1:de_mirage",
+      "matchKey": "golden-match-1",
+      "mapName": "de_mirage",
+      "teamEntityKeys": {
+        "teamA": "team-alpha",
+        "teamB": "team-beta"
+      },
+      "rounds": [
+        {
+          "roundNumber": 1,
+          "teamAEconomy": "pistol",
+          "teamBEconomy": "pistol",
+          "winnerTeamKey": "teamA",
+          "winnerSide": "t"
+        },
+        {
+          "roundNumber": 2,
+          "teamAEconomy": "full",
+          "teamBEconomy": "eco",
+          "winnerTeamKey": "teamA",
+          "winnerSide": "t"
+        },
+        {
+          "roundNumber": 3,
+          "teamAEconomy": "full",
+          "teamBEconomy": "semi",
+          "winnerTeamKey": "teamB",
+          "winnerSide": "ct"
+        }
+      ]
+    },
+    {
+      "semanticProfile": "match-facts/1",
+      "analysisVersion": "demo-parser/1",
+      "mapKey": "golden-match-1:de_inferno",
+      "matchKey": "golden-match-1",
+      "mapName": "de_inferno",
+      "teamEntityKeys": {
+        "teamA": "team-beta",
+        "teamB": "team-alpha"
+      },
+      "rounds": [
+        {
+          "roundNumber": 1,
+          "teamAEconomy": "pistol",
+          "teamBEconomy": "pistol",
+          "winnerTeamKey": "teamB",
+          "winnerSide": "ct"
+        },
+        {
+          "roundNumber": 2,
+          "teamAEconomy": "force",
+          "teamBEconomy": "full",
+          "winnerTeamKey": "teamA",
+          "winnerSide": "t"
+        }
+      ],
+      "manAdvantage": {
+        "teamA": {
+          "5v4": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "4v5": {
+            "opportunities": 2,
+            "wins": 0
+          },
+          "5v3": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "3v5": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "teamB": {
+          "5v4": {
+            "opportunities": 2,
+            "wins": 2
+          },
+          "4v5": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "5v3": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "3v5": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        }
+      }
+    }
+  ],
+  "expectedFirstMapRoundStats": {
+    "roundCount": 3,
+    "sideWins": {
+      "t": {
+        "opportunities": 3,
+        "wins": 2
+      },
+      "ct": {
+        "opportunities": 3,
+        "wins": 1
+      }
+    },
+    "sideWinRates": {
+      "t": {
+        "numerator": 2,
+        "denominator": 3,
+        "value": 0.6666666666666666
+      },
+      "ct": {
+        "numerator": 1,
+        "denominator": 3,
+        "value": 0.3333333333333333
+      }
+    },
+    "teams": {
+      "teamA": {
+        "rounds": 3,
+        "roundWins": 2,
+        "roundWinRate": {
+          "numerator": 2,
+          "denominator": 3,
+          "value": 0.6666666666666666
+        },
+        "sideWins": {
+          "t": {
+            "opportunities": 3,
+            "wins": 2
+          },
+          "ct": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "sideWinRates": {
+          "t": {
+            "numerator": 2,
+            "denominator": 3,
+            "value": 0.6666666666666666
+          },
+          "ct": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "pistol": {
+          "opportunities": 1,
+          "wins": 1
+        },
+        "pistolWinRate": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1
+        },
+        "round2": {
+          "conversion": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "conversionRate": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "break": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "breakRate": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "economyVsFull": {
+          "eco": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "semi": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "force": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "economyVsFullWinRates": {
+          "eco": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "semi": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "force": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "ecoSemiUpset": {
+          "opportunities": 0,
+          "wins": 0
+        },
+        "ecoSemiUpsetWinRate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        }
+      },
+      "teamB": {
+        "rounds": 3,
+        "roundWins": 1,
+        "roundWinRate": {
+          "numerator": 1,
+          "denominator": 3,
+          "value": 0.3333333333333333
+        },
+        "sideWins": {
+          "t": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "ct": {
+            "opportunities": 3,
+            "wins": 1
+          }
+        },
+        "sideWinRates": {
+          "t": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "ct": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          }
+        },
+        "pistol": {
+          "opportunities": 1,
+          "wins": 0
+        },
+        "pistolWinRate": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0
+        },
+        "round2": {
+          "conversion": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "conversionRate": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "break": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "breakRate": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          }
+        },
+        "economyVsFull": {
+          "eco": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "semi": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "force": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "economyVsFullWinRates": {
+          "eco": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          },
+          "semi": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "force": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "ecoSemiUpset": {
+          "opportunities": 2,
+          "wins": 1
+        },
+        "ecoSemiUpsetWinRate": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        }
+      }
+    },
+    "pistolSides": {
+      "t": {
+        "opportunities": 1,
+        "wins": 1
+      },
+      "ct": {
+        "opportunities": 1,
+        "wins": 0
+      }
+    },
+    "pistolSideWinRates": {
+      "t": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1
+      },
+      "ct": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0
+      }
+    }
+  },
+  "expectedAnalytics": {
+    "provenance": {
+      "semanticProfile": "match-facts/1",
+      "analysisVersions": ["demo-parser/1"]
+    },
+    "totals": {
+      "matchCount": 1,
+      "mapCount": 2,
+      "roundCount": 5,
+      "sideWins": {
+        "t": {
+          "opportunities": 5,
+          "wins": 3
+        },
+        "ct": {
+          "opportunities": 5,
+          "wins": 2
+        }
+      },
+      "sideWinRates": {
+        "t": {
+          "numerator": 3,
+          "denominator": 5,
+          "value": 0.6
+        },
+        "ct": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4
+        }
+      },
+      "pistolSides": {
+        "t": {
+          "opportunities": 2,
+          "wins": 1
+        },
+        "ct": {
+          "opportunities": 2,
+          "wins": 1
+        }
+      },
+      "pistolSideWinRates": {
+        "t": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        },
+        "ct": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        }
+      },
+      "round2": {
+        "conversion": {
+          "opportunities": 2,
+          "wins": 1
+        },
+        "conversionRate": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        },
+        "break": {
+          "opportunities": 2,
+          "wins": 1
+        },
+        "breakRate": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        }
+      },
+      "economyVsFull": {
+        "eco": {
+          "opportunities": 1,
+          "wins": 0
+        },
+        "semi": {
+          "opportunities": 1,
+          "wins": 1
+        },
+        "force": {
+          "opportunities": 1,
+          "wins": 1
+        }
+      },
+      "economyVsFullWinRates": {
+        "eco": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0
+        },
+        "semi": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1
+        },
+        "force": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1
+        }
+      },
+      "ecoSemiUpset": {
+        "opportunities": 2,
+        "wins": 1
+      },
+      "ecoSemiUpsetWinRate": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5
+      },
+      "manAdvantage": {
+        "5v4": {
+          "opportunities": 3,
+          "wins": 3
+        },
+        "4v5": {
+          "opportunities": 3,
+          "wins": 0
+        },
+        "5v3": {
+          "opportunities": 0,
+          "wins": 0
+        },
+        "3v5": {
+          "opportunities": 0,
+          "wins": 0
+        }
+      },
+      "manAdvantageWinRates": {
+        "5v4": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1
+        },
+        "4v5": {
+          "numerator": 0,
+          "denominator": 3,
+          "value": 0
+        },
+        "5v3": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "3v5": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        }
+      }
+    },
+    "maps": [
+      {
+        "mapName": "de_inferno",
+        "mapCount": 1,
+        "roundCount": 2,
+        "sideWins": {
+          "t": {
+            "opportunities": 2,
+            "wins": 1
+          },
+          "ct": {
+            "opportunities": 2,
+            "wins": 1
+          }
+        },
+        "sideWinRates": {
+          "t": {
+            "numerator": 1,
+            "denominator": 2,
+            "value": 0.5
+          },
+          "ct": {
+            "numerator": 1,
+            "denominator": 2,
+            "value": 0.5
+          }
+        },
+        "pistolSides": {
+          "t": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "ct": {
+            "opportunities": 1,
+            "wins": 1
+          }
+        },
+        "pistolSideWinRates": {
+          "t": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          },
+          "ct": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          }
+        },
+        "round2": {
+          "conversion": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "conversionRate": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          },
+          "break": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "breakRate": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          }
+        },
+        "economyVsFull": {
+          "eco": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "semi": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "force": {
+            "opportunities": 1,
+            "wins": 1
+          }
+        },
+        "economyVsFullWinRates": {
+          "eco": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "semi": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "force": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          }
+        },
+        "ecoSemiUpset": {
+          "opportunities": 0,
+          "wins": 0
+        },
+        "ecoSemiUpsetWinRate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "manAdvantage": {
+          "5v4": {
+            "opportunities": 3,
+            "wins": 3
+          },
+          "4v5": {
+            "opportunities": 3,
+            "wins": 0
+          },
+          "5v3": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "3v5": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "manAdvantageWinRates": {
+          "5v4": {
+            "numerator": 3,
+            "denominator": 3,
+            "value": 1
+          },
+          "4v5": {
+            "numerator": 0,
+            "denominator": 3,
+            "value": 0
+          },
+          "5v3": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "3v5": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "teams": [
+          {
+            "team": {
+              "entityKey": "team-alpha",
+              "displayName": "team-alpha"
+            },
+            "mapCount": 1,
+            "rounds": 2,
+            "roundWins": 1,
+            "roundWinRate": {
+              "numerator": 1,
+              "denominator": 2,
+              "value": 0.5
+            },
+            "sideWins": {
+              "t": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "ct": {
+                "opportunities": 2,
+                "wins": 1
+              }
+            },
+            "sideWinRates": {
+              "t": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "ct": {
+                "numerator": 1,
+                "denominator": 2,
+                "value": 0.5
+              }
+            },
+            "pistol": {
+              "opportunities": 1,
+              "wins": 1
+            },
+            "pistolWinRate": {
+              "numerator": 1,
+              "denominator": 1,
+              "value": 1
+            },
+            "round2": {
+              "conversion": {
+                "opportunities": 1,
+                "wins": 0
+              },
+              "conversionRate": {
+                "numerator": 0,
+                "denominator": 1,
+                "value": 0
+              },
+              "break": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "breakRate": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "economyVsFull": {
+              "eco": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "semi": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "force": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "economyVsFullWinRates": {
+              "eco": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "semi": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "force": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "ecoSemiUpset": {
+              "opportunities": 0,
+              "wins": 0
+            },
+            "ecoSemiUpsetWinRate": {
+              "numerator": 0,
+              "denominator": 0,
+              "value": null
+            },
+            "manAdvantage": {
+              "5v4": {
+                "opportunities": 2,
+                "wins": 2
+              },
+              "4v5": {
+                "opportunities": 1,
+                "wins": 0
+              },
+              "5v3": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "3v5": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "manAdvantageWinRates": {
+              "5v4": {
+                "numerator": 2,
+                "denominator": 2,
+                "value": 1
+              },
+              "4v5": {
+                "numerator": 0,
+                "denominator": 1,
+                "value": 0
+              },
+              "5v3": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "3v5": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            }
+          },
+          {
+            "team": {
+              "entityKey": "team-beta",
+              "displayName": "team-beta"
+            },
+            "mapCount": 1,
+            "rounds": 2,
+            "roundWins": 1,
+            "roundWinRate": {
+              "numerator": 1,
+              "denominator": 2,
+              "value": 0.5
+            },
+            "sideWins": {
+              "t": {
+                "opportunities": 2,
+                "wins": 1
+              },
+              "ct": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "sideWinRates": {
+              "t": {
+                "numerator": 1,
+                "denominator": 2,
+                "value": 0.5
+              },
+              "ct": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "pistol": {
+              "opportunities": 1,
+              "wins": 0
+            },
+            "pistolWinRate": {
+              "numerator": 0,
+              "denominator": 1,
+              "value": 0
+            },
+            "round2": {
+              "conversion": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "conversionRate": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "break": {
+                "opportunities": 1,
+                "wins": 1
+              },
+              "breakRate": {
+                "numerator": 1,
+                "denominator": 1,
+                "value": 1
+              }
+            },
+            "economyVsFull": {
+              "eco": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "semi": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "force": {
+                "opportunities": 1,
+                "wins": 1
+              }
+            },
+            "economyVsFullWinRates": {
+              "eco": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "semi": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "force": {
+                "numerator": 1,
+                "denominator": 1,
+                "value": 1
+              }
+            },
+            "ecoSemiUpset": {
+              "opportunities": 0,
+              "wins": 0
+            },
+            "ecoSemiUpsetWinRate": {
+              "numerator": 0,
+              "denominator": 0,
+              "value": null
+            },
+            "manAdvantage": {
+              "5v4": {
+                "opportunities": 1,
+                "wins": 1
+              },
+              "4v5": {
+                "opportunities": 2,
+                "wins": 0
+              },
+              "5v3": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "3v5": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "manAdvantageWinRates": {
+              "5v4": {
+                "numerator": 1,
+                "denominator": 1,
+                "value": 1
+              },
+              "4v5": {
+                "numerator": 0,
+                "denominator": 2,
+                "value": 0
+              },
+              "5v3": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "3v5": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            }
+          }
+        ]
+      },
+      {
+        "mapName": "de_mirage",
+        "mapCount": 1,
+        "roundCount": 3,
+        "sideWins": {
+          "t": {
+            "opportunities": 3,
+            "wins": 2
+          },
+          "ct": {
+            "opportunities": 3,
+            "wins": 1
+          }
+        },
+        "sideWinRates": {
+          "t": {
+            "numerator": 2,
+            "denominator": 3,
+            "value": 0.6666666666666666
+          },
+          "ct": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          }
+        },
+        "pistolSides": {
+          "t": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "ct": {
+            "opportunities": 1,
+            "wins": 0
+          }
+        },
+        "pistolSideWinRates": {
+          "t": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "ct": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          }
+        },
+        "round2": {
+          "conversion": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "conversionRate": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "break": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "breakRate": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          }
+        },
+        "economyVsFull": {
+          "eco": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "semi": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "force": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "economyVsFullWinRates": {
+          "eco": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          },
+          "semi": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "force": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "ecoSemiUpset": {
+          "opportunities": 2,
+          "wins": 1
+        },
+        "ecoSemiUpsetWinRate": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        },
+        "manAdvantage": {
+          "5v4": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "4v5": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "5v3": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "3v5": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "manAdvantageWinRates": {
+          "5v4": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "4v5": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "5v3": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "3v5": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "teams": [
+          {
+            "team": {
+              "entityKey": "team-alpha",
+              "displayName": "team-alpha"
+            },
+            "mapCount": 1,
+            "rounds": 3,
+            "roundWins": 2,
+            "roundWinRate": {
+              "numerator": 2,
+              "denominator": 3,
+              "value": 0.6666666666666666
+            },
+            "sideWins": {
+              "t": {
+                "opportunities": 3,
+                "wins": 2
+              },
+              "ct": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "sideWinRates": {
+              "t": {
+                "numerator": 2,
+                "denominator": 3,
+                "value": 0.6666666666666666
+              },
+              "ct": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "pistol": {
+              "opportunities": 1,
+              "wins": 1
+            },
+            "pistolWinRate": {
+              "numerator": 1,
+              "denominator": 1,
+              "value": 1
+            },
+            "round2": {
+              "conversion": {
+                "opportunities": 1,
+                "wins": 1
+              },
+              "conversionRate": {
+                "numerator": 1,
+                "denominator": 1,
+                "value": 1
+              },
+              "break": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "breakRate": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "economyVsFull": {
+              "eco": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "semi": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "force": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "economyVsFullWinRates": {
+              "eco": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "semi": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "force": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "ecoSemiUpset": {
+              "opportunities": 0,
+              "wins": 0
+            },
+            "ecoSemiUpsetWinRate": {
+              "numerator": 0,
+              "denominator": 0,
+              "value": null
+            },
+            "manAdvantage": {
+              "5v4": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "4v5": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "5v3": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "3v5": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "manAdvantageWinRates": {
+              "5v4": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "4v5": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "5v3": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "3v5": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            }
+          },
+          {
+            "team": {
+              "entityKey": "team-beta",
+              "displayName": "team-beta"
+            },
+            "mapCount": 1,
+            "rounds": 3,
+            "roundWins": 1,
+            "roundWinRate": {
+              "numerator": 1,
+              "denominator": 3,
+              "value": 0.3333333333333333
+            },
+            "sideWins": {
+              "t": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "ct": {
+                "opportunities": 3,
+                "wins": 1
+              }
+            },
+            "sideWinRates": {
+              "t": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "ct": {
+                "numerator": 1,
+                "denominator": 3,
+                "value": 0.3333333333333333
+              }
+            },
+            "pistol": {
+              "opportunities": 1,
+              "wins": 0
+            },
+            "pistolWinRate": {
+              "numerator": 0,
+              "denominator": 1,
+              "value": 0
+            },
+            "round2": {
+              "conversion": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "conversionRate": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "break": {
+                "opportunities": 1,
+                "wins": 0
+              },
+              "breakRate": {
+                "numerator": 0,
+                "denominator": 1,
+                "value": 0
+              }
+            },
+            "economyVsFull": {
+              "eco": {
+                "opportunities": 1,
+                "wins": 0
+              },
+              "semi": {
+                "opportunities": 1,
+                "wins": 1
+              },
+              "force": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "economyVsFullWinRates": {
+              "eco": {
+                "numerator": 0,
+                "denominator": 1,
+                "value": 0
+              },
+              "semi": {
+                "numerator": 1,
+                "denominator": 1,
+                "value": 1
+              },
+              "force": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            },
+            "ecoSemiUpset": {
+              "opportunities": 2,
+              "wins": 1
+            },
+            "ecoSemiUpsetWinRate": {
+              "numerator": 1,
+              "denominator": 2,
+              "value": 0.5
+            },
+            "manAdvantage": {
+              "5v4": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "4v5": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "5v3": {
+                "opportunities": 0,
+                "wins": 0
+              },
+              "3v5": {
+                "opportunities": 0,
+                "wins": 0
+              }
+            },
+            "manAdvantageWinRates": {
+              "5v4": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "4v5": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "5v3": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              },
+              "3v5": {
+                "numerator": 0,
+                "denominator": 0,
+                "value": null
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "teams": [
+      {
+        "team": {
+          "entityKey": "team-alpha",
+          "displayName": "team-alpha"
+        },
+        "mapCount": 2,
+        "rounds": 5,
+        "roundWins": 3,
+        "roundWinRate": {
+          "numerator": 3,
+          "denominator": 5,
+          "value": 0.6
+        },
+        "sideWins": {
+          "t": {
+            "opportunities": 3,
+            "wins": 2
+          },
+          "ct": {
+            "opportunities": 2,
+            "wins": 1
+          }
+        },
+        "sideWinRates": {
+          "t": {
+            "numerator": 2,
+            "denominator": 3,
+            "value": 0.6666666666666666
+          },
+          "ct": {
+            "numerator": 1,
+            "denominator": 2,
+            "value": 0.5
+          }
+        },
+        "pistol": {
+          "opportunities": 2,
+          "wins": 2
+        },
+        "pistolWinRate": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1
+        },
+        "round2": {
+          "conversion": {
+            "opportunities": 2,
+            "wins": 1
+          },
+          "conversionRate": {
+            "numerator": 1,
+            "denominator": 2,
+            "value": 0.5
+          },
+          "break": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "breakRate": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "economyVsFull": {
+          "eco": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "semi": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "force": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "economyVsFullWinRates": {
+          "eco": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "semi": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "force": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "ecoSemiUpset": {
+          "opportunities": 0,
+          "wins": 0
+        },
+        "ecoSemiUpsetWinRate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "manAdvantage": {
+          "5v4": {
+            "opportunities": 2,
+            "wins": 2
+          },
+          "4v5": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "5v3": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "3v5": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "manAdvantageWinRates": {
+          "5v4": {
+            "numerator": 2,
+            "denominator": 2,
+            "value": 1
+          },
+          "4v5": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          },
+          "5v3": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "3v5": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        }
+      },
+      {
+        "team": {
+          "entityKey": "team-beta",
+          "displayName": "team-beta"
+        },
+        "mapCount": 2,
+        "rounds": 5,
+        "roundWins": 2,
+        "roundWinRate": {
+          "numerator": 2,
+          "denominator": 5,
+          "value": 0.4
+        },
+        "sideWins": {
+          "t": {
+            "opportunities": 2,
+            "wins": 1
+          },
+          "ct": {
+            "opportunities": 3,
+            "wins": 1
+          }
+        },
+        "sideWinRates": {
+          "t": {
+            "numerator": 1,
+            "denominator": 2,
+            "value": 0.5
+          },
+          "ct": {
+            "numerator": 1,
+            "denominator": 3,
+            "value": 0.3333333333333333
+          }
+        },
+        "pistol": {
+          "opportunities": 2,
+          "wins": 0
+        },
+        "pistolWinRate": {
+          "numerator": 0,
+          "denominator": 2,
+          "value": 0
+        },
+        "round2": {
+          "conversion": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "conversionRate": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "break": {
+            "opportunities": 2,
+            "wins": 1
+          },
+          "breakRate": {
+            "numerator": 1,
+            "denominator": 2,
+            "value": 0.5
+          }
+        },
+        "economyVsFull": {
+          "eco": {
+            "opportunities": 1,
+            "wins": 0
+          },
+          "semi": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "force": {
+            "opportunities": 1,
+            "wins": 1
+          }
+        },
+        "economyVsFullWinRates": {
+          "eco": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0
+          },
+          "semi": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "force": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          }
+        },
+        "ecoSemiUpset": {
+          "opportunities": 2,
+          "wins": 1
+        },
+        "ecoSemiUpsetWinRate": {
+          "numerator": 1,
+          "denominator": 2,
+          "value": 0.5
+        },
+        "manAdvantage": {
+          "5v4": {
+            "opportunities": 1,
+            "wins": 1
+          },
+          "4v5": {
+            "opportunities": 2,
+            "wins": 0
+          },
+          "5v3": {
+            "opportunities": 0,
+            "wins": 0
+          },
+          "3v5": {
+            "opportunities": 0,
+            "wins": 0
+          }
+        },
+        "manAdvantageWinRates": {
+          "5v4": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1
+          },
+          "4v5": {
+            "numerator": 0,
+            "denominator": 2,
+            "value": 0
+          },
+          "5v3": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "3v5": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        }
+      }
+    ]
+  }
+}

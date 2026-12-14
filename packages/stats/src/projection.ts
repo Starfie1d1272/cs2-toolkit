@@ -3,6 +3,7 @@ import {
   finalizePerformanceAccumulator,
   type PerformanceAccumulator,
 } from './performance.js';
+import { QUANTITY_DESCRIPTORS } from './quantity-descriptors.js';
 import type { EntityLabels, PerformanceAnalytics, PerformanceMapFacts, TeamSlot } from './types.js';
 
 export const PERFORMANCE_PROJECTION_VERSION = 1 as const;
@@ -31,62 +32,10 @@ export interface PerformanceProjectionIdentityRemap {
   playerEntityKey: (playerEntityKey: string, teamEntityKey: string) => string;
 }
 
-// The order is part of projection version 1's persisted wire format.
-const QUANTITY_SCHEMAS = [
-  [
-    'combat',
-    [
-      'kills',
-      'deaths',
-      'assists',
-      'damage',
-      'headshots',
-      'twoKillRounds',
-      'threeKillRounds',
-      'fourKillRounds',
-      'fiveKillRounds',
-    ],
-  ],
-  [
-    'opening',
-    [
-      'firstKills',
-      'firstDeaths',
-      'roundWinsAfterWinningOpeningDuel',
-      'roundWinsAfterLosingOpeningDuel',
-    ],
-  ],
-  ['trade', ['tradeKills', 'tradedDeaths', 'tradedOpeningDeaths', 'deaths']],
-  [
-    'utility',
-    [
-      'flashesThrown',
-      'enemyBlindSeconds',
-      'teamBlindSeconds',
-      'enemyBlindVictims',
-      'flashAssists',
-      'heThrows',
-      'heDamage',
-      'fireThrows',
-      'fireDamage',
-      'smokesThrown',
-      'utilityKills',
-      'utilityDamage',
-    ],
-  ],
-  ['objective', ['plants', 'defuses', 'plantsConverted', 'knownPlantOpportunities']],
-  [
-    'clutch',
-    [
-      'attempts',
-      'wins',
-      ...(['1', '2', '3', '4', '5'] as const).flatMap((key) => [
-        `byOpponentCount.${key}.successes`,
-        `byOpponentCount.${key}.attempts`,
-      ]),
-    ],
-  ],
-] as const;
+// Derived from the single v1 quantity descriptor source of truth.
+const QUANTITY_SCHEMAS = QUANTITY_DESCRIPTORS.map(
+  ([name, fields]) => [name, fields.map(([fieldPath]) => fieldPath)] as const,
+);
 
 function fail(message: string): never {
   throw new Error(`Invalid PerformanceProjection: ${message}`);

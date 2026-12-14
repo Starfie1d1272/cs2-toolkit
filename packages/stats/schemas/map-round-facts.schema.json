@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CS2 Toolkit Stats MapRoundFacts",
+  "description": "Language-neutral MapRoundFacts input contract for @cs2-toolkit/stats aggregateMapStats(). collectRoundStats() consumes the rounds array ($defs/roundFact).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "semanticProfile",
+    "analysisVersion",
+    "mapKey",
+    "matchKey",
+    "mapName",
+    "teamEntityKeys",
+    "rounds"
+  ],
+  "properties": {
+    "semanticProfile": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "analysisVersion": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "mapKey": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "matchKey": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "mapName": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "teamEntityKeys": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamA", "teamB"],
+      "properties": {
+        "teamA": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "teamB": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/roundFact"
+      }
+    },
+    "manAdvantage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamA", "teamB"],
+      "properties": {
+        "teamA": {
+          "$ref": "#/$defs/manAdvantageCounts"
+        },
+        "teamB": {
+          "$ref": "#/$defs/manAdvantageCounts"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nonNegInt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "economyType": {
+      "type": "string",
+      "enum": ["pistol", "eco", "semi", "force", "full"]
+    },
+    "teamSlot": {
+      "type": "string",
+      "enum": ["teamA", "teamB"]
+    },
+    "side": {
+      "type": "string",
+      "enum": ["t", "ct"]
+    },
+    "winLossCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["opportunities", "wins"],
+      "properties": {
+        "opportunities": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "wins": {
+          "$ref": "#/$defs/nonNegInt"
+        }
+      }
+    },
+    "manAdvantageCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["5v4", "4v5", "5v3", "3v5"],
+      "properties": {
+        "5v4": {
+          "$ref": "#/$defs/winLossCount"
+        },
+        "4v5": {
+          "$ref": "#/$defs/winLossCount"
+        },
+        "5v3": {
+          "$ref": "#/$defs/winLossCount"
+        },
+        "3v5": {
+          "$ref": "#/$defs/winLossCount"
+        }
+      }
+    },
+    "roundFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roundNumber", "teamAEconomy", "teamBEconomy", "winnerTeamKey", "winnerSide"],
+      "properties": {
+        "roundNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "teamAEconomy": {
+          "$ref": "#/$defs/economyType"
+        },
+        "teamBEconomy": {
+          "$ref": "#/$defs/economyType"
+        },
+        "winnerTeamKey": {
+          "$ref": "#/$defs/teamSlot"
+        },
+        "winnerSide": {
+          "$ref": "#/$defs/side"
+        }
+      }
+    }
+  }
+}

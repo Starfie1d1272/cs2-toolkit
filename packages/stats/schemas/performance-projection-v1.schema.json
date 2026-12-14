@@ -1,0 +1,749 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CS2 Toolkit Stats PerformanceProjection (v1)",
+  "description": "Language-neutral wire format for @cs2-toolkit/stats PerformanceProjection version 1. Persisted quantity arrays (.q) use fixed positional schemas defined in x-quantitySchemas and $defs.",
+  "x-quantitySchemas": {
+    "0": {
+      "name": "combat",
+      "fields": [
+        "kills",
+        "deaths",
+        "assists",
+        "damage",
+        "headshots",
+        "twoKillRounds",
+        "threeKillRounds",
+        "fourKillRounds",
+        "fiveKillRounds"
+      ]
+    },
+    "1": {
+      "name": "opening",
+      "fields": [
+        "firstKills",
+        "firstDeaths",
+        "roundWinsAfterWinningOpeningDuel",
+        "roundWinsAfterLosingOpeningDuel"
+      ]
+    },
+    "2": {
+      "name": "trade",
+      "fields": ["tradeKills", "tradedDeaths", "tradedOpeningDeaths", "deaths"]
+    },
+    "3": {
+      "name": "utility",
+      "fields": [
+        "flashesThrown",
+        "enemyBlindSeconds",
+        "teamBlindSeconds",
+        "enemyBlindVictims",
+        "flashAssists",
+        "heThrows",
+        "heDamage",
+        "fireThrows",
+        "fireDamage",
+        "smokesThrown",
+        "utilityKills",
+        "utilityDamage"
+      ]
+    },
+    "4": {
+      "name": "objective",
+      "fields": ["plants", "defuses", "plantsConverted", "knownPlantOpportunities"]
+    },
+    "5": {
+      "name": "clutch",
+      "fields": [
+        "attempts",
+        "wins",
+        "byOpponentCount.1.successes",
+        "byOpponentCount.1.attempts",
+        "byOpponentCount.2.successes",
+        "byOpponentCount.2.attempts",
+        "byOpponentCount.3.successes",
+        "byOpponentCount.3.attempts",
+        "byOpponentCount.4.successes",
+        "byOpponentCount.4.attempts",
+        "byOpponentCount.5.successes",
+        "byOpponentCount.5.attempts"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "semanticProfile",
+    "analysisVersion",
+    "mapKey",
+    "matchKey",
+    "mapName",
+    "teamEntityKeys",
+    "data"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "semanticProfile": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "analysisVersion": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "mapKey": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "matchKey": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "mapName": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "teamEntityKeys": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamA", "teamB"],
+      "properties": {
+        "teamA": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "teamB": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["global", "globalOpening", "players", "teams", "teamOpenings"],
+      "properties": {
+        "global": {
+          "$ref": "#/$defs/sharedSlice"
+        },
+        "globalOpening": {
+          "$ref": "#/$defs/openingConversion"
+        },
+        "players": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/playerAccumulator"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "teams": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/teamAccumulator"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "teamOpenings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/openingConversion"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nonNegInt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nonNegNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "roundSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rounds"],
+      "properties": {
+        "rounds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "identitySet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set"],
+      "properties": {
+        "set": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "combatQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": {
+        "q": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "const": 0
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "kills"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "deaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "assists"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "damage"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "headshots"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "twoKillRounds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "threeKillRounds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "fourKillRounds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "fiveKillRounds"
+            }
+          ],
+          "minItems": 10,
+          "maxItems": 10
+        }
+      }
+    },
+    "openingQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": {
+        "q": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "const": 1
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "firstKills"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "firstDeaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "roundWinsAfterWinningOpeningDuel"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "roundWinsAfterLosingOpeningDuel"
+            }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "tradeQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": {
+        "q": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "const": 2
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "tradeKills"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "tradedDeaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "tradedOpeningDeaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "deaths"
+            }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "utilityQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": {
+        "q": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "const": 3
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "flashesThrown"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "enemyBlindSeconds"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "teamBlindSeconds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "enemyBlindVictims"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "flashAssists"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "heThrows"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "heDamage"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "fireThrows"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "fireDamage"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "smokesThrown"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "utilityKills"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "utilityDamage"
+            }
+          ],
+          "minItems": 13,
+          "maxItems": 13
+        }
+      }
+    },
+    "objectiveQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": {
+        "q": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "const": 4
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "plants"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "defuses"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "plantsConverted"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "knownPlantOpportunities"
+            }
+          ],
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "clutchQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q"],
+      "properties": {
+        "q": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "const": 5
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "wins"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.1.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.1.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.2.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.2.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.3.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.3.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.4.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.4.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.5.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.5.attempts"
+            }
+          ],
+          "minItems": 13,
+          "maxItems": 13
+        }
+      }
+    },
+    "sharedSlice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roundKeys", "opening", "trade", "clutch", "utility", "objective"],
+      "properties": {
+        "roundKeys": {
+          "$ref": "#/$defs/roundSet"
+        },
+        "opening": {
+          "$ref": "#/$defs/openingQuantity"
+        },
+        "trade": {
+          "$ref": "#/$defs/tradeQuantity"
+        },
+        "clutch": {
+          "$ref": "#/$defs/clutchQuantity"
+        },
+        "utility": {
+          "$ref": "#/$defs/utilityQuantity"
+        },
+        "objective": {
+          "$ref": "#/$defs/objectiveQuantity"
+        }
+      }
+    },
+    "playerSlice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roundKeys",
+        "opening",
+        "trade",
+        "clutch",
+        "utility",
+        "objective",
+        "combat",
+        "kastRounds",
+        "survivalRounds"
+      ],
+      "properties": {
+        "roundKeys": {
+          "$ref": "#/$defs/roundSet"
+        },
+        "opening": {
+          "$ref": "#/$defs/openingQuantity"
+        },
+        "trade": {
+          "$ref": "#/$defs/tradeQuantity"
+        },
+        "clutch": {
+          "$ref": "#/$defs/clutchQuantity"
+        },
+        "utility": {
+          "$ref": "#/$defs/utilityQuantity"
+        },
+        "objective": {
+          "$ref": "#/$defs/objectiveQuantity"
+        },
+        "combat": {
+          "$ref": "#/$defs/combatQuantity"
+        },
+        "kastRounds": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "survivalRounds": {
+          "$ref": "#/$defs/nonNegInt"
+        }
+      }
+    },
+    "openingConversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roundsWithOpening", "openingWinnerTeamRoundWins", "openingLoserTeamComebacks"],
+      "properties": {
+        "roundsWithOpening": {
+          "$ref": "#/$defs/roundSet"
+        },
+        "openingWinnerTeamRoundWins": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "openingLoserTeamComebacks": {
+          "$ref": "#/$defs/nonNegInt"
+        }
+      }
+    },
+    "weaponAccumulator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weapon", "kills", "headshotKills", "players", "teamEntityKeys"],
+      "properties": {
+        "weapon": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "kills": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "headshotKills": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "players": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/nonNegInt"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "teamEntityKeys": {
+          "$ref": "#/$defs/identitySet"
+        }
+      }
+    },
+    "playerAccumulator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamEntityKeys", "slices", "weapons"],
+      "properties": {
+        "teamEntityKeys": {
+          "$ref": "#/$defs/singleIdentitySet"
+        },
+        "slices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["overall", "t", "ct"],
+          "properties": {
+            "overall": {
+              "$ref": "#/$defs/playerSlice"
+            },
+            "t": {
+              "$ref": "#/$defs/playerSlice"
+            },
+            "ct": {
+              "$ref": "#/$defs/playerSlice"
+            }
+          }
+        },
+        "weapons": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/weaponAccumulator"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    "teamAccumulator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slices"],
+      "properties": {
+        "slices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["overall", "t", "ct"],
+          "properties": {
+            "overall": {
+              "$ref": "#/$defs/sharedSlice"
+            },
+            "t": {
+              "$ref": "#/$defs/sharedSlice"
+            },
+            "ct": {
+              "$ref": "#/$defs/sharedSlice"
+            }
+          }
+        }
+      }
+    },
+    "singleIdentitySet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set"],
+      "properties": {
+        "set": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    }
+  }
+}
