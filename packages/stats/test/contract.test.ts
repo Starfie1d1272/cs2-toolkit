@@ -170,6 +170,10 @@ describe('language-neutral stats wire contract', () => {
   });
 
   it('derives x-quantitySchemas and $defs.*Quantity (including numeric types) strictly from QUANTITY_DESCRIPTORS', () => {
+    // Lock down the referenced base numeric definitions so they cannot be silently relaxed
+    expect(perfSchema.$defs.nonNegInt).toEqual({ type: 'integer', minimum: 0 });
+    expect(perfSchema.$defs.nonNegNumber).toEqual({ type: 'number', minimum: 0 });
+
     const expectedXSchemas = Object.fromEntries(
       QUANTITY_DESCRIPTORS.map(([name, fields], index) => [
         String(index),

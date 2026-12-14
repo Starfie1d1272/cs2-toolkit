@@ -9,10 +9,10 @@ Draft 2020-12 JSON Schemas (shipped in npm and resolvable in Node.js via `@cs2-t
 - [`schemas/performance-projection-v1.schema.json`](./schemas/performance-projection-v1.schema.json) — authoritative wire structure and frozen `version: 1` positional field mapping (`x-quantitySchemas` + `$defs.*Quantity`, verified 1-to-1 against `src/quantity-descriptors.ts`).
 - [`schemas/map-round-facts.schema.json`](./schemas/map-round-facts.schema.json) — input structure for the `MapRoundFacts` object consumed by `aggregateMapStats()`. `collectRoundStats()` consumes its `rounds` array (`$defs/roundFact`).
 
-Cross-language golden fixtures (maintained in Git for consumer verification, not bundled in npm):
+Cross-language golden fixtures (maintained in Git only—not bundled in npm; fetch from `https://github.com/Starfie1d1272/cs2-toolkit` pinned to a release tag such as `stats-v0.2.0` or a commit SHA):
 
-- [`test/fixtures/performance-projection-v1.json`](./test/fixtures/performance-projection-v1.json) — anonymized historical v1 `PerformanceProjection` + expected `PerformanceAnalytics`.
-- [`test/fixtures/map-round-facts-v1.json`](./test/fixtures/map-round-facts-v1.json) — minimal two-map `MapRoundFacts` + expected `RoundStats` and `MapStatsAnalytics`.
+- `packages/stats/test/fixtures/performance-projection-v1.json` — anonymized historical v1 `PerformanceProjection` + frozen legacy `expectedAnalytics`. Note: `expectedAnalytics` preserves the pre-Toolkit legacy ratio shape `{ successes, attempts, rate }` (which maps to current `{ numerator, denominator, value }`, as done by `normalizeLegacyRatios()` in `test/performance.test.ts`); compare integer counts exactly and floating-point values within `1e-10`.
+- `packages/stats/test/fixtures/map-round-facts-v1.json` — minimal two-map `MapRoundFacts` + exact current-format `expectedFirstMapRoundStats` and `expectedAnalytics`.
 
 Validation is split across three layers:
 
@@ -81,9 +81,11 @@ Reordering, removing, or inserting fields in any block requires bumping `PERFORM
 
 > Do not substitute final map score for `roundKeys` when computing ADR, KPR, KAST, or survival rates; Toolkit strictly uses observed sample rounds.
 
-### 1.5 Structural vs. Semantic Invariants
+### 1.5 Structural vs. Semantic Invariants (and Legacy Decoder Permissiveness)
 
-Passing JSON Schema validates structure only. Consumers and producers must also respect the semantic invariants enforced by `restore()` / `thaw()`:
+Passing JSON Schema validates structure only. Conversely, JSON Schema describes **compliant producers**; the legacy v1 TypeScript `thaw()` decoder intentionally checks only that quantities are finite non-negative numbers rather than rejecting fractional values on `int`-tagged slots. A payload accepted by `thaw()` is therefore not automatically guaranteed to satisfy the strict producer Schema.
+
+Consumers and producers must also respect the semantic invariants enforced by `restore()` / `thaw()`:
 
 - **Unique map keys in `entries`**: JSON Schema does not enforce unique first-tuple keys inside `{ "entries": [[k, v], ...] }`. Duplicate keys are invalid—do **not** silently overwrite them with `dict(entries)` in Python; check for duplicates first.
 - **Distinct map teams**: `teamEntityKeys.teamA !== teamEntityKeys.teamB`, and `data.teams.entries` must contain both keys (and no others).
@@ -101,7 +103,7 @@ When aggregating multiple `PerformanceProjection` v1 payloads outside TypeScript
 - **Canonicalized identities**: Entity keys (`playerEntityKey`, `teamEntityKey`) must already be canonicalized (never merge across maps by nickname or `teamA`/`teamB` slot).
 - **Never sum `q[0]`**: `q[0]` is the schema tag; only sum `q[1:]`, `kastRounds`, `survivalRounds`, `openingWinnerTeamRoundWins`, and `openingLoserTeamComebacks`.
 - **Round counts via set union**: Deduplicate `roundKeys` and `roundsWithOpening` by `(mapKey, roundSeq)`.
-- **Weapons rebuilt from player buckets**: On restore, team and global weapon aggregates are rebuilt by summing `players[*].weapons`; do not double-count across tiers.
+- **Weapon bucket merging & tier rebuild**: When merging player weapon buckets across maps, sum `kills`, `headshotKills`, and each per-player kill count in `weapon.players.entries`, and take the set union of `weapon.teamEntityKeys`. On restore, team and global weapon aggregates are rebuilt by summing `players[*].weapons`; do not double-count across tiers.
 - **Scoped projections are lossy**: `scopePerformanceProjectionToTeam()` retains one team's contribution and leaves the opponent as a zero-sample team identity without adding a wire-level scope flag. Do not mix scoped projections with full-map projections in population statistics.
 
 ### 1.7 Minimal Cross-Language Decoder (Python Example)
@@ -209,9 +211,40 @@ Because aggregated zero counts cannot distinguish "upstream did not supply `manA
 
 Every `WinLossCount`-backed rate—including `roundWinRate`, `pistolWinRate`, `round2.conversionRate`, `round2.breakRate`, `sideWinRates.{t,ct}`, `pistolSideWinRates.{t,ct}`, `economyVsFullWinRates.{eco,semi,force}`, `ecoSemiUpsetWinRate`, and `manAdvantageWinRates.{"5v4","4v5","5v3","3v5"}`—is `ratioSample(bucket.wins, bucket.opportunities)`.
 
+### 3.3 Common Derived Metrics (Computable Directly from Existing v1 Facts)
+
+Consumers do not need new Projection v1 fields or extra TypeScript APIs to compute these common CS2 community metrics:
+
+| Metric                  | Formula from Existing v1 Facts                                                 | Notes                                                                |
+| ----------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| K/D Ratio               | `kills / deaths`                                                               | `null` when `deaths === 0`                                           |
+| Net Kills per 24 Rounds | `(kills - deaths) / rounds * 24`                                               | Normalized to MR12 regulation length (matches HLTV's per-24 scaling) |
+| Trade Kill %            | `tradeKills / kills`                                                           | `null` when `kills === 0`                                            |
+| Opening Deaths Traded % | `tradedOpeningDeaths / firstDeaths`                                            | Valid when upstream emits at most 1 death per opening-lost round     |
+| Multi-Kill Round %      | `(twoKillRounds + threeKillRounds + fourKillRounds + fiveKillRounds) / rounds` | Exact `2K` + `3K` + `4K` + `5K+` rounds                              |
+| 3K+ Round %             | `(threeKillRounds + fourKillRounds + fiveKillRounds) / rounds`                 | `>= 3` kill rounds                                                   |
+| AWP Kill Share          | `weapons["awp"].kills / sum(weapons[*].kills)`                                 | Matches `weapon.killShare` for `awp`                                 |
+
 ---
 
-## 4. Scope, Ownership & Non-Goals
+## 4. Interoperability & Metric Comparability
+
+CS2 has no single industry-wide standard for derived statistics. `@cs2-toolkit/stats` intentionally separates deterministic aggregation from upstream event semantics (`semanticProfile`) and does **not** claim numerical equivalence with third-party platforms (HLTV, Awpy, Leetify, SCOPE.GG, FACEIT):
+
+| Concept / Metric            | Known Cross-Ecosystem Differences                                                                                                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **KAST**                    | Traditional KAST counts any survival (`deaths === 0`, e.g., Awpy and `dak-stable/3`), whereas HLTV Rating 2.1+ restricts Survival in KAST to **won rounds only** to discount low-impact saves. |
+| **Trade**                   | Time windows and pairing rules vary (e.g., HLTV 5s, Awpy 5.25s, CS2DF/DAK 6s; single-attribution vs. multi-attribution).                                                                       |
+| **ADR & Round Denominator** | Toolkit uses observed sample rounds (`roundKeys`), whereas some tools (e.g., Awpy default player summaries) divide by full map rounds.                                                         |
+| **Headshot Rate**           | Toolkit reports headshot **kills** divided by total kills (`headshots / kills`), not headshot hits per bullet/shot.                                                                            |
+| **Opening Duel**            | Represents the first valid enemy kill of a round—not equivalent to a tactical "entry fragger" role.                                                                                            |
+| **Multi-Kill**              | `twoKillRounds`/`threeKillRounds`/`fourKillRounds` are exact counts; `fiveKillRounds` is `>= 5` kills.                                                                                         |
+| **Economy Tiering**         | Frozen `eco`/`semi`/`force`/`full`/`pistol` labels are owned by the upstream producer and do not universally match raw team equipment value thresholds across tools.                           |
+| **Composite Ratings**       | HLTV Rating 2.1/3.0, Rival Rating (RR), Leetify Rating, and FACEIT Elo are distinct calibrated models and are not interchangeable.                                                             |
+
+---
+
+## 5. Scope, Ownership & Non-Goals
 
 To keep `@cs2-toolkit/stats` minimal and stable across the CS2 ecosystem:
 
