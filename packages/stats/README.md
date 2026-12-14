@@ -102,6 +102,8 @@ Projection version 1 stores its sufficient quantities in fixed position arrays. 
 
 The `combat`, `opening`, `trade`, `utility`, `objective`, and `clutch` quantity order is part of the persisted v1 format. Do not reorder those fields without introducing a new projection version. Player summaries are limited to appearances recorded in the map facts and cannot infer unobserved players or later roster changes.
 
+For non-TypeScript consumers (Python, Rust, SQL/DuckDB pipelines, or agents), see the language-neutral wire and metrics specification in [CONTRACT.md](./CONTRACT.md) and the machine-readable JSON Schemas in [`schemas/performance-projection-v1.schema.json`](./schemas/performance-projection-v1.schema.json) and [`schemas/map-round-facts.schema.json`](./schemas/map-round-facts.schema.json).
+
 ```ts
 import { aggregatePerformanceProjections, collectPerformanceProjection } from '@cs2-toolkit/stats';
 import type { PerformanceMapFacts, PerformanceProjection } from '@cs2-toolkit/stats';

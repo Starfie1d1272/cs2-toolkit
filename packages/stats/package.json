@@ -35,6 +35,8 @@
   },
   "files": [
     "dist",
+    "schemas",
+    "CONTRACT.md",
     "README.md",
     "LICENSE-MIT",
     "LICENSE-APACHE"
