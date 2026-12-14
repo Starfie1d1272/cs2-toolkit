@@ -1,455 +1,402 @@
-import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
-import { aggregatePerformanceProjections, collectPerformanceProjection } from '../src/index.js';
-import type { MapRoundFacts, PerformanceMapFacts, PerformanceProjection } from '../src/index.js';
+import {
+  aggregateMapStats,
+  aggregatePerformanceProjections,
+  collectPerformanceProjection,
+  collectRoundStats,
+  remapPerformanceProjection,
+  scopePerformanceProjectionToTeam,
+} from '../src/index.js';
+import { QUANTITY_SCHEMAS } from '../src/projection.js';
+import type { MapRoundFacts, PerformanceMapFacts, PerformanceProjection } from '../src/types.js';
 
-interface QuantitySchemaEntry {
-  name: string;
-  fields: string[];
-}
+const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PERF_SCHEMA_PATH = path.join(
+  PACKAGE_ROOT,
+  'schemas',
+  'performance-projection-v1.schema.json',
+);
+const MAP_ROUND_FACTS_SCHEMA_PATH = path.join(
+  PACKAGE_ROOT,
+  'schemas',
+  'map-round-facts.schema.json',
+);
+const GOLDEN_FIXTURE_PATH = path.join(
+  PACKAGE_ROOT,
+  'test',
+  'fixtures',
+  'performance-projection-v1.json',
+);
 
-interface ProjectionSchemaDoc {
-  'x-quantitySchemas': Record<string, QuantitySchemaEntry>;
-}
-
-const projectionSchema = JSON.parse(
-  readFileSync(
-    new URL('../schemas/performance-projection-v1.schema.json', import.meta.url),
-    'utf8',
-  ),
-) as ProjectionSchemaDoc;
-
-const mapRoundFactsSchema = JSON.parse(
-  readFileSync(new URL('../schemas/map-round-facts.schema.json', import.meta.url), 'utf8'),
-) as Record<string, unknown>;
+const perfSchema = JSON.parse(fs.readFileSync(PERF_SCHEMA_PATH, 'utf8'));
+const mapRoundFactsSchema = JSON.parse(fs.readFileSync(MAP_ROUND_FACTS_SCHEMA_PATH, 'utf8'));
+const goldenFixture = JSON.parse(fs.readFileSync(GOLDEN_FIXTURE_PATH, 'utf8')) as {
+  projection: PerformanceProjection;
+};
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
-const validateProjection = ajv.compile(projectionSchema);
+const validatePerfProjection = ajv.compile(perfSchema);
 const validateMapRoundFacts = ajv.compile(mapRoundFactsSchema);
 
-function decodeQUsingSchema(block: { q: number[] }, expectedName: string): Record<string, number> {
-  const [schemaIndex, ...values] = block.q;
-  const entry = projectionSchema['x-quantitySchemas'][String(schemaIndex)];
-  expect(entry, `schema index ${schemaIndex}`).toBeDefined();
-  expect(entry!.name).toBe(expectedName);
-  expect(values).toHaveLength(entry!.fields.length);
-  return Object.fromEntries(entry!.fields.map((field, idx) => [field, values[idx]!]));
+function formatErrors(errors: typeof validatePerfProjection.errors): string {
+  return JSON.stringify(errors ?? [], null, 2);
 }
 
-describe('language-neutral JSON schemas and v1 wire contract', () => {
-  it('validates the frozen historical v1 golden projection fixture against the JSON Schema', () => {
-    const golden = JSON.parse(
-      readFileSync(new URL('./fixtures/performance-projection-v1.json', import.meta.url), 'utf8'),
-    ) as { projection: PerformanceProjection };
+function makeSamplePerformanceMapFacts(): PerformanceMapFacts {
+  return {
+    semanticProfile: 'contract-fixture/1',
+    analysisVersion: 'contract-test/1',
+    mapKey: 'contract-match-1:de_mirage',
+    matchKey: 'contract-match-1',
+    mapName: 'de_mirage',
+    teamEntityKeys: { teamA: 'team-alpha', teamB: 'team-beta' },
+    playerRounds: [
+      {
+        roundSeq: 1,
+        playerEntityKey: 'player-a1',
+        teamEntityKey: 'team-alpha',
+        side: 't',
+        teamWonRound: true,
+        kills: 2,
+        deaths: 0,
+        assists: 1,
+        damage: 185.5,
+        headshots: 1,
+        survived: true,
+        kast: true,
+        openingDuel: 'won',
+        tradeKills: 1,
+        tradedDeaths: 0,
+        clutch: { opponentCount: 1, won: true },
+        utility: {
+          flashesThrown: 2,
+          enemyBlindSeconds: 4.5,
+          teamBlindSeconds: 0.5,
+          enemyBlindVictims: 2,
+          flashAssists: 1,
+          heThrows: 1,
+          heDamage: 32.5,
+          fireThrows: 1,
+          fireDamage: 18.0,
+          smokesThrown: 1,
+          utilityKills: 0,
+          utilityDamage: 50.5,
+        },
+      },
+      {
+        roundSeq: 1,
+        playerEntityKey: 'player-b1',
+        teamEntityKey: 'team-beta',
+        side: 'ct',
+        teamWonRound: false,
+        kills: 0,
+        deaths: 1,
+        assists: 0,
+        damage: 42,
+        headshots: 0,
+        survived: false,
+        kast: false,
+        openingDuel: 'lost',
+        tradeKills: 0,
+        tradedDeaths: 1,
+        clutch: null,
+        utility: {
+          flashesThrown: 1,
+          enemyBlindSeconds: 0,
+          teamBlindSeconds: 1.25,
+          enemyBlindVictims: 0,
+          flashAssists: 0,
+          heThrows: 0,
+          heDamage: 0,
+          fireThrows: 0,
+          fireDamage: 0,
+          smokesThrown: 1,
+          utilityKills: 0,
+          utilityDamage: 0,
+        },
+      },
+    ],
+    objectives: [
+      {
+        roundSeq: 1,
+        type: 'planted',
+        playerEntityKey: 'player-a1',
+        teamEntityKey: 'team-alpha',
+        side: 't',
+        teamWonRound: true,
+      },
+    ],
+    playerWeapons: [
+      {
+        playerEntityKey: 'player-a1',
+        teamEntityKey: 'team-alpha',
+        weapon: 'glock',
+        kills: 2,
+        headshotKills: 1,
+      },
+    ],
+  };
+}
 
-    const ok = validateProjection(golden.projection);
-    expect(validateProjection.errors, JSON.stringify(validateProjection.errors)).toBeNull();
-    expect(ok).toBe(true);
+describe('language-neutral stats wire contract', () => {
+  it('declares Draft 2020-12 $schema on both published JSON Schemas', () => {
+    const draft202012 = 'https://json-schema.org/draft/2020-12/schema';
+    expect(perfSchema.$schema).toBe(draft202012);
+    expect(mapRoundFactsSchema.$schema).toBe(draft202012);
   });
 
-  it('keeps x-quantitySchemas positional indices strictly aligned with projection.ts wire output', () => {
-    // Use distinct non-overlapping sentinel counts across all 6 quantity blocks so any
-    // field reordering or index drift in QUANTITY_SCHEMAS fails this test immediately.
-    const facts: PerformanceMapFacts = {
-      semanticProfile: 'contract-sentinel/1',
-      analysisVersion: 'contract-test/1',
-      mapKey: 'map-sentinel',
-      matchKey: 'match-sentinel',
-      mapName: 'de_mirage',
-      teamEntityKeys: { teamA: 'team-a', teamB: 'team-b' },
-      playerRounds: [
-        // Round 1: 2K, won opening, 1v1 clutch won, distinct utility numbers
-        {
-          roundSeq: 1,
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 't',
-          teamWonRound: true,
-          kills: 2,
-          deaths: 0,
-          assists: 1,
-          damage: 211.5,
-          headshots: 1,
-          survived: true,
-          kast: true,
-          tradeKills: 1,
-          tradedDeaths: 0,
-          openingDuel: 'won',
-          clutch: { opponentCount: 1, won: true },
-          utility: {
-            flashesThrown: 2,
-            enemyBlindSeconds: 3.25,
-            teamBlindSeconds: 0.75,
-            enemyBlindVictims: 4,
-            flashAssists: 1,
-            heThrows: 1,
-            heDamage: 47.5,
-            fireThrows: 1,
-            fireDamage: 23.25,
-            smokesThrown: 1,
-            utilityKills: 1,
-            utilityDamage: 70.75,
-          },
-        },
-        {
-          roundSeq: 1,
-          playerEntityKey: 'p2',
-          teamEntityKey: 'team-b',
-          side: 'ct',
-          teamWonRound: false,
-          kills: 0,
-          deaths: 1,
-          assists: 0,
-          damage: 15,
-          headshots: 0,
-          survived: false,
-          kast: false,
-          tradeKills: 0,
-          tradedDeaths: 1,
-          openingDuel: 'lost',
-          clutch: null,
-          utility: {
-            flashesThrown: 0,
-            enemyBlindSeconds: 0,
-            teamBlindSeconds: 0,
-            enemyBlindVictims: 0,
-            flashAssists: 0,
-            heThrows: 0,
-            heDamage: 0,
-            fireThrows: 0,
-            fireDamage: 0,
-            smokesThrown: 0,
-            utilityKills: 0,
-            utilityDamage: 0,
-          },
-        },
-        // Round 2: 3K, lost opening (traded), 1v2 clutch lost
-        {
-          roundSeq: 2,
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 'ct',
-          teamWonRound: false,
-          kills: 3,
-          deaths: 1,
-          assists: 0,
-          damage: 280,
-          headshots: 2,
-          survived: false,
-          kast: true,
-          tradeKills: 0,
-          tradedDeaths: 1,
-          openingDuel: 'lost',
-          clutch: { opponentCount: 2, won: false },
-          utility: {
-            flashesThrown: 0,
-            enemyBlindSeconds: 0,
-            teamBlindSeconds: 0,
-            enemyBlindVictims: 0,
-            flashAssists: 0,
-            heThrows: 0,
-            heDamage: 0,
-            fireThrows: 0,
-            fireDamage: 0,
-            smokesThrown: 0,
-            utilityKills: 0,
-            utilityDamage: 0,
-          },
-        },
-        {
-          roundSeq: 2,
-          playerEntityKey: 'p2',
-          teamEntityKey: 'team-b',
-          side: 't',
-          teamWonRound: true,
-          kills: 1,
-          deaths: 0,
-          assists: 0,
-          damage: 100,
-          headshots: 1,
-          survived: true,
-          kast: true,
-          tradeKills: 0,
-          tradedDeaths: 0,
-          openingDuel: 'won',
-          clutch: null,
-          utility: {
-            flashesThrown: 0,
-            enemyBlindSeconds: 0,
-            teamBlindSeconds: 0,
-            enemyBlindVictims: 0,
-            flashAssists: 0,
-            heThrows: 0,
-            heDamage: 0,
-            fireThrows: 0,
-            fireDamage: 0,
-            smokesThrown: 0,
-            utilityKills: 0,
-            utilityDamage: 0,
-          },
-        },
-        // Round 3: 4K, 1v3 clutch won
-        {
-          roundSeq: 3,
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 't',
-          teamWonRound: true,
-          kills: 4,
-          deaths: 0,
-          assists: 0,
-          damage: 390,
-          headshots: 3,
-          survived: true,
-          kast: true,
-          tradeKills: 0,
-          tradedDeaths: 0,
-          openingDuel: 'none',
-          clutch: { opponentCount: 3, won: true },
-          utility: {
-            flashesThrown: 0,
-            enemyBlindSeconds: 0,
-            teamBlindSeconds: 0,
-            enemyBlindVictims: 0,
-            flashAssists: 0,
-            heThrows: 0,
-            heDamage: 0,
-            fireThrows: 0,
-            fireDamage: 0,
-            smokesThrown: 0,
-            utilityKills: 0,
-            utilityDamage: 0,
-          },
-        },
-        // Round 4: 5K, 1v4 clutch lost (team still lost), round 5: 1v5 clutch won
-        {
-          roundSeq: 4,
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 'ct',
-          teamWonRound: false,
-          kills: 5,
-          deaths: 1,
-          assists: 2,
-          damage: 450,
-          headshots: 4,
-          survived: false,
-          kast: true,
-          tradeKills: 2,
-          tradedDeaths: 0,
-          openingDuel: 'none',
-          clutch: { opponentCount: 4, won: false },
-          utility: {
-            flashesThrown: 0,
-            enemyBlindSeconds: 0,
-            teamBlindSeconds: 0,
-            enemyBlindVictims: 0,
-            flashAssists: 0,
-            heThrows: 0,
-            heDamage: 0,
-            fireThrows: 0,
-            fireDamage: 0,
-            smokesThrown: 0,
-            utilityKills: 0,
-            utilityDamage: 0,
-          },
-        },
-        {
-          roundSeq: 5,
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 'ct',
-          teamWonRound: true,
-          kills: 1,
-          deaths: 0,
-          assists: 0,
-          damage: 100,
-          headshots: 0,
-          survived: true,
-          kast: true,
-          tradeKills: 0,
-          tradedDeaths: 0,
-          openingDuel: 'none',
-          clutch: { opponentCount: 5, won: true },
-          utility: {
-            flashesThrown: 0,
-            enemyBlindSeconds: 0,
-            teamBlindSeconds: 0,
-            enemyBlindVictims: 0,
-            flashAssists: 0,
-            heThrows: 0,
-            heDamage: 0,
-            fireThrows: 0,
-            fireDamage: 0,
-            smokesThrown: 0,
-            utilityKills: 0,
-            utilityDamage: 0,
-          },
-        },
-      ],
-      objectives: [
-        {
-          roundSeq: 1,
-          type: 'planted',
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 't',
-          teamWonRound: true,
-        },
-        {
-          roundSeq: 3,
-          type: 'planted',
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 't',
-          teamWonRound: true,
-        },
-        {
-          roundSeq: 5,
-          type: 'defused',
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          side: 'ct',
-          teamWonRound: true,
-        },
-      ],
-      playerWeapons: [
-        {
-          playerEntityKey: 'p1',
-          teamEntityKey: 'team-a',
-          weapon: 'ak47',
-          kills: 15,
-          headshotKills: 10,
-        },
-      ],
-    };
+  it('keeps QUANTITY_SCHEMAS in projection.ts strictly aligned with x-quantitySchemas and $defs prefixItems', () => {
+    const xSchemas = perfSchema['x-quantitySchemas'] as Record<
+      string,
+      { name: string; fields: string[] }
+    >;
+    const defs = perfSchema.$defs as Record<
+      string,
+      {
+        properties: {
+          q: {
+            prefixItems: Array<{ const?: number; title?: string }>;
+            minItems: number;
+            maxItems: number;
+          };
+        };
+      }
+    >;
 
-    const projection = collectPerformanceProjection(facts);
-    expect(validateProjection(projection), JSON.stringify(validateProjection.errors)).toBe(true);
+    expect(Object.keys(xSchemas)).toHaveLength(QUANTITY_SCHEMAS.length);
 
-    const data = projection.data as {
-      players: {
-        entries: Array<[string, { slices: { overall: Record<string, { q: number[] }> } }]>;
-      };
-    };
-    const p1Wire = data.players.entries.find(([id]) => id === 'p1')![1].slices.overall;
-    const finalized = aggregatePerformanceProjections([projection]).players.find(
-      (p) => p.player.entityKey === 'p1',
-    )!.slices.overall;
+    QUANTITY_SCHEMAS.forEach(([blockName, expectedFields], index) => {
+      // 1. x-quantitySchemas entry matches projection.ts exactly
+      const xEntry = xSchemas[String(index)];
+      expect(xEntry, `missing x-quantitySchemas["${index}"]`).toBeDefined();
+      expect(xEntry.name).toBe(blockName);
+      expect(xEntry.fields).toEqual([...expectedFields]);
 
-    const combat = decodeQUsingSchema(p1Wire.combat!, 'combat');
-    expect(combat).toEqual({
-      kills: finalized.combat.kills,
-      deaths: finalized.combat.deaths,
-      assists: finalized.combat.assists,
-      damage: finalized.combat.damage,
-      headshots: finalized.combat.headshots,
-      twoKillRounds: finalized.combat.twoKillRounds,
-      threeKillRounds: finalized.combat.threeKillRounds,
-      fourKillRounds: finalized.combat.fourKillRounds,
-      fiveKillRounds: finalized.combat.fiveKillRounds,
-    });
+      // 2. $defs.<blockName>Quantity.properties.q matches projection.ts exactly
+      const defKey = `${blockName}Quantity`;
+      const qDef = defs[defKey]?.properties.q;
+      expect(qDef, `missing $defs.${defKey}.properties.q`).toBeDefined();
 
-    const opening = decodeQUsingSchema(p1Wire.opening!, 'opening');
-    expect(opening).toEqual({
-      firstKills: finalized.opening.firstKills,
-      firstDeaths: finalized.opening.firstDeaths,
-      roundWinsAfterWinningOpeningDuel: finalized.opening.roundWinsAfterWinningOpeningDuel,
-      roundWinsAfterLosingOpeningDuel: finalized.opening.roundWinsAfterLosingOpeningDuel,
-    });
+      const expectedLength = expectedFields.length + 1;
+      expect(qDef.minItems).toBe(expectedLength);
+      expect(qDef.maxItems).toBe(expectedLength);
+      expect(qDef.prefixItems).toHaveLength(expectedLength);
+      expect(qDef.prefixItems[0]?.const).toBe(index);
 
-    const trade = decodeQUsingSchema(p1Wire.trade!, 'trade');
-    expect(trade).toEqual({
-      tradeKills: finalized.trade.tradeKills,
-      tradedDeaths: finalized.trade.tradedDeaths,
-      tradedOpeningDeaths: finalized.trade.tradedOpeningDeaths,
-      deaths: finalized.trade.deaths,
-    });
-
-    const utility = decodeQUsingSchema(p1Wire.utility!, 'utility');
-    expect(utility).toEqual({
-      flashesThrown: finalized.utility.flashesThrown,
-      enemyBlindSeconds: finalized.utility.enemyBlindSeconds,
-      teamBlindSeconds: finalized.utility.teamBlindSeconds,
-      enemyBlindVictims: finalized.utility.enemyBlindVictims,
-      flashAssists: finalized.utility.flashAssists,
-      heThrows: finalized.utility.heThrows,
-      heDamage: finalized.utility.heDamage,
-      fireThrows: finalized.utility.fireThrows,
-      fireDamage: finalized.utility.fireDamage,
-      smokesThrown: finalized.utility.smokesThrown,
-      utilityKills: finalized.utility.utilityKills,
-      utilityDamage: finalized.utility.utilityDamage,
-    });
-
-    const objective = decodeQUsingSchema(p1Wire.objective!, 'objective');
-    expect(objective).toEqual({
-      plants: finalized.objective.plants,
-      defuses: finalized.objective.defuses,
-      plantsConverted: finalized.objective.plantsConverted,
-      knownPlantOpportunities: finalized.objective.plantConversions.denominator,
-    });
-
-    const clutch = decodeQUsingSchema(p1Wire.clutch!, 'clutch');
-    expect(clutch).toEqual({
-      attempts: finalized.clutch.attempts,
-      wins: finalized.clutch.wins,
-      'byOpponentCount.1.successes': finalized.clutch.byOpponentCount['1'].numerator,
-      'byOpponentCount.1.attempts': finalized.clutch.byOpponentCount['1'].denominator,
-      'byOpponentCount.2.successes': finalized.clutch.byOpponentCount['2'].numerator,
-      'byOpponentCount.2.attempts': finalized.clutch.byOpponentCount['2'].denominator,
-      'byOpponentCount.3.successes': finalized.clutch.byOpponentCount['3'].numerator,
-      'byOpponentCount.3.attempts': finalized.clutch.byOpponentCount['3'].denominator,
-      'byOpponentCount.4.successes': finalized.clutch.byOpponentCount['4'].numerator,
-      'byOpponentCount.4.attempts': finalized.clutch.byOpponentCount['4'].denominator,
-      'byOpponentCount.5.successes': finalized.clutch.byOpponentCount['5'].numerator,
-      'byOpponentCount.5.attempts': finalized.clutch.byOpponentCount['5'].denominator,
+      const schemaTitles = qDef.prefixItems.slice(1).map((item) => item.title);
+      expect(schemaTitles).toEqual([...expectedFields]);
     });
   });
 
-  it('validates MapRoundFacts input against stats-map-round-facts.schema.json', () => {
-    const sample: MapRoundFacts = {
-      semanticProfile: 'contract-sentinel/1',
+  it('validates the historical v1 projection in the golden fixture', () => {
+    const valid = validatePerfProjection(goldenFixture.projection);
+    expect(
+      valid,
+      `Failed on ${goldenFixture.projection.mapKey}: ${formatErrors(validatePerfProjection.errors)}`,
+    ).toBe(true);
+  });
+
+  it('validates live collect, empty-facts, scope, and remap projections', () => {
+    // Normal two-team map projection
+    const fullProjection = collectPerformanceProjection(makeSamplePerformanceMapFacts());
+    expect(
+      validatePerfProjection(fullProjection),
+      formatErrors(validatePerfProjection.errors),
+    ).toBe(true);
+
+    // Empty-facts map projection (0 players, 0 teamOpenings)
+    const emptyProjection = collectPerformanceProjection({
+      semanticProfile: 'contract-fixture/1',
       analysisVersion: 'contract-test/1',
-      mapKey: 'map-1',
+      mapKey: 'empty-match:de_inferno',
+      matchKey: 'empty-match',
+      mapName: 'de_inferno',
+      teamEntityKeys: { teamA: 'team-alpha', teamB: 'team-beta' },
+      playerRounds: [],
+      objectives: [],
+      playerWeapons: [],
+    });
+    expect(
+      validatePerfProjection(emptyProjection),
+      formatErrors(validatePerfProjection.errors),
+    ).toBe(true);
+    expect(
+      (emptyProjection.data as { teamOpenings: { entries: unknown[] } }).teamOpenings.entries,
+    ).toHaveLength(0);
+
+    // Single-team scoped projection (1 teamOpenings entry)
+    const scopedProjection = scopePerformanceProjectionToTeam(fullProjection, 'team-alpha');
+    expect(
+      validatePerfProjection(scopedProjection),
+      formatErrors(validatePerfProjection.errors),
+    ).toBe(true);
+    expect(
+      (scopedProjection.data as { teamOpenings: { entries: unknown[] } }).teamOpenings.entries,
+    ).toHaveLength(1);
+
+    // Remapped projection
+    const remappedProjection = remapPerformanceProjection(fullProjection, {
+      teamEntityKey: (key) => `canonical:${key}`,
+      playerEntityKey: (key) => `steam:${key}`,
+    });
+    expect(
+      validatePerfProjection(remappedProjection),
+      formatErrors(validatePerfProjection.errors),
+    ).toBe(true);
+    expect(aggregatePerformanceProjections([remappedProjection]).totals.roundCount).toBe(1);
+  });
+
+  it('rejects structurally invalid PerformanceProjection payloads', () => {
+    const base = collectPerformanceProjection(makeSamplePerformanceMapFacts());
+
+    // Wrong version
+    const wrongVersion = structuredClone(base) as Record<string, unknown>;
+    wrongVersion.version = 2;
+    expect(validatePerfProjection(wrongVersion)).toBe(false);
+
+    // Truncated quantity block
+    const shortQ = structuredClone(base) as {
+      data: { global: { opening: { q: number[] } } };
+    };
+    shortQ.data.global.opening.q.pop();
+    expect(validatePerfProjection(shortQ)).toBe(false);
+
+    // Negative quantity
+    const negativeQ = structuredClone(base) as {
+      data: { global: { opening: { q: number[] } } };
+    };
+    negativeQ.data.global.opening.q[1] = -1;
+    expect(validatePerfProjection(negativeQ)).toBe(false);
+
+    // Player belonging to 0 teams (violates singleIdentitySet)
+    const zeroTeamsPlayer = structuredClone(base) as {
+      data: { players: { entries: Array<[string, { teamEntityKeys: { set: string[] } }]> } };
+    };
+    zeroTeamsPlayer.data.players.entries[0]![1].teamEntityKeys.set = [];
+    expect(validatePerfProjection(zeroTeamsPlayer)).toBe(false);
+
+    // Player belonging to 2 teams (violates singleIdentitySet)
+    const twoTeamsPlayer = structuredClone(base) as {
+      data: { players: { entries: Array<[string, { teamEntityKeys: { set: string[] } }]> } };
+    };
+    twoTeamsPlayer.data.players.entries[0]![1].teamEntityKeys.set = ['team-alpha', 'team-beta'];
+    expect(validatePerfProjection(twoTeamsPlayer)).toBe(false);
+
+    // More than 2 teamOpenings entries
+    const threeTeamOpenings = structuredClone(base) as {
+      data: { teamOpenings: { entries: Array<[string, unknown]> } };
+    };
+    threeTeamOpenings.data.teamOpenings.entries.push([
+      'team-gamma',
+      threeTeamOpenings.data.teamOpenings.entries[0]![1],
+    ]);
+    expect(validatePerfProjection(threeTeamOpenings)).toBe(false);
+
+    // Unexpected extra top-level property
+    const extraProp = { ...structuredClone(base), unexpected: true };
+    expect(validatePerfProjection(extraProp)).toBe(false);
+  });
+
+  it('validates MapRoundFacts schema and verifies executable round & man-advantage semantics', () => {
+    const mapWithoutManAdvantage: MapRoundFacts = {
+      semanticProfile: 'match-facts/1',
+      analysisVersion: 'demo-parser/1',
+      mapKey: 'match-1:de_mirage',
       matchKey: 'match-1',
-      mapName: 'de_ancient',
-      teamEntityKeys: { teamA: 'entry-a', teamB: 'entry-b' },
+      mapName: 'de_mirage',
+      teamEntityKeys: { teamA: 'team-alpha', teamB: 'team-beta' },
       rounds: [
         {
           roundNumber: 1,
           teamAEconomy: 'pistol',
           teamBEconomy: 'pistol',
           winnerTeamKey: 'teamA',
-          winnerSide: 'ct',
+          winnerSide: 't',
         },
         {
           roundNumber: 2,
           teamAEconomy: 'full',
           teamBEconomy: 'eco',
           winnerTeamKey: 'teamA',
+          winnerSide: 't',
+        },
+        {
+          roundNumber: 3,
+          teamAEconomy: 'full',
+          teamBEconomy: 'semi',
+          winnerTeamKey: 'teamB',
           winnerSide: 'ct',
         },
       ],
+    };
+
+    const mapWithManAdvantage: MapRoundFacts = {
+      ...mapWithoutManAdvantage,
+      mapKey: 'match-1:de_inferno',
+      mapName: 'de_inferno',
       manAdvantage: {
         teamA: {
-          '5v4': { opportunities: 1, wins: 1 },
-          '4v5': { opportunities: 1, wins: 1 },
+          '5v4': { opportunities: 2, wins: 2 },
+          '4v5': { opportunities: 1, wins: 0 },
           '5v3': { opportunities: 0, wins: 0 },
           '3v5': { opportunities: 0, wins: 0 },
         },
         teamB: {
-          '5v4': { opportunities: 1, wins: 0 },
-          '4v5': { opportunities: 1, wins: 0 },
+          '5v4': { opportunities: 1, wins: 1 },
+          '4v5': { opportunities: 2, wins: 0 },
           '5v3': { opportunities: 0, wins: 0 },
           '3v5': { opportunities: 0, wins: 0 },
         },
       },
     };
 
-    const ok = validateMapRoundFacts(sample);
-    expect(validateMapRoundFacts.errors, JSON.stringify(validateMapRoundFacts.errors)).toBeNull();
-    expect(ok).toBe(true);
+    expect(
+      validateMapRoundFacts(mapWithoutManAdvantage),
+      formatErrors(validateMapRoundFacts.errors),
+    ).toBe(true);
+    expect(
+      validateMapRoundFacts(mapWithManAdvantage),
+      formatErrors(validateMapRoundFacts.errors),
+    ).toBe(true);
+
+    // Executable round semantics check
+    const roundStats = collectRoundStats(mapWithoutManAdvantage.rounds);
+    expect(roundStats.teams.teamA.pistol).toEqual({ opportunities: 1, wins: 1 });
+    expect(roundStats.teams.teamA.round2.conversion).toEqual({ opportunities: 1, wins: 1 });
+    expect(roundStats.teams.teamB.round2.break).toEqual({ opportunities: 1, wins: 0 });
+    expect(roundStats.teams.teamB.economyVsFull.eco).toEqual({ opportunities: 1, wins: 0 });
+    expect(roundStats.teams.teamB.economyVsFull.semi).toEqual({ opportunities: 1, wins: 1 });
+    expect(roundStats.teams.teamB.ecoSemiUpset).toEqual({
+      opportunities: 2,
+      wins: 1,
+    });
+
+    // Omitted manAdvantage yields null ratios, whereas 0/1 yields 0
+    const noManAdvAnalytics = aggregateMapStats([mapWithoutManAdvantage]);
+    const alphaNoManAdv = noManAdvAnalytics.teams.find((t) => t.team.entityKey === 'team-alpha')!;
+    expect(alphaNoManAdv.manAdvantageWinRates['5v4'].value).toBeNull();
+
+    const withManAdvAnalytics = aggregateMapStats([mapWithManAdvantage]);
+    const alphaWithManAdv = withManAdvAnalytics.teams.find(
+      (t) => t.team.entityKey === 'team-alpha',
+    )!;
+    expect(alphaWithManAdv.manAdvantageWinRates['5v4'].value).toBe(1);
+    expect(alphaWithManAdv.manAdvantageWinRates['4v5'].value).toBe(0);
+    expect(alphaWithManAdv.manAdvantageWinRates['5v3'].value).toBeNull();
+
+    // Negative schema checks
+    const invalidEconomy = structuredClone(mapWithoutManAdvantage) as unknown as {
+      rounds: Array<{ teamAEconomy: string }>;
+    };
+    invalidEconomy.rounds[0]!.teamAEconomy = 'half-buy';
+    expect(validateMapRoundFacts(invalidEconomy)).toBe(false);
+
+    const invalidRoundZero = structuredClone(mapWithoutManAdvantage);
+    invalidRoundZero.rounds[0]!.roundNumber = 0;
+    expect(validateMapRoundFacts(invalidRoundZero)).toBe(false);
   });
 });

@@ -32,7 +32,8 @@ export interface PerformanceProjectionIdentityRemap {
 }
 
 // The order is part of projection version 1's persisted wire format.
-const QUANTITY_SCHEMAS = [
+// Exported internally for contract drift tests; not re-exported from src/index.ts.
+export const QUANTITY_SCHEMAS = [
   [
     'combat',
     [

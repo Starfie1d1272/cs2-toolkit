@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CS2 Toolkit Stats PerformanceProjection (v1)",
   "description": "Language-neutral wire format for @cs2-toolkit/stats PerformanceProjection version 1. Persisted quantity arrays (.q) use fixed positional schemas defined in x-quantitySchemas and $defs.",
   "x-quantitySchemas": {
@@ -81,19 +82,36 @@
     "data"
   ],
   "properties": {
-    "version": { "type": "integer", "const": 1 },
-    "semanticProfile": { "$ref": "#/$defs/nonEmptyString" },
-    "analysisVersion": { "$ref": "#/$defs/nonEmptyString" },
-    "mapKey": { "$ref": "#/$defs/nonEmptyString" },
-    "matchKey": { "$ref": "#/$defs/nonEmptyString" },
-    "mapName": { "$ref": "#/$defs/nonEmptyString" },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "semanticProfile": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "analysisVersion": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "mapKey": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "matchKey": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "mapName": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
     "teamEntityKeys": {
       "type": "object",
       "additionalProperties": false,
       "required": ["teamA", "teamB"],
       "properties": {
-        "teamA": { "$ref": "#/$defs/nonEmptyString" },
-        "teamB": { "$ref": "#/$defs/nonEmptyString" }
+        "teamA": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "teamB": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
       }
     },
     "data": {
@@ -101,8 +119,12 @@
       "additionalProperties": false,
       "required": ["global", "globalOpening", "players", "teams", "teamOpenings"],
       "properties": {
-        "global": { "$ref": "#/$defs/sharedSlice" },
-        "globalOpening": { "$ref": "#/$defs/openingConversion" },
+        "global": {
+          "$ref": "#/$defs/sharedSlice"
+        },
+        "globalOpening": {
+          "$ref": "#/$defs/openingConversion"
+        },
         "players": {
           "type": "object",
           "additionalProperties": false,
@@ -113,8 +135,12 @@
               "items": {
                 "type": "array",
                 "prefixItems": [
-                  { "$ref": "#/$defs/nonEmptyString" },
-                  { "$ref": "#/$defs/playerAccumulator" }
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/playerAccumulator"
+                  }
                 ],
                 "minItems": 2,
                 "maxItems": 2
@@ -134,8 +160,12 @@
               "items": {
                 "type": "array",
                 "prefixItems": [
-                  { "$ref": "#/$defs/nonEmptyString" },
-                  { "$ref": "#/$defs/teamAccumulator" }
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/teamAccumulator"
+                  }
                 ],
                 "minItems": 2,
                 "maxItems": 2
@@ -150,11 +180,16 @@
           "properties": {
             "entries": {
               "type": "array",
+              "maxItems": 2,
               "items": {
                 "type": "array",
                 "prefixItems": [
-                  { "$ref": "#/$defs/nonEmptyString" },
-                  { "$ref": "#/$defs/openingConversion" }
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/openingConversion"
+                  }
                 ],
                 "minItems": 2,
                 "maxItems": 2
@@ -166,9 +201,18 @@
     }
   },
   "$defs": {
-    "nonEmptyString": { "type": "string", "minLength": 1 },
-    "nonNegInt": { "type": "integer", "minimum": 0 },
-    "nonNegNumber": { "type": "number", "minimum": 0 },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nonNegInt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nonNegNumber": {
+      "type": "number",
+      "minimum": 0
+    },
     "roundSet": {
       "type": "object",
       "additionalProperties": false,
@@ -177,7 +221,10 @@
         "rounds": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "integer", "minimum": 1 }
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     },
@@ -189,7 +236,9 @@
         "set": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/nonEmptyString" }
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
         }
       }
     },
@@ -201,16 +250,46 @@
         "q": {
           "type": "array",
           "prefixItems": [
-            { "type": "integer", "const": 0 },
-            { "$ref": "#/$defs/nonNegInt", "title": "kills" },
-            { "$ref": "#/$defs/nonNegInt", "title": "deaths" },
-            { "$ref": "#/$defs/nonNegInt", "title": "assists" },
-            { "$ref": "#/$defs/nonNegNumber", "title": "damage" },
-            { "$ref": "#/$defs/nonNegInt", "title": "headshots" },
-            { "$ref": "#/$defs/nonNegInt", "title": "twoKillRounds" },
-            { "$ref": "#/$defs/nonNegInt", "title": "threeKillRounds" },
-            { "$ref": "#/$defs/nonNegInt", "title": "fourKillRounds" },
-            { "$ref": "#/$defs/nonNegInt", "title": "fiveKillRounds" }
+            {
+              "type": "integer",
+              "const": 0
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "kills"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "deaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "assists"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "damage"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "headshots"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "twoKillRounds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "threeKillRounds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "fourKillRounds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "fiveKillRounds"
+            }
           ],
           "minItems": 10,
           "maxItems": 10
@@ -225,11 +304,26 @@
         "q": {
           "type": "array",
           "prefixItems": [
-            { "type": "integer", "const": 1 },
-            { "$ref": "#/$defs/nonNegInt", "title": "firstKills" },
-            { "$ref": "#/$defs/nonNegInt", "title": "firstDeaths" },
-            { "$ref": "#/$defs/nonNegInt", "title": "roundWinsAfterWinningOpeningDuel" },
-            { "$ref": "#/$defs/nonNegInt", "title": "roundWinsAfterLosingOpeningDuel" }
+            {
+              "type": "integer",
+              "const": 1
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "firstKills"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "firstDeaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "roundWinsAfterWinningOpeningDuel"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "roundWinsAfterLosingOpeningDuel"
+            }
           ],
           "minItems": 5,
           "maxItems": 5
@@ -244,11 +338,26 @@
         "q": {
           "type": "array",
           "prefixItems": [
-            { "type": "integer", "const": 2 },
-            { "$ref": "#/$defs/nonNegInt", "title": "tradeKills" },
-            { "$ref": "#/$defs/nonNegInt", "title": "tradedDeaths" },
-            { "$ref": "#/$defs/nonNegInt", "title": "tradedOpeningDeaths" },
-            { "$ref": "#/$defs/nonNegInt", "title": "deaths" }
+            {
+              "type": "integer",
+              "const": 2
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "tradeKills"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "tradedDeaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "tradedOpeningDeaths"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "deaths"
+            }
           ],
           "minItems": 5,
           "maxItems": 5
@@ -263,19 +372,58 @@
         "q": {
           "type": "array",
           "prefixItems": [
-            { "type": "integer", "const": 3 },
-            { "$ref": "#/$defs/nonNegInt", "title": "flashesThrown" },
-            { "$ref": "#/$defs/nonNegNumber", "title": "enemyBlindSeconds" },
-            { "$ref": "#/$defs/nonNegNumber", "title": "teamBlindSeconds" },
-            { "$ref": "#/$defs/nonNegInt", "title": "enemyBlindVictims" },
-            { "$ref": "#/$defs/nonNegInt", "title": "flashAssists" },
-            { "$ref": "#/$defs/nonNegInt", "title": "heThrows" },
-            { "$ref": "#/$defs/nonNegNumber", "title": "heDamage" },
-            { "$ref": "#/$defs/nonNegInt", "title": "fireThrows" },
-            { "$ref": "#/$defs/nonNegNumber", "title": "fireDamage" },
-            { "$ref": "#/$defs/nonNegInt", "title": "smokesThrown" },
-            { "$ref": "#/$defs/nonNegInt", "title": "utilityKills" },
-            { "$ref": "#/$defs/nonNegNumber", "title": "utilityDamage" }
+            {
+              "type": "integer",
+              "const": 3
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "flashesThrown"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "enemyBlindSeconds"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "teamBlindSeconds"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "enemyBlindVictims"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "flashAssists"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "heThrows"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "heDamage"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "fireThrows"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "fireDamage"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "smokesThrown"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "utilityKills"
+            },
+            {
+              "$ref": "#/$defs/nonNegNumber",
+              "title": "utilityDamage"
+            }
           ],
           "minItems": 13,
           "maxItems": 13
@@ -290,11 +438,26 @@
         "q": {
           "type": "array",
           "prefixItems": [
-            { "type": "integer", "const": 4 },
-            { "$ref": "#/$defs/nonNegInt", "title": "plants" },
-            { "$ref": "#/$defs/nonNegInt", "title": "defuses" },
-            { "$ref": "#/$defs/nonNegInt", "title": "plantsConverted" },
-            { "$ref": "#/$defs/nonNegInt", "title": "knownPlantOpportunities" }
+            {
+              "type": "integer",
+              "const": 4
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "plants"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "defuses"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "plantsConverted"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "knownPlantOpportunities"
+            }
           ],
           "minItems": 5,
           "maxItems": 5
@@ -309,19 +472,58 @@
         "q": {
           "type": "array",
           "prefixItems": [
-            { "type": "integer", "const": 5 },
-            { "$ref": "#/$defs/nonNegInt", "title": "attempts" },
-            { "$ref": "#/$defs/nonNegInt", "title": "wins" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.1.successes" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.1.attempts" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.2.successes" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.2.attempts" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.3.successes" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.3.attempts" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.4.successes" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.4.attempts" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.5.successes" },
-            { "$ref": "#/$defs/nonNegInt", "title": "byOpponentCount.5.attempts" }
+            {
+              "type": "integer",
+              "const": 5
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "wins"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.1.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.1.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.2.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.2.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.3.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.3.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.4.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.4.attempts"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.5.successes"
+            },
+            {
+              "$ref": "#/$defs/nonNegInt",
+              "title": "byOpponentCount.5.attempts"
+            }
           ],
           "minItems": 13,
           "maxItems": 13
@@ -333,12 +535,24 @@
       "additionalProperties": false,
       "required": ["roundKeys", "opening", "trade", "clutch", "utility", "objective"],
       "properties": {
-        "roundKeys": { "$ref": "#/$defs/roundSet" },
-        "opening": { "$ref": "#/$defs/openingQuantity" },
-        "trade": { "$ref": "#/$defs/tradeQuantity" },
-        "clutch": { "$ref": "#/$defs/clutchQuantity" },
-        "utility": { "$ref": "#/$defs/utilityQuantity" },
-        "objective": { "$ref": "#/$defs/objectiveQuantity" }
+        "roundKeys": {
+          "$ref": "#/$defs/roundSet"
+        },
+        "opening": {
+          "$ref": "#/$defs/openingQuantity"
+        },
+        "trade": {
+          "$ref": "#/$defs/tradeQuantity"
+        },
+        "clutch": {
+          "$ref": "#/$defs/clutchQuantity"
+        },
+        "utility": {
+          "$ref": "#/$defs/utilityQuantity"
+        },
+        "objective": {
+          "$ref": "#/$defs/objectiveQuantity"
+        }
       }
     },
     "playerSlice": {
@@ -356,15 +570,33 @@
         "survivalRounds"
       ],
       "properties": {
-        "roundKeys": { "$ref": "#/$defs/roundSet" },
-        "opening": { "$ref": "#/$defs/openingQuantity" },
-        "trade": { "$ref": "#/$defs/tradeQuantity" },
-        "clutch": { "$ref": "#/$defs/clutchQuantity" },
-        "utility": { "$ref": "#/$defs/utilityQuantity" },
-        "objective": { "$ref": "#/$defs/objectiveQuantity" },
-        "combat": { "$ref": "#/$defs/combatQuantity" },
-        "kastRounds": { "$ref": "#/$defs/nonNegInt" },
-        "survivalRounds": { "$ref": "#/$defs/nonNegInt" }
+        "roundKeys": {
+          "$ref": "#/$defs/roundSet"
+        },
+        "opening": {
+          "$ref": "#/$defs/openingQuantity"
+        },
+        "trade": {
+          "$ref": "#/$defs/tradeQuantity"
+        },
+        "clutch": {
+          "$ref": "#/$defs/clutchQuantity"
+        },
+        "utility": {
+          "$ref": "#/$defs/utilityQuantity"
+        },
+        "objective": {
+          "$ref": "#/$defs/objectiveQuantity"
+        },
+        "combat": {
+          "$ref": "#/$defs/combatQuantity"
+        },
+        "kastRounds": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "survivalRounds": {
+          "$ref": "#/$defs/nonNegInt"
+        }
       }
     },
     "openingConversion": {
@@ -372,9 +604,15 @@
       "additionalProperties": false,
       "required": ["roundsWithOpening", "openingWinnerTeamRoundWins", "openingLoserTeamComebacks"],
       "properties": {
-        "roundsWithOpening": { "$ref": "#/$defs/roundSet" },
-        "openingWinnerTeamRoundWins": { "$ref": "#/$defs/nonNegInt" },
-        "openingLoserTeamComebacks": { "$ref": "#/$defs/nonNegInt" }
+        "roundsWithOpening": {
+          "$ref": "#/$defs/roundSet"
+        },
+        "openingWinnerTeamRoundWins": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "openingLoserTeamComebacks": {
+          "$ref": "#/$defs/nonNegInt"
+        }
       }
     },
     "weaponAccumulator": {
@@ -382,9 +620,15 @@
       "additionalProperties": false,
       "required": ["weapon", "kills", "headshotKills", "players", "teamEntityKeys"],
       "properties": {
-        "weapon": { "$ref": "#/$defs/nonEmptyString" },
-        "kills": { "$ref": "#/$defs/nonNegInt" },
-        "headshotKills": { "$ref": "#/$defs/nonNegInt" },
+        "weapon": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "kills": {
+          "$ref": "#/$defs/nonNegInt"
+        },
+        "headshotKills": {
+          "$ref": "#/$defs/nonNegInt"
+        },
         "players": {
           "type": "object",
           "additionalProperties": false,
@@ -395,8 +639,12 @@
               "items": {
                 "type": "array",
                 "prefixItems": [
-                  { "$ref": "#/$defs/nonEmptyString" },
-                  { "$ref": "#/$defs/nonNegInt" }
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/nonNegInt"
+                  }
                 ],
                 "minItems": 2,
                 "maxItems": 2
@@ -404,7 +652,9 @@
             }
           }
         },
-        "teamEntityKeys": { "$ref": "#/$defs/identitySet" }
+        "teamEntityKeys": {
+          "$ref": "#/$defs/identitySet"
+        }
       }
     },
     "playerAccumulator": {
@@ -412,15 +662,23 @@
       "additionalProperties": false,
       "required": ["teamEntityKeys", "slices", "weapons"],
       "properties": {
-        "teamEntityKeys": { "$ref": "#/$defs/identitySet" },
+        "teamEntityKeys": {
+          "$ref": "#/$defs/singleIdentitySet"
+        },
         "slices": {
           "type": "object",
           "additionalProperties": false,
           "required": ["overall", "t", "ct"],
           "properties": {
-            "overall": { "$ref": "#/$defs/playerSlice" },
-            "t": { "$ref": "#/$defs/playerSlice" },
-            "ct": { "$ref": "#/$defs/playerSlice" }
+            "overall": {
+              "$ref": "#/$defs/playerSlice"
+            },
+            "t": {
+              "$ref": "#/$defs/playerSlice"
+            },
+            "ct": {
+              "$ref": "#/$defs/playerSlice"
+            }
           }
         },
         "weapons": {
@@ -433,8 +691,12 @@
               "items": {
                 "type": "array",
                 "prefixItems": [
-                  { "$ref": "#/$defs/nonEmptyString" },
-                  { "$ref": "#/$defs/weaponAccumulator" }
+                  {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  {
+                    "$ref": "#/$defs/weaponAccumulator"
+                  }
                 ],
                 "minItems": 2,
                 "maxItems": 2
@@ -454,9 +716,31 @@
           "additionalProperties": false,
           "required": ["overall", "t", "ct"],
           "properties": {
-            "overall": { "$ref": "#/$defs/sharedSlice" },
-            "t": { "$ref": "#/$defs/sharedSlice" },
-            "ct": { "$ref": "#/$defs/sharedSlice" }
+            "overall": {
+              "$ref": "#/$defs/sharedSlice"
+            },
+            "t": {
+              "$ref": "#/$defs/sharedSlice"
+            },
+            "ct": {
+              "$ref": "#/$defs/sharedSlice"
+            }
+          }
+        }
+      }
+    },
+    "singleIdentitySet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set"],
+      "properties": {
+        "set": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
           }
         }
       }

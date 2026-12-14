@@ -30,6 +30,13 @@ All five npm packages are independently installable and dual-licensed under `MIT
   - `data/snapshots/<revision>/competitive.json`
 - JSON Schemas: `schemas/{index,manifest,maps,items,competitive}.schema.json`
 
+## Language-Independent Statistics Contracts (Python / Rust / Go / Agents)
+
+- Pin to a release tag (e.g. `stats-v0.2.0`) or commit SHA for reproducible research pipelines:
+  - Wire format, semantics & denominators: [`packages/stats/CONTRACT.md`](./packages/stats/CONTRACT.md)
+  - Performance Projection v1 JSON Schema (Draft 2020-12): [`packages/stats/schemas/performance-projection-v1.schema.json`](./packages/stats/schemas/performance-projection-v1.schema.json)
+  - Map round facts JSON Schema (Draft 2020-12): [`packages/stats/schemas/map-round-facts.schema.json`](./packages/stats/schemas/map-round-facts.schema.json)
+
 ## Documentation & Ecosystem
 
 - [Repository README (English)](./README.en.md)

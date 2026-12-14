@@ -38,10 +38,20 @@ try {
       isAllowedEntry: (rel) =>
         rel === 'package.json' ||
         rel === 'README.md' ||
+        rel === 'CONTRACT.md' ||
         rel === 'LICENSE-MIT' ||
         rel === 'LICENSE-APACHE' ||
+        rel === 'schemas/performance-projection-v1.schema.json' ||
+        rel === 'schemas/map-round-facts.schema.json' ||
         rel.startsWith('dist/'),
-      requiredEntries: ['package/README.md', 'package/dist/index.js', 'package/dist/index.d.ts'],
+      requiredEntries: [
+        'package/README.md',
+        'package/CONTRACT.md',
+        'package/schemas/performance-projection-v1.schema.json',
+        'package/schemas/map-round-facts.schema.json',
+        'package/dist/index.js',
+        'package/dist/index.d.ts',
+      ],
     },
   });
 
@@ -80,6 +90,8 @@ try {
 
   const esmSource = `
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   aggregateMapStats,
   aggregatePerformanceStats,
@@ -109,7 +121,16 @@ assert.equal(typeof aggregateMapStats, 'function');
 assert.equal(typeof collectPerformanceProjection, 'function');
 assert.equal(typeof remapPerformanceProjection, 'function');
 assert.equal(typeof scopePerformanceProjectionToTeam, 'function');
-console.log('ESM @cs2-toolkit/stats runtime import passed');
+
+for (const specifier of [
+  '@cs2-toolkit/stats/schemas/performance-projection-v1.schema.json',
+  '@cs2-toolkit/stats/schemas/map-round-facts.schema.json',
+]) {
+  const schemaPath = fileURLToPath(import.meta.resolve(specifier));
+  const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+  assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+}
+console.log('ESM @cs2-toolkit/stats runtime import and schema exports passed');
 `;
   fs.writeFileSync(path.join(consumerDir, 'smoke.mjs'), esmSource);
   const esmOutput = run(process.execPath, ['smoke.mjs'], consumerDir).trim();

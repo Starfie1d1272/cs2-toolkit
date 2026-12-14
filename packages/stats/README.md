@@ -129,7 +129,7 @@ function restoreAndMerge(firstMapFacts: PerformanceMapFacts, secondMapFacts: Per
 
 - ESM with bundled TypeScript declarations; zero runtime dependencies.
 - The package consumes already-frozen facts and leaves demo parsing, identity policy, and product-specific interpretation to the host.
-- Public exports use the single `.` entry point.
+- Public code API uses the root `.` entry point; static JSON Schemas are also resolvable via `@cs2-toolkit/stats/schemas/performance-projection-v1.schema.json` and `@cs2-toolkit/stats/schemas/map-round-facts.schema.json`.
 
 ## License
 
