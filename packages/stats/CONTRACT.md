@@ -242,6 +242,8 @@ CS2 has no single industry-wide standard for derived statistics. `@cs2-toolkit/s
 | **Economy Tiering**         | Frozen `eco`/`semi`/`force`/`full`/`pistol` labels are owned by the upstream producer and do not universally match raw team equipment value thresholds across tools.                           |
 | **Composite Ratings**       | HLTV Rating 2.1/3.0, Rival Rating (RR), Leetify Rating, and FACEIT Elo are distinct calibrated models and are not interchangeable.                                                             |
 
+Reference methodology pages for verifying external definitions over time: [HLTV Stats](https://www.hltv.org/stats), [Awpy Documentation](https://awpy.readthedocs.io/en/latest/), [Leetify](https://leetify.com/), [SCOPE.GG](https://scope.gg/), and [FACEIT Data API](https://docs.faceit.com/).
+
 ---
 
 ## 5. Scope, Ownership & Non-Goals
