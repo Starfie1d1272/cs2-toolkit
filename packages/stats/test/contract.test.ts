@@ -11,8 +11,14 @@ import {
   remapPerformanceProjection,
   scopePerformanceProjectionToTeam,
 } from '../src/index.js';
-import { QUANTITY_SCHEMAS } from '../src/projection.js';
-import type { MapRoundFacts, PerformanceMapFacts, PerformanceProjection } from '../src/types.js';
+import { QUANTITY_DESCRIPTORS } from '../src/quantity-descriptors.js';
+import type {
+  MapRoundFacts,
+  MapStatsAnalytics,
+  PerformanceMapFacts,
+  PerformanceProjection,
+  RoundStats,
+} from '../src/types.js';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PERF_SCHEMA_PATH = path.join(
@@ -25,20 +31,34 @@ const MAP_ROUND_FACTS_SCHEMA_PATH = path.join(
   'schemas',
   'map-round-facts.schema.json',
 );
-const GOLDEN_FIXTURE_PATH = path.join(
+const PERF_GOLDEN_FIXTURE_PATH = path.join(
   PACKAGE_ROOT,
   'test',
   'fixtures',
   'performance-projection-v1.json',
 );
+const MAP_ROUND_GOLDEN_FIXTURE_PATH = path.join(
+  PACKAGE_ROOT,
+  'test',
+  'fixtures',
+  'map-round-facts-v1.json',
+);
 
 const perfSchema = JSON.parse(fs.readFileSync(PERF_SCHEMA_PATH, 'utf8'));
 const mapRoundFactsSchema = JSON.parse(fs.readFileSync(MAP_ROUND_FACTS_SCHEMA_PATH, 'utf8'));
-const goldenFixture = JSON.parse(fs.readFileSync(GOLDEN_FIXTURE_PATH, 'utf8')) as {
+const perfGoldenFixture = JSON.parse(fs.readFileSync(PERF_GOLDEN_FIXTURE_PATH, 'utf8')) as {
   projection: PerformanceProjection;
 };
+const mapRoundGoldenFixture = JSON.parse(
+  fs.readFileSync(MAP_ROUND_GOLDEN_FIXTURE_PATH, 'utf8'),
+) as {
+  maps: MapRoundFacts[];
+  expectedFirstMapRoundStats: RoundStats;
+  expectedAnalytics: MapStatsAnalytics;
+};
 
-const ajv = new Ajv2020({ allErrors: true, strict: false });
+const ajv = new Ajv2020({ allErrors: true, strict: true });
+ajv.addKeyword('x-quantitySchemas');
 const validatePerfProjection = ajv.compile(perfSchema);
 const validateMapRoundFacts = ajv.compile(mapRoundFactsSchema);
 
@@ -149,64 +169,66 @@ describe('language-neutral stats wire contract', () => {
     expect(mapRoundFactsSchema.$schema).toBe(draft202012);
   });
 
-  it('keeps QUANTITY_SCHEMAS in projection.ts strictly aligned with x-quantitySchemas and $defs prefixItems', () => {
-    const xSchemas = perfSchema['x-quantitySchemas'] as Record<
-      string,
-      { name: string; fields: string[] }
-    >;
-    const defs = perfSchema.$defs as Record<
-      string,
-      {
+  it('derives x-quantitySchemas and $defs.*Quantity (including numeric types) strictly from QUANTITY_DESCRIPTORS', () => {
+    const expectedXSchemas = Object.fromEntries(
+      QUANTITY_DESCRIPTORS.map(([name, fields], index) => [
+        String(index),
+        { name, fields: fields.map(([fieldPath]) => fieldPath) },
+      ]),
+    );
+    expect(perfSchema['x-quantitySchemas']).toEqual(expectedXSchemas);
+
+    QUANTITY_DESCRIPTORS.forEach(([blockName, fields], index) => {
+      const expectedDef = {
+        type: 'object',
+        additionalProperties: false,
+        required: ['q'],
         properties: {
           q: {
-            prefixItems: Array<{ const?: number; title?: string }>;
-            minItems: number;
-            maxItems: number;
-          };
-        };
-      }
-    >;
-
-    expect(Object.keys(xSchemas)).toHaveLength(QUANTITY_SCHEMAS.length);
-
-    QUANTITY_SCHEMAS.forEach(([blockName, expectedFields], index) => {
-      // 1. x-quantitySchemas entry matches projection.ts exactly
-      const xEntry = xSchemas[String(index)];
-      expect(xEntry, `missing x-quantitySchemas["${index}"]`).toBeDefined();
-      expect(xEntry.name).toBe(blockName);
-      expect(xEntry.fields).toEqual([...expectedFields]);
-
-      // 2. $defs.<blockName>Quantity.properties.q matches projection.ts exactly
-      const defKey = `${blockName}Quantity`;
-      const qDef = defs[defKey]?.properties.q;
-      expect(qDef, `missing $defs.${defKey}.properties.q`).toBeDefined();
-
-      const expectedLength = expectedFields.length + 1;
-      expect(qDef.minItems).toBe(expectedLength);
-      expect(qDef.maxItems).toBe(expectedLength);
-      expect(qDef.prefixItems).toHaveLength(expectedLength);
-      expect(qDef.prefixItems[0]?.const).toBe(index);
-
-      const schemaTitles = qDef.prefixItems.slice(1).map((item) => item.title);
-      expect(schemaTitles).toEqual([...expectedFields]);
+            type: 'array',
+            prefixItems: [
+              { type: 'integer', const: index },
+              ...fields.map(([fieldPath, kind]) => ({
+                $ref: kind === 'int' ? '#/$defs/nonNegInt' : '#/$defs/nonNegNumber',
+                title: fieldPath,
+              })),
+            ],
+            minItems: fields.length + 1,
+            maxItems: fields.length + 1,
+          },
+        },
+      };
+      expect(perfSchema.$defs[`${blockName}Quantity`]).toEqual(expectedDef);
     });
   });
 
   it('validates the historical v1 projection in the golden fixture', () => {
-    const valid = validatePerfProjection(goldenFixture.projection);
+    const valid = validatePerfProjection(perfGoldenFixture.projection);
     expect(
       valid,
-      `Failed on ${goldenFixture.projection.mapKey}: ${formatErrors(validatePerfProjection.errors)}`,
+      `Failed on ${perfGoldenFixture.projection.mapKey}: ${formatErrors(validatePerfProjection.errors)}`,
     ).toBe(true);
   });
 
-  it('validates live collect, empty-facts, scope, and remap projections', () => {
-    // Normal two-team map projection
+  it('validates live collect, empty-facts, scope, remap, and opening read-path semantics', () => {
+    // Normal two-team map projection: global.opening is zeroed; globalOpening holds map opening counts
     const fullProjection = collectPerformanceProjection(makeSamplePerformanceMapFacts());
     expect(
       validatePerfProjection(fullProjection),
       formatErrors(validatePerfProjection.errors),
     ).toBe(true);
+    const fullData = fullProjection.data as {
+      global: { opening: { q: number[] } };
+      globalOpening: {
+        roundsWithOpening: { rounds: number[] };
+        openingWinnerTeamRoundWins: number;
+      };
+      teamOpenings: { entries: unknown[] };
+    };
+    expect(fullData.global.opening.q).toEqual([1, 0, 0, 0, 0]);
+    expect(fullData.globalOpening.roundsWithOpening.rounds).toEqual([1]);
+    expect(fullData.globalOpening.openingWinnerTeamRoundWins).toBe(1);
+    expect(fullData.teamOpenings.entries).toHaveLength(2);
 
     // Empty-facts map projection (0 players, 0 teamOpenings)
     const emptyProjection = collectPerformanceProjection({
@@ -228,15 +250,18 @@ describe('language-neutral stats wire contract', () => {
       (emptyProjection.data as { teamOpenings: { entries: unknown[] } }).teamOpenings.entries,
     ).toHaveLength(0);
 
-    // Single-team scoped projection (1 teamOpenings entry)
+    // Single-team scoped projection: 1 teamOpenings entry and global.opening mirrors selected team
     const scopedProjection = scopePerformanceProjectionToTeam(fullProjection, 'team-alpha');
     expect(
       validatePerfProjection(scopedProjection),
       formatErrors(validatePerfProjection.errors),
     ).toBe(true);
-    expect(
-      (scopedProjection.data as { teamOpenings: { entries: unknown[] } }).teamOpenings.entries,
-    ).toHaveLength(1);
+    const scopedData = scopedProjection.data as {
+      global: { opening: { q: number[] } };
+      teamOpenings: { entries: unknown[] };
+    };
+    expect(scopedData.teamOpenings.entries).toHaveLength(1);
+    expect(scopedData.global.opening.q).toEqual([1, 1, 0, 1, 0]);
 
     // Remapped projection
     const remappedProjection = remapPerformanceProjection(fullProjection, {
@@ -250,8 +275,20 @@ describe('language-neutral stats wire contract', () => {
     expect(aggregatePerformanceProjections([remappedProjection]).totals.roundCount).toBe(1);
   });
 
-  it('rejects structurally invalid PerformanceProjection payloads', () => {
+  it('rejects structurally invalid PerformanceProjection payloads and fractional integer counts', () => {
     const base = collectPerformanceProjection(makeSamplePerformanceMapFacts());
+
+    // Fractional damage & blind seconds are allowed (already present in base: damage=185.5, blind=4.5)
+    expect(validatePerfProjection(base)).toBe(true);
+
+    // Fractional integer count (kills = 1.5) must be rejected
+    const fractionalKills = structuredClone(base) as {
+      data: {
+        players: { entries: Array<[string, { slices: { overall: { combat: { q: number[] } } } }]> };
+      };
+    };
+    fractionalKills.data.players.entries[0]![1].slices.overall.combat.q[1] = 1.5;
+    expect(validatePerfProjection(fractionalKills)).toBe(false);
 
     // Wrong version
     const wrongVersion = structuredClone(base) as Record<string, unknown>;
@@ -301,102 +338,51 @@ describe('language-neutral stats wire contract', () => {
     expect(validatePerfProjection(extraProp)).toBe(false);
   });
 
-  it('validates MapRoundFacts schema and verifies executable round & man-advantage semantics', () => {
-    const mapWithoutManAdvantage: MapRoundFacts = {
-      semanticProfile: 'match-facts/1',
-      analysisVersion: 'demo-parser/1',
-      mapKey: 'match-1:de_mirage',
-      matchKey: 'match-1',
-      mapName: 'de_mirage',
-      teamEntityKeys: { teamA: 'team-alpha', teamB: 'team-beta' },
-      rounds: [
-        {
-          roundNumber: 1,
-          teamAEconomy: 'pistol',
-          teamBEconomy: 'pistol',
-          winnerTeamKey: 'teamA',
-          winnerSide: 't',
-        },
-        {
-          roundNumber: 2,
-          teamAEconomy: 'full',
-          teamBEconomy: 'eco',
-          winnerTeamKey: 'teamA',
-          winnerSide: 't',
-        },
-        {
-          roundNumber: 3,
-          teamAEconomy: 'full',
-          teamBEconomy: 'semi',
-          winnerTeamKey: 'teamB',
-          winnerSide: 'ct',
-        },
-      ],
-    };
+  it('validates the cross-language MapRoundFacts golden fixture, executable outputs, and safe integer bounds', () => {
+    for (const map of mapRoundGoldenFixture.maps) {
+      expect(validateMapRoundFacts(map), formatErrors(validateMapRoundFacts.errors)).toBe(true);
+    }
 
-    const mapWithManAdvantage: MapRoundFacts = {
-      ...mapWithoutManAdvantage,
-      mapKey: 'match-1:de_inferno',
-      mapName: 'de_inferno',
-      manAdvantage: {
-        teamA: {
-          '5v4': { opportunities: 2, wins: 2 },
-          '4v5': { opportunities: 1, wins: 0 },
-          '5v3': { opportunities: 0, wins: 0 },
-          '3v5': { opportunities: 0, wins: 0 },
-        },
-        teamB: {
-          '5v4': { opportunities: 1, wins: 1 },
-          '4v5': { opportunities: 2, wins: 0 },
-          '5v3': { opportunities: 0, wins: 0 },
-          '3v5': { opportunities: 0, wins: 0 },
-        },
-      },
-    };
-
-    expect(
-      validateMapRoundFacts(mapWithoutManAdvantage),
-      formatErrors(validateMapRoundFacts.errors),
-    ).toBe(true);
-    expect(
-      validateMapRoundFacts(mapWithManAdvantage),
-      formatErrors(validateMapRoundFacts.errors),
-    ).toBe(true);
-
-    // Executable round semantics check
-    const roundStats = collectRoundStats(mapWithoutManAdvantage.rounds);
-    expect(roundStats.teams.teamA.pistol).toEqual({ opportunities: 1, wins: 1 });
-    expect(roundStats.teams.teamA.round2.conversion).toEqual({ opportunities: 1, wins: 1 });
-    expect(roundStats.teams.teamB.round2.break).toEqual({ opportunities: 1, wins: 0 });
-    expect(roundStats.teams.teamB.economyVsFull.eco).toEqual({ opportunities: 1, wins: 0 });
-    expect(roundStats.teams.teamB.economyVsFull.semi).toEqual({ opportunities: 1, wins: 1 });
-    expect(roundStats.teams.teamB.ecoSemiUpset).toEqual({
-      opportunities: 2,
-      wins: 1,
-    });
+    // Verify executable outputs match the frozen cross-language golden fixture
+    expect(collectRoundStats(mapRoundGoldenFixture.maps[0]!.rounds)).toEqual(
+      mapRoundGoldenFixture.expectedFirstMapRoundStats,
+    );
+    expect(aggregateMapStats(mapRoundGoldenFixture.maps)).toEqual(
+      mapRoundGoldenFixture.expectedAnalytics,
+    );
 
     // Omitted manAdvantage yields null ratios, whereas 0/1 yields 0
-    const noManAdvAnalytics = aggregateMapStats([mapWithoutManAdvantage]);
-    const alphaNoManAdv = noManAdvAnalytics.teams.find((t) => t.team.entityKey === 'team-alpha')!;
-    expect(alphaNoManAdv.manAdvantageWinRates['5v4'].value).toBeNull();
-
-    const withManAdvAnalytics = aggregateMapStats([mapWithManAdvantage]);
-    const alphaWithManAdv = withManAdvAnalytics.teams.find(
+    const singleMapWithoutManAdv = aggregateMapStats([mapRoundGoldenFixture.maps[0]!]);
+    const alphaNoManAdv = singleMapWithoutManAdv.teams.find(
       (t) => t.team.entityKey === 'team-alpha',
     )!;
-    expect(alphaWithManAdv.manAdvantageWinRates['5v4'].value).toBe(1);
-    expect(alphaWithManAdv.manAdvantageWinRates['4v5'].value).toBe(0);
-    expect(alphaWithManAdv.manAdvantageWinRates['5v3'].value).toBeNull();
+    expect(alphaNoManAdv.manAdvantageWinRates['5v4'].value).toBeNull();
+
+    const alphaAggregated = mapRoundGoldenFixture.expectedAnalytics.teams.find(
+      (t) => t.team.entityKey === 'team-alpha',
+    )!;
+    expect(alphaAggregated.manAdvantageWinRates['5v4'].value).toBe(1);
+    expect(alphaAggregated.manAdvantageWinRates['4v5'].value).toBe(0);
+    expect(alphaAggregated.manAdvantageWinRates['5v3'].value).toBeNull();
 
     // Negative schema checks
-    const invalidEconomy = structuredClone(mapWithoutManAdvantage) as unknown as {
+    const invalidEconomy = structuredClone(mapRoundGoldenFixture.maps[0]!) as unknown as {
       rounds: Array<{ teamAEconomy: string }>;
     };
     invalidEconomy.rounds[0]!.teamAEconomy = 'half-buy';
     expect(validateMapRoundFacts(invalidEconomy)).toBe(false);
 
-    const invalidRoundZero = structuredClone(mapWithoutManAdvantage);
+    const invalidRoundZero = structuredClone(mapRoundGoldenFixture.maps[0]!);
     invalidRoundZero.rounds[0]!.roundNumber = 0;
     expect(validateMapRoundFacts(invalidRoundZero)).toBe(false);
+
+    // Unsafe JS integer (> Number.MAX_SAFE_INTEGER) must be rejected
+    const unsafeRoundNumber = structuredClone(mapRoundGoldenFixture.maps[0]!);
+    unsafeRoundNumber.rounds[0]!.roundNumber = Number.MAX_SAFE_INTEGER + 1;
+    expect(validateMapRoundFacts(unsafeRoundNumber)).toBe(false);
+
+    const unsafeManAdv = structuredClone(mapRoundGoldenFixture.maps[1]!);
+    unsafeManAdv.manAdvantage!.teamA['5v4'].opportunities = Number.MAX_SAFE_INTEGER + 1;
+    expect(validateMapRoundFacts(unsafeManAdv)).toBe(false);
   });
 });

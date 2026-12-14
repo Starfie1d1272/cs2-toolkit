@@ -2,18 +2,23 @@
 
 This document is the cross-language specification for consuming persisted `@cs2-toolkit/stats` payloads (Python, Rust, Go, SQL/DuckDB pipelines, or AI agents) without reading the TypeScript implementation.
 
-## Machine-Readable Schemas & Source-of-Truth Hierarchy
+## Machine-Readable Schemas, Golden Fixtures & Validation Layers
 
-Draft 2020-12 JSON Schemas (also resolvable in Node.js via package subpath exports `@cs2-toolkit/stats/schemas/...`):
+Draft 2020-12 JSON Schemas (shipped in npm and resolvable in Node.js via `@cs2-toolkit/stats/schemas/...`; for non-JS consumers, pin to a Git release tag such as `stats-v0.2.0` or commit SHA):
 
-- [`schemas/performance-projection-v1.schema.json`](./schemas/performance-projection-v1.schema.json) — authoritative wire structure and frozen `version: 1` positional field names (`x-quantitySchemas` + `$defs.*Quantity`)
-- [`schemas/map-round-facts.schema.json`](./schemas/map-round-facts.schema.json) — input structure for `collectRoundStats()` and `aggregateMapStats()`
+- [`schemas/performance-projection-v1.schema.json`](./schemas/performance-projection-v1.schema.json) — authoritative wire structure and frozen `version: 1` positional field mapping (`x-quantitySchemas` + `$defs.*Quantity`, verified 1-to-1 against `src/quantity-descriptors.ts`).
+- [`schemas/map-round-facts.schema.json`](./schemas/map-round-facts.schema.json) — input structure for the `MapRoundFacts` object consumed by `aggregateMapStats()`. `collectRoundStats()` consumes its `rounds` array (`$defs/roundFact`).
 
-Validation is intentionally split across three layers:
+Cross-language golden fixtures (maintained in Git for consumer verification, not bundled in npm):
 
-1. **JSON Schema (structural validity)**: field presence, primitive types, enums, array lengths, `uniqueItems` on round/identity sets, and `prefixItems` positional schemas.
-2. **This contract (semantic validity)**: cross-field invariants, map-key uniqueness, aggregation preconditions, and exact metric denominators that standard JSON Schema cannot express cleanly.
-3. **TypeScript implementation + golden fixtures (`test/fixtures/performance-projection-v1.json`, `test/contract.test.ts`)**: executable reference behavior and automated drift enforcement against `src/projection.ts`.
+- [`test/fixtures/performance-projection-v1.json`](./test/fixtures/performance-projection-v1.json) — anonymized historical v1 `PerformanceProjection` + expected `PerformanceAnalytics`.
+- [`test/fixtures/map-round-facts-v1.json`](./test/fixtures/map-round-facts-v1.json) — minimal two-map `MapRoundFacts` + expected `RoundStats` and `MapStatsAnalytics`.
+
+Validation is split across three layers:
+
+1. **JSON Schema (structural validity)**: field presence, primitive/numeric types, enums, safe integer bounds (`MapRoundFacts`), array lengths, `uniqueItems`, and `prefixItems` positional schemas.
+2. **This contract (semantic validity)**: cross-field invariants, map-key uniqueness, authoritative accumulator read paths, aggregation preconditions, and exact metric denominators.
+3. **TypeScript implementation + golden fixtures (`test/contract.test.ts`)**: executable reference behavior and strict automated drift enforcement.
 
 ---
 
@@ -34,7 +39,7 @@ Inside `projection.data`, JavaScript `Map` and `Set` structures are serialized a
 
 ### 1.2 Positional `QUANTITY_SCHEMAS` (Frozen for `version: 1`)
 
-The full field-by-field positional list is maintained in one machine-readable place—`x-quantitySchemas` (and mirrored in `$defs.*Quantity.properties.q.prefixItems`) inside [`schemas/performance-projection-v1.schema.json`](./schemas/performance-projection-v1.schema.json)—and verified against `src/projection.ts` by `test/contract.test.ts`.
+The full field-by-field positional order and numeric types (`nonNegInt` vs. `nonNegNumber`) are defined in `src/quantity-descriptors.ts` and mirrored verbatim into `x-quantitySchemas` and `$defs.*Quantity.properties.q.prefixItems` in [`schemas/performance-projection-v1.schema.json`](./schemas/performance-projection-v1.schema.json), enforced strictly by `test/contract.test.ts`.
 
 | `q[0]` | Block Name  | Length of `q` | Value Types in `q[1:]`                                                               |
 | ------ | ----------- | ------------- | ------------------------------------------------------------------------------------ |
@@ -47,30 +52,59 @@ The full field-by-field positional list is maintained in one machine-readable pl
 
 Reordering, removing, or inserting fields in any block requires bumping `PERFORMANCE_PROJECTION_VERSION`.
 
-### 1.3 Structural vs. Semantic Invariants
+### 1.3 Authoritative Read Paths (Global vs. Team vs. Player)
+
+`data.global.opening` is **not** a mirror of `data.globalOpening`. On a complete map, `collectPerformanceAccumulator()` deliberately skips accumulating player opening counts into `data.global.opening` (`data.global.opening.q` is always `[1, 0, 0, 0, 0]`), whereas `scopePerformanceProjectionToTeam()` sets `data.global` to the selected team's `overall` slice. Always read from the authoritative path below:
+
+| Target Metric                               | Authoritative Wire Path                            | Notes                                                                    |
+| ------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
+| Map-level opening conversion & comeback     | `data.globalOpening`                               | Never read `data.global.opening` for complete-map opening totals.        |
+| Per-team opening conversion contribution    | `data.teamOpenings.entries`                        | 0–2 entries (0 for empty facts, 1 when scoped, 2 on complete maps).      |
+| Player opening / combat / utility / clutch  | `data.players.entries[*][1].slices.{overall,t,ct}` | Includes `combat`, `kastRounds`, `survivalRounds`.                       |
+| Team opening / utility / clutch / objective | `data.teams.entries[*][1].slices.{overall,t,ct}`   | Excludes `combat`, `kastRounds`, `survivalRounds`.                       |
+| Map-level observed round count              | `data.global.roundKeys.rounds`                     | `len(rounds)` for one map; deduplicate `(mapKey, roundSeq)` across maps. |
+| Team or player observed round count         | Corresponding slice's `roundKeys.rounds`           | Never sum five players' round counts to estimate team rounds.            |
+
+### 1.4 Base Count & Observed-Round Semantics
+
+| Field                     | Exact Semantics in `@cs2-toolkit/stats`                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `twoKillRounds`           | Rounds where the player recorded **exactly** 2 kills (`kills === 2`).                                         |
+| `threeKillRounds`         | Rounds where the player recorded **exactly** 3 kills (`kills === 3`).                                         |
+| `fourKillRounds`          | Rounds where the player recorded **exactly** 4 kills (`kills === 4`).                                         |
+| `fiveKillRounds`          | Rounds where the player recorded **at least** 5 kills (`kills >= 5`).                                         |
+| `tradedOpeningDeaths`     | Cumulative `tradedDeaths` on player-rounds where `openingDuel === "lost"`.                                    |
+| `knownPlantOpportunities` | Bomb plant events where `teamWonRound !== null` (denominator for `plantConversions`).                         |
+| `kastRounds`              | Count of player-rounds where upstream frozen boolean `kast === true`.                                         |
+| `survivalRounds`          | Count of player-rounds where upstream frozen boolean `survived === true`.                                     |
+| `roundKeys`               | Set of observed `(mapKey, roundSeq)` touched by supplied player-round **or objective** facts—not final score. |
+
+> Do not substitute final map score for `roundKeys` when computing ADR, KPR, KAST, or survival rates; Toolkit strictly uses observed sample rounds.
+
+### 1.5 Structural vs. Semantic Invariants
 
 Passing JSON Schema validates structure only. Consumers and producers must also respect the semantic invariants enforced by `restore()` / `thaw()`:
 
 - **Unique map keys in `entries`**: JSON Schema does not enforce unique first-tuple keys inside `{ "entries": [[k, v], ...] }`. Duplicate keys are invalid—do **not** silently overwrite them with `dict(entries)` in Python; check for duplicates first.
 - **Distinct map teams**: `teamEntityKeys.teamA !== teamEntityKeys.teamB`, and `data.teams.entries` must contain both keys (and no others).
 - **`teamOpenings.entries` cardinality**: Valid projections may have `0`, `1`, or `2` entries (0 for empty facts, 1 for single-team observed samples or `scopePerformanceProjectionToTeam()`, 2 for a normal two-team map).
-- **Single team per player per map**: Every player in `data.players.entries` has `teamEntityKeys.set` of length 1, and that key must exist in `data.teams.entries`.
+- **Single team per player per map**: Every player in `data.players.entries` has `teamEntityKeys.set` of length 1 (enforced by `singleIdentitySet` in Schema), and that key must exist in `data.teams.entries`.
 
-### 1.4 Cross-Map Aggregation Preconditions
+### 1.6 Cross-Map Aggregation Preconditions
 
 When aggregating multiple `PerformanceProjection` v1 payloads outside TypeScript:
 
-- **Unique `mapKey`**: Never aggregate two projections with the same `mapKey` (would double-count kills, damage, etc.).
+- **Unique `mapKey`**: Never aggregate two projections with the same `mapKey`.
 - **Independent `matchKey` deduplication**: Count distinct `matchKey` values separately from `mapKey` (a BO3 has 1 `matchKey` and up to 3 `mapKey`s).
 - **Matching `semanticProfile`**: Only merge projections with identical `semanticProfile`.
 - **`analysisVersion` may differ**: Projections with different `analysisVersion` values may be merged; retain the sorted set of versions as provenance.
 - **Canonicalized identities**: Entity keys (`playerEntityKey`, `teamEntityKey`) must already be canonicalized (never merge across maps by nickname or `teamA`/`teamB` slot).
 - **Never sum `q[0]`**: `q[0]` is the schema tag; only sum `q[1:]`, `kastRounds`, `survivalRounds`, `openingWinnerTeamRoundWins`, and `openingLoserTeamComebacks`.
-- **Round counts via set union**: Deduplicate `roundKeys` and `roundsWithOpening` by `(mapKey, roundSeq)`. Team round count is the size of the team's round set—never sum five players' round counts.
+- **Round counts via set union**: Deduplicate `roundKeys` and `roundsWithOpening` by `(mapKey, roundSeq)`.
 - **Weapons rebuilt from player buckets**: On restore, team and global weapon aggregates are rebuilt by summing `players[*].weapons`; do not double-count across tiers.
 - **Scoped projections are lossy**: `scopePerformanceProjectionToTeam()` retains one team's contribution and leaves the opponent as a zero-sample team identity without adding a wire-level scope flag. Do not mix scoped projections with full-map projections in population statistics.
 
-### 1.5 Minimal Cross-Language Decoder (Python Example)
+### 1.7 Minimal Cross-Language Decoder (Python Example)
 
 ```python
 import json
@@ -98,19 +132,19 @@ def decode_q(block: dict) -> dict[str, float | int]:
     return dict(zip(fields, q[1:]))
 ```
 
-> Note: `decode_q` returns flat dotted keys for clutch splits (e.g., `byOpponentCount.1.successes`), which is convenient for DataFrames/Parquet pipelines. It is not a drop-in replacement for TypeScript's `thaw()`, which reconstructs nested objects and rebuilds team/global weapon maps.
+> Note: `decode_q` returns flat dotted keys for clutch splits (e.g., `byOpponentCount.1.successes`), which is convenient for DataFrame/Parquet pipelines. It is not a drop-in replacement for TypeScript's `thaw()`, which reconstructs nested objects and rebuilds team/global weapon maps.
 
 ---
 
 ## 2. `MapRoundFacts` & Round Conversion Semantics
 
-`collectRoundStats()` and `aggregateMapStats()` consume frozen `RoundFact` rows and never infer economy labels from round numbers.
+`aggregateMapStats()` consumes `MapRoundFacts` objects; `collectRoundStats()` consumes the `rounds` array (`$defs/roundFact`). Neither infers economy labels from round numbers.
 
 ### 2.1 Semantic Invariants (Beyond JSON Schema)
 
 - `teamEntityKeys.teamA !== teamEntityKeys.teamB`.
-- `roundNumber` values within a map's `rounds` array must be unique positive integers.
-- For every `WinLossCount` bucket, `wins <= opportunities`.
+- `roundNumber` values within a map's `rounds` array must be unique positive safe integers (`1 <= roundNumber <= 9007199254740991`).
+- For every `WinLossCount` bucket, `0 <= wins <= opportunities <= 9007199254740991`.
 - When aggregating multiple maps, `mapKey` must be unique and `semanticProfile` must match across all maps.
 
 ### 2.2 Side Inference, Pistol & R2 Conversion / Break
@@ -149,24 +183,40 @@ Because aggregated zero counts cannot distinguish "upstream did not supply `manA
 - **Not always `[0, 1]`**: `RatioSample.value` is used for per-round counts (e.g., KPR), damage averages (e.g., ADR, HE damage per throw), and signed differences (`netBlindSecondsPerFlash` can be negative when `teamBlindSeconds > enemyBlindSeconds`).
 - **Merging ratios**: For the same metric, same entity, and compatible scope, aggregate by summing raw `numerator` and `denominator` across maps before dividing—never average map-level rates, and do not blindly merge across incompatible tiers or derived rankings (such as weapon `topPlayer`).
 
-| Metric                                    | Numerator                               | Denominator                   |
-| ----------------------------------------- | --------------------------------------- | ----------------------------- |
-| `killsPerRound` (KPR)                     | `kills`                                 | observed rounds (`roundKeys`) |
-| `deathsPerRound` / `assistsPerRound`      | `deaths` / `assists`                    | observed rounds               |
-| `damagePerRound` (ADR)                    | `damage`                                | observed rounds               |
-| `headshotRate`                            | `headshots` (or weapon `headshotKills`) | `kills`                       |
-| `kast` / `survival`                       | `kastRounds` / `survivalRounds`         | observed rounds               |
-| `opening.successRate`                     | `firstKills`                            | `firstKills + firstDeaths`    |
-| `opening.attemptRate`                     | `firstKills + firstDeaths`              | observed rounds               |
-| `winRateAfterWinningOpeningDuel`          | `roundWinsAfterWinningOpeningDuel`      | `firstKills`                  |
-| `comebackRateAfterLosingOpeningDuel`      | `roundWinsAfterLosingOpeningDuel`       | `firstDeaths`                 |
-| Global/map `opening.conversionRate`       | `openingWinnerTeamRoundWins`            | `roundsWithOpening`           |
-| Global/map `opening.comebackRate`         | `openingLoserTeamComebacks`             | `roundsWithOpening`           |
-| `tradeKillsPerRound`                      | `tradeKills`                            | observed rounds               |
-| `tradedDeathsPerDeath`                    | `tradedDeaths`                          | `deaths`                      |
-| `clutch.frequency`                        | `clutch.attempts`                       | observed rounds               |
-| `clutch.winRate`                          | `clutch.wins`                           | `clutch.attempts`             |
-| `heDamagePerThrow` / `fireDamagePerThrow` | `heDamage` / `fireDamage`               | `heThrows` / `fireThrows`     |
-| `netBlindSecondsPerFlash`                 | `enemyBlindSeconds - teamBlindSeconds`  | `flashesThrown`               |
-| `objective.plantConversions`              | `plantsConverted`                       | `knownPlantOpportunities`     |
-| Weapon `killShare`                        | weapon `kills`                          | entity's total weapon `kills` |
+### 3.1 Performance Analytics Ratios (`performance.ts`)
+
+| Metric                                                                                                                                                                                               | Numerator                                                    | Denominator                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| `combat.killsPerRound`, `deathsPerRound`, `assistsPerRound`, `damagePerRound`                                                                                                                        | `kills`, `deaths`, `assists`, `damage`                       | observed rounds (`roundKeys`)                     |
+| `combat.headshotRate` / `weapon.headshotRate`                                                                                                                                                        | `headshots` / `headshotKills`                                | `kills`                                           |
+| `kast` / `survival`                                                                                                                                                                                  | `kastRounds` / `survivalRounds`                              | observed rounds                                   |
+| `opening.successRate`                                                                                                                                                                                | `firstKills`                                                 | `firstKills + firstDeaths`                        |
+| `opening.attemptRate`, `firstKillsPerRound`, `firstDeathsPerRound`                                                                                                                                   | `firstKills + firstDeaths`, `firstKills`, `firstDeaths`      | observed rounds                                   |
+| `opening.winRateAfterWinningOpeningDuel` / `comebackRateAfterLosingOpeningDuel`                                                                                                                      | `roundWinsAfterWinning...` / `roundWinsAfterLosing...`       | `firstKills` / `firstDeaths`                      |
+| Global/map `opening.conversionRate` / `comebackRate`                                                                                                                                                 | `openingWinnerTeamRoundWins` / `openingLoserTeamComebacks`   | `roundsWithOpening`                               |
+| `trade.tradeKillsPerRound`                                                                                                                                                                           | `tradeKills`                                                 | observed rounds                                   |
+| `trade.tradedDeathsPerDeath`                                                                                                                                                                         | `tradedDeaths`                                               | `deaths`                                          |
+| `clutch.frequency`                                                                                                                                                                                   | `clutch.attempts`                                            | observed rounds                                   |
+| `clutch.winRate` / `clutch.byOpponentCount["1".."5"]`                                                                                                                                                | `clutch.wins` / `byOpponentCount[k].successes`               | `clutch.attempts` / `byOpponentCount[k].attempts` |
+| `utility.enemyBlindSecondsPerFlash` / `netBlindSecondsPerFlash`                                                                                                                                      | `enemyBlindSeconds` / `enemyBlindSeconds - teamBlindSeconds` | `flashesThrown`                                   |
+| `utility.heDamagePerThrow` / `fireDamagePerThrow`                                                                                                                                                    | `heDamage` / `fireDamage`                                    | `heThrows` / `fireThrows`                         |
+| `utility.enemyBlindSecondsPerRound`, `teamBlindSecondsPerRound`, `flashAssistsPerRound`, `heDamagePerRound`, `fireDamagePerRound`, `smokesPerRound`, `utilityKillsPerRound`, `utilityDamagePerRound` | respective raw utility total                                 | observed rounds                                   |
+| `objective.plantConversions`                                                                                                                                                                         | `plantsConverted`                                            | `knownPlantOpportunities`                         |
+| `weapon.killShare`                                                                                                                                                                                   | weapon `kills`                                               | entity's total weapon `kills`                     |
+| `weapon.killsPerRound`                                                                                                                                                                               | weapon `kills`                                               | entity's observed rounds                          |
+
+### 3.2 Round & Map Analytics Ratios (`aggregate-map.ts`)
+
+Every `WinLossCount`-backed rate—including `roundWinRate`, `pistolWinRate`, `round2.conversionRate`, `round2.breakRate`, `sideWinRates.{t,ct}`, `pistolSideWinRates.{t,ct}`, `economyVsFullWinRates.{eco,semi,force}`, `ecoSemiUpsetWinRate`, and `manAdvantageWinRates.{"5v4","4v5","5v3","3v5"}`—is `ratioSample(bucket.wins, bucket.opportunities)`.
+
+---
+
+## 4. Scope, Ownership & Non-Goals
+
+To keep `@cs2-toolkit/stats` minimal and stable across the CS2 ecosystem:
+
+1. **Sufficient accumulator, not lossless demo**: `PerformanceProjection` v1 stores additive totals for defined statistics; it intentionally omits per-round event timelines, spatial coordinates, and round-level joint distributions.
+2. **Structure ≠ upstream data quality**: Passing JSON Schema guarantees wire shape, not that upstream event extraction was bug-free or that all rounds/players were observed.
+3. **Upstream semantic ownership**: Definitions of frozen input facts (KAST, trade windows, clutch detection, economy tiering) belong to the producer identified by `semanticProfile`, not Toolkit.
+4. **No product policy**: Toolkit does not decide historical demo sampling trustworthiness, Steam identity merging, roster eligibility, or tournament inclusion rules.
+5. **Research features stay upstream**: Model-specific features (such as rating weights, spatial control, or round-level covariance for PRISM/RR research) should be derived from upstream event/round facts rather than expanding `PerformanceProjection` v1.
