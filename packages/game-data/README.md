@@ -63,13 +63,15 @@ All snapshots are inlined and deeply frozen at module initialization with zero f
 
 ### Snapshot Coverage
 
-| Metric                   | Value                                |
-| ------------------------ | ------------------------------------ |
-| Latest bundled CS2 build | `26879581`                           |
-| Patch version            | `1.42.0.1` (Client `2000950`)        |
-| Snapshot revision        | `2026-11-23-build-26879581`          |
-| Maps                     | 19 maps (including 4 dual-layer)     |
-| Items                    | 73 concrete weapons, grenades & gear |
+| Metric                    | Value                                |
+| ------------------------- | ------------------------------------ |
+| Latest verified CS2 build | `27459479`                           |
+| Snapshot extraction build | `26879581`                           |
+| Snapshot revision         | `2026-11-23-build-26879581`          |
+| Maps                      | 19 maps (including 4 dual-layer)     |
+| Items                     | 73 concrete weapons, grenades & gear |
+
+The December Steam builds `27045800`, `27215354`, `27425232`, and `27459479` resolve to the original frozen snapshot. See the [compatibility evidence](../../docs/evidence/build-27459479/REPORT.md). The snapshot manifest retains its original extraction metadata.
 
 ### 4-State Version Resolution
 
