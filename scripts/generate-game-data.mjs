@@ -591,8 +591,9 @@ export async function buildSingleSnapshotFiles({
 export function readVerifiedBuildAliases() {
   const evidenceDir = path.join(REPO_ROOT, 'docs', 'evidence');
   const evidence = readJson(path.join(evidenceDir, 'verified-build-aliases.json'));
-  if (evidence.schemaVersion !== 1 || !fs.existsSync(path.join(evidenceDir, evidence.source))) {
-    throw new Error('Verified build aliases require versioned evidence and an existing report');
+  const reportPath = path.join(evidenceDir, evidence.source);
+  if (evidence.schemaVersion !== 1 || !fs.existsSync(reportPath)) {
+    throw new Error('Verified build aliases require an existing report');
   }
   const aliases = new Map();
   for (const build of evidence.builds) {
@@ -680,7 +681,8 @@ export async function buildIndexAndEmbeddedOutputs({
     if (!Object.hasOwn(snapshotsObj, revision)) {
       throw new Error(`Verified build ${buildId} targets missing snapshot ${revision}`);
     }
-    if (Object.hasOwn(resolvedBuildMap, buildId) && resolvedBuildMap[buildId] !== revision) {
+    const previous = resolvedBuildMap[buildId];
+    if (previous !== undefined && previous !== revision) {
       throw new Error(`Conflicting verified build alias: ${buildId}`);
     }
     resolvedBuildMap[buildId] = revision;
