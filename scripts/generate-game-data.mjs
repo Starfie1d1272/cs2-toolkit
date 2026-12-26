@@ -668,15 +668,21 @@ export async function buildIndexAndEmbeddedOutputs({
     }
   }
 
-  const resolvedBuildMap = { ...buildMap };
-  for (const r of revisions) {
-    for (const b of r.gameBuilds) {
-      if (Object.hasOwn(resolvedBuildMap, b) && resolvedBuildMap[b] !== r.revision) {
-        throw new Error(`Conflicting snapshot build: ${b}`);
+  let resolvedBuildMap = buildMap;
+  if (!resolvedBuildMap) {
+    if (existingIndex?.buildMap) {
+      resolvedBuildMap = existingIndex.buildMap;
+    } else {
+      resolvedBuildMap = {};
+      for (const r of revisions) {
+        for (const b of r.gameBuilds) {
+          resolvedBuildMap[b] = r.revision;
+        }
       }
-      resolvedBuildMap[b] = r.revision;
     }
   }
+
+  resolvedBuildMap = { ...resolvedBuildMap };
   for (const [buildId, revision] of readVerifiedBuildAliases()) {
     if (!Object.hasOwn(snapshotsObj, revision)) {
       throw new Error(`Verified build ${buildId} targets missing snapshot ${revision}`);
