@@ -32,6 +32,8 @@ All five public packages are published on npm with independent boundaries and ca
 
 > `@cs2-toolkit/game-data`, `@cs2-toolkit/gsi`, and `@cs2-toolkit/stats` have zero runtime dependencies. `@cs2-toolkit/radar` and `@cs2-toolkit/assets` depend only on `@cs2-toolkit/game-data`; `radar` does not require `assets` if you supply custom artwork.
 
+**Stable API policy**: each package follows independent SemVer; npm 1.x preserves documented public APIs and data contracts. Game builds, snapshot revisions and the stats projection format retain independent version axes. See [SPEC.md §4.1](./SPEC.md).
+
 ## Quick Start
 
 ### Choose by Task
@@ -62,7 +64,7 @@ Install only the packages your project needs:
   npm install @cs2-toolkit/gsi
   ```
 
-- **Aggregate frozen round, economy, and player-performance facts** (zero runtime dependencies; install after its 0.1.0 npm release):
+- **Aggregate frozen round, economy, and player-performance facts** (zero runtime dependencies):
 
   ```bash
   npm install @cs2-toolkit/stats
@@ -84,12 +86,12 @@ See each package's README for complete integration examples and API details: [`g
 
 ## Ecosystem
 
-| Product                                                                        | Scope                                                   | Packages Used                            |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------------------------- |
-| [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | Live broadcast and spectator HUD suite                  | `game-data` · `assets` · `radar` · `gsi` |
-| [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | Collegiate esports tournament operations and statistics | `game-data` · `assets` · `radar`         |
-| [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | In-game economy assistant built on read-only GSI        | `game-data` · `gsi`                      |
-| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | Post-match demo analysis SDK and local workbench        | `game-data` · `assets` · `radar`         |
+| Product                                                                        | Scope                                                   | Packages Used                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------ |
+| [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | Live broadcast and spectator HUD suite                  | `game-data` · `assets` · `radar` · `gsi`   |
+| [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | Collegiate esports tournament operations and statistics | `game-data` · `assets` · `radar` · `stats` |
+| [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | In-game economy assistant built on read-only GSI        | `game-data` · `gsi`                        |
+| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | Post-match demo analysis SDK and local workbench        | `game-data` · `assets` · `radar` · `stats` |
 
 Companion domain libraries and native runtimes: [**rival-rating**](https://github.com/Starfie1d1272/rival-rating) (RR rating & PRISM profiles) · [**cs2-demo-format**](https://github.com/Starfie1d1272/cs2-demo-format) (offline demo export contract) · [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer) (headless GOTV client).
 

@@ -32,6 +32,8 @@
 
 > `@cs2-toolkit/game-data`、`@cs2-toolkit/gsi` 与 `@cs2-toolkit/stats` 为零运行时依赖；`@cs2-toolkit/radar` 与 `@cs2-toolkit/assets` 仅依赖 `@cs2-toolkit/game-data`，`radar` 不强制依赖 `assets`（可注入自定义底图与图标）。
 
+**稳定版兼容承诺**：各公共包独立遵循 SemVer；npm 1.x 保持现有公开 API 与文档化数据契约兼容，游戏版本、快照修订和 stats 投影格式仍独立演进。详见 [SPEC.md §4.1](./SPEC.md)。
+
 ## 按需安装与快速接入
 
 ### 按开发任务选包
@@ -62,7 +64,7 @@
   npm install @cs2-toolkit/gsi
   ```
 
-- **聚合冻结比赛事实的回合、经济与选手表现统计**（零运行时依赖；待 0.1.0 npm 首发后可安装）：
+- **聚合冻结比赛事实的回合、经济与选手表现统计**（零运行时依赖）：
 
   ```bash
   npm install @cs2-toolkit/stats
@@ -84,12 +86,12 @@
 
 ## 生态项目
 
-| 产品                                                                           | 定位                            | 已接入包                                 |
-| ------------------------------------------------------------------------------ | ------------------------------- | ---------------------------------------- |
-| [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | CS2 实时观战与赛事制播系统      | `game-data` · `assets` · `radar` · `gsi` |
-| [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | 高校电竞赛事运营与数据平台      | `game-data` · `assets` · `radar`         |
-| [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | 基于只读 GSI 的玩家局内经济助手 | `game-data` · `gsi`                      |
-| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | 赛后 Demo 分析 SDK 与本地工作台 | `game-data` · `assets` · `radar`         |
+| 产品                                                                           | 定位                            | 已接入包                                   |
+| ------------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------ |
+| [**Mizar**](https://github.com/Starfie1d1272/Mizar)                            | CS2 实时观战与赛事制播系统      | `game-data` · `assets` · `radar` · `gsi`   |
+| [**RivalHub**](https://github.com/Starfie1d1272/RivalHub)                      | 高校电竞赛事运营与数据平台      | `game-data` · `assets` · `radar` · `stats` |
+| [**RoundSense**](https://github.com/Starfie1d1272/cs2-roundsense)              | 基于只读 GSI 的玩家局内经济助手 | `game-data` · `gsi`                        |
+| [**DAK Studio / DAK**](https://github.com/Starfie1d1272/cs2-demo-analysis-kit) | 赛后 Demo 分析 SDK 与本地工作台 | `game-data` · `assets` · `radar` · `stats` |
 
 其他配套领域库与原生运行时：[**rival-rating**](https://github.com/Starfie1d1272/rival-rating)（RR 评分与 PRISM 画像）· [**cs2-demo-format**](https://github.com/Starfie1d1272/cs2-demo-format)（离线 Demo 导出契约）· [**cs2-headless-observer**](https://github.com/Starfie1d1272/cs2-headless-observer)（无头 GOTV 采集客户端）。
 
