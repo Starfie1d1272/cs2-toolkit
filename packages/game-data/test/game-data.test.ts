@@ -520,6 +520,20 @@ describe('@cs2-toolkit/game-data', () => {
       }
     });
 
+    it('resolves verified December builds to the frozen snapshot without guessing later builds', () => {
+      for (const gameBuild of ['27045800', '27215354', '27425232', '27459479']) {
+        const result = resolveSnapshot({ mode: 'historical', gameBuild });
+        expect(result.status).toBe('exact');
+        if (result.status === 'exact') {
+          expect(result.snapshot).toBe(latest);
+          expect(result.revision).toBe('2026-11-23-build-26879581');
+        }
+      }
+      expect(resolveSnapshot({ mode: 'historical', gameBuild: '27459480' }).status).toBe(
+        'known-build-missing',
+      );
+    });
+
     it('throws SnapshotNotFoundError when explicit revision does not exist', () => {
       expect(() => resolveSnapshot({ mode: 'historical', revision: 'nonexistent-rev' })).toThrow(
         SnapshotNotFoundError,

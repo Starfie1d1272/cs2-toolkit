@@ -588,6 +588,28 @@ export async function buildSingleSnapshotFiles({
   return formatted;
 }
 
+export function readVerifiedBuildAliases() {
+  const evidenceDir = path.join(REPO_ROOT, 'docs', 'evidence');
+  const evidence = readJson(path.join(evidenceDir, 'verified-build-aliases.json'));
+  if (evidence.schemaVersion !== 1 || !fs.existsSync(path.join(evidenceDir, evidence.source))) {
+    throw new Error('Verified build aliases require versioned evidence and an existing report');
+  }
+  const aliases = new Map();
+  for (const build of evidence.builds) {
+    if (
+      !/^\d+$/.test(build.buildId) ||
+      !/^\d+$/.test(build.clientVersion) ||
+      !/^\d+\.\d+\.\d+\.\d+$/.test(build.patchVersion) ||
+      !/^[a-f0-9]{40}$/.test(build.gameTrackingCommit) ||
+      aliases.has(build.buildId)
+    ) {
+      throw new Error(`Invalid or duplicate verified build alias: ${build.buildId}`);
+    }
+    aliases.set(build.buildId, evidence.revision);
+  }
+  return aliases;
+}
+
 /**
  * Step 2: Scan all snapshots under snapshotsDir and combine with explicit buildMap
  * and explicit latestRevision to generate data/index.json and generated-data.ts.
@@ -645,18 +667,23 @@ export async function buildIndexAndEmbeddedOutputs({
     }
   }
 
-  let resolvedBuildMap = buildMap;
-  if (!resolvedBuildMap) {
-    if (existingIndex?.buildMap) {
-      resolvedBuildMap = existingIndex.buildMap;
-    } else {
-      resolvedBuildMap = {};
-      for (const r of revisions) {
-        for (const b of r.gameBuilds) {
-          resolvedBuildMap[b] = r.revision;
-        }
+  const resolvedBuildMap = { ...buildMap };
+  for (const r of revisions) {
+    for (const b of r.gameBuilds) {
+      if (Object.hasOwn(resolvedBuildMap, b) && resolvedBuildMap[b] !== r.revision) {
+        throw new Error(`Conflicting snapshot build: ${b}`);
       }
+      resolvedBuildMap[b] = r.revision;
     }
+  }
+  for (const [buildId, revision] of readVerifiedBuildAliases()) {
+    if (!Object.hasOwn(snapshotsObj, revision)) {
+      throw new Error(`Verified build ${buildId} targets missing snapshot ${revision}`);
+    }
+    if (Object.hasOwn(resolvedBuildMap, buildId) && resolvedBuildMap[buildId] !== revision) {
+      throw new Error(`Conflicting verified build alias: ${buildId}`);
+    }
+    resolvedBuildMap[buildId] = revision;
   }
 
   const indexJson = {

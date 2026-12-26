@@ -9,6 +9,7 @@ import {
   buildIndexAndEmbeddedOutputs,
   buildSingleSnapshotFiles,
   hasCompleteRadarAssets,
+  readVerifiedBuildAliases,
 } from './generate-game-data.mjs';
 import { REPO_ROOT, sha256Hex } from './lib/canonical.mjs';
 
@@ -247,13 +248,14 @@ assert(
 );
 
 // Validate buildMap format and verified evidence backing
+const verifiedAliases = readVerifiedBuildAliases();
 for (const [buildId, revId] of Object.entries(indexData.buildMap)) {
   assert(/^[0-9]+$/.test(buildId), `Invalid gameBuild key "${buildId}" in buildMap`);
   const targetRev = revisionMap.get(revId);
   assert(targetRev, `buildMap[${buildId}] points to missing revision "${revId}"`);
   assert(
-    targetRev.gameBuilds.includes(buildId),
-    `buildMap[${buildId}] -> "${revId}", but ${revId}.gameBuilds does not declare verified build "${buildId}"`,
+    targetRev.gameBuilds.includes(buildId) || verifiedAliases.get(buildId) === revId,
+    `buildMap[${buildId}] -> "${revId}" lacks extraction or compatibility evidence`,
   );
 }
 
