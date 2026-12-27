@@ -24,6 +24,28 @@ The structural `ReplayRound` input uses absolute ticks, world coordinates, yaw i
 
 `replayFrameIndex` holds the last real observation in the tail, `replayEndTick` controls the playback horizon. `ReplayPlaybackClock` takes a monotonic millisecond clock from the host. Call `sync` on state changes, `advance` per frame, and **seek explicitly even for the same UI tick**. Sample continuously at `timeMs`. UI emissions are throttled. `deriveReplayClock` preserves decisive events at an end tick in event mode. A cursor enters the next phase at that tick. Supply the host’s standard durations as the fourth argument (e.g. `{ roundSeconds: 115, bombSeconds: 40 }`) and the mode as the fifth. Estimates are labeled separately from observations. A defusal cannot measure fuse length. `replayTickrate` is a 64 Hz fallback only for legacy presentation.
 
+## Using an official demo model
+
+Read the archive in the host or its worker. Select the data you need with the official
+`cs2-demo-format/parser`; use `cs2-demo-format/model` directly if you already have validated
+streams. The renderer-facing adapter receives only a selected `ReplayRound` and the chosen map
+calibration. Toolkit does not need either format entry point installed.
+
+- Build the grid from `model.replayRound(n)` and the playback boundaries from
+  `model.eventWindow(n)`: the result tick is `officialEndTick`, the next round's start (if
+  present) is `targetEndTick`.
+- Use `model.replayTrack(n, playerIndex)` for columns, `frameTick(grid, i)` for absolute sample
+  ticks, `model.playerRound(n, playerIndex)` for side, and
+  `model.replayObservation(flags)` for version-aware frame observations.
+- Use `model.roundEvents(n, key)` for source event rows, `model.projectile(n, index)` for decoded
+  projectile paths, and `selectRoundBombLifecycle` for the recorded plant and outcome. Keep raw
+  event times and the archive's order for ties. Preserve loaded-empty streams as empty and absent
+  optional observations as null.
+
+The host owns this projection, including richer product fields such as trade classifications and
+inferred ground kits. Resolve authoritative historical geometry from the source metadata; selecting
+a current map as a reference is a separate host decision.
+
 ## Heatmaps
 
 Import `damageHeatmapPoints(round, 'attacker' | 'victim')` and `HeatmapRenderer` from `@cs2-toolkit/replay/heatmap`. Missing damage observations return null, an observed empty set returns []. Only positive enemy HP loss contributes. Supply already capped health damage. Missing endpoints are skipped. Project world positions using the same calibration and filter by floor. In a browser, construct the renderer with a canvas, set gradient and radius, then call `draw([[x, y, healthDamage / 100]], stampAlpha, finalAlpha)`. Omitting the optional weight draws unit events. The renderer uses the canvas's owner document only on construction and drawing. See [third-party notices](./THIRD-PARTY-NOTICES.md).
