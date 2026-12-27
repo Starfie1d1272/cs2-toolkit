@@ -1,0 +1,20 @@
+name: Release @cs2-toolkit/replay
+
+on:
+  push:
+    tags: ['replay-v*']
+
+permissions: { contents: write, id-token: write }
+
+concurrency:
+  group: release-replay
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/_release-package.yml
+    with:
+      package_name: '@cs2-toolkit/replay'
+      package_dir: packages/replay
+      tag_prefix: replay-v
+      tarball_prefix: cs2-toolkit-replay
