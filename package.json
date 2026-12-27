@@ -18,6 +18,7 @@
     "assets:smoke": "node scripts/smoke-assets.mjs --skip-build --out-dir dist",
     "radar:smoke": "node scripts/smoke-radar.mjs --skip-build --out-dir dist",
     "gsi:smoke": "node scripts/smoke-gsi.mjs --skip-build --out-dir dist",
+    "replay:smoke": "node scripts/smoke-replay.mjs --skip-build --out-dir dist",
     "stats:smoke": "node scripts/smoke-stats.mjs --skip-build --out-dir dist",
     "smoke": "node scripts/smoke.mjs --skip-build --out-dir dist",
     "check": "pnpm format:check && pnpm game-data:validate && pnpm assets:validate && pnpm -r build && pnpm -r test && pnpm smoke"

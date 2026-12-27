@@ -27,6 +27,7 @@ const requiredPrefixes = [
   'cs2-toolkit-radar-',
   'cs2-toolkit-gsi-',
   'cs2-toolkit-stats-',
+  'cs2-toolkit-replay-',
 ];
 
 const tarballs = requiredPrefixes.map((prefix) => {
@@ -101,6 +102,9 @@ import {
   collectRoundStats,
   PERFORMANCE_PROJECTION_VERSION,
 } from '@cs2-toolkit/stats';
+
+import { replayFrameIndex } from '@cs2-toolkit/replay';
+assert.equal(replayFrameIndex({ startTick: 10, tickStep: 4, frameCount: 2 }, 16), 1);
 
 // 1. game-data
 const resolved = resolveSnapshot({ mode: 'historical', gameBuild: '26879581' });
