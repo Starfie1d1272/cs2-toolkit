@@ -167,19 +167,61 @@ export function buildRadarReplayTimeline({
 
   // Do not shift the player grid to accommodate C4 observations between frames.
   const transitions = new Map<number, { atMs: number; bomb: RadarBomb | null }[]>();
+  const effectStarts = new Map<number, { atMs: number; utility: RadarUtility }[]>();
+  for (const effect of effects) {
+    const index = replayFrameIndex(round, effect.startTick);
+    if (index == null || effect.startTick === round.startTick + index * round.tickStep) continue;
+    const list = effectStarts.get(index) ?? [];
+    list.push({
+      atMs: atMs(effect.startTick),
+      utility: { ...effect.utility, effectTimeSeconds: 0 },
+    });
+    effectStarts.set(index, list);
+  }
   const plant = round.bomb;
+  const pickups = new Map<number, RadarBomb | null>();
+  // Treat equal ticks in their input order; a later drop cancels a same-tick pickup.
+  const actions = [...(round.bombEvents ?? [])].sort((a, b) => a.tick - b.tick);
+  const defuses: { start: number; end: number }[] = [];
+  let attempt: (typeof actions)[number] | undefined;
+  for (const e of actions) {
+    if (e.type === 'picked_up') {
+      const id = e.actorIndex == null ? undefined : steamIdByIndex.get(e.actorIndex);
+      pickups.set(e.tick, id ? { state: 'carried', sourcePlayerId: id, position: null } : null);
+    } else if (e.type === 'dropped') pickups.delete(e.tick);
+    if (e.type === 'defuse_begin') {
+      // Unpaired starts only prove the action at that tick (legacy dumps may omit aborts).
+      if (attempt) defuses.push({ start: attempt.tick, end: Math.min(attempt.tick + 1, e.tick) });
+      attempt = e;
+    } else if (attempt && ['defused', 'defuse_abort', 'exploded'].includes(e.type)) {
+      const matched =
+        e.type !== 'exploded' && attempt.actorIndex != null && attempt.actorIndex === e.actorIndex;
+      defuses.push({
+        start: attempt.tick,
+        end: matched ? e.tick : Math.min(attempt.tick + 1, e.tick),
+      });
+      attempt = undefined;
+    }
+  }
+  if (attempt) defuses.push({ start: attempt.tick, end: attempt.tick + 1 });
   const bombAt = (tick: number, carrier: RadarBomb | null): RadarBomb | null => {
     if (plant && tick >= plant.plantTick) {
       const defused = plant.defuseTick != null && tick >= plant.defuseTick;
       const exploded = plant.explodeTick != null && tick >= plant.explodeTick;
+      const attempt = defuses.find((d) => d.start <= tick && tick < d.end);
       return {
-        state: defused ? 'defused' : exploded ? 'exploded' : 'planted',
+        state: defused ? 'defused' : exploded ? 'exploded' : attempt ? 'defusing' : 'planted',
         stateSinceMs: atMs(
-          defused ? plant.defuseTick! : exploded ? plant.explodeTick! : plant.plantTick,
+          defused
+            ? plant.defuseTick!
+            : exploded
+              ? plant.explodeTick!
+              : (attempt?.start ?? plant.plantTick),
         ),
         position: point(plant.x, plant.y, plant.z),
       };
     }
+    if (pickups.has(tick)) return pickups.get(tick) ?? carrier;
     if (carrier) return carrier;
     const drop = round.groundBombs?.find((row) => tick >= row.startTick && tick < row.endTick);
     return drop
@@ -191,6 +233,11 @@ export function buildRadarReplayTimeline({
       : null;
   };
   const changes = new Set((round.groundBombs ?? []).flatMap((row) => [row.startTick, row.endTick]));
+  for (const tick of pickups.keys()) changes.add(tick);
+  for (const d of defuses) {
+    changes.add(d.start);
+    changes.add(d.end);
+  }
   if (plant) {
     changes.add(plant.plantTick);
     if (plant.defuseTick != null) changes.add(plant.defuseTick);
@@ -268,6 +315,7 @@ export function buildRadarReplayTimeline({
       activeLayer: mapInfo.layers[0] ?? null,
       sampleGapMs,
       bombTransitions: transitions.get(index),
+      effectStarts: effectStarts.get(index),
       payload: { players, bomb, grenades },
     };
   });

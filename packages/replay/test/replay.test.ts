@@ -90,6 +90,46 @@ describe('single round playback', () => {
     expect(at(104).bomb).toBeNull();
   });
 
+  it('seeks to observed sub-frame utility and C4 actions without inventing slots or owners', () => {
+    const event = (
+      tick: number,
+      type: NonNullable<ReplayRound['bombEvents']>[number]['type'],
+      actorIndex: number | null = 0,
+    ) => ({ tick, type, actorIndex, position: point });
+    const facts: ReplayRound = {
+      ...round,
+      players: round.players.map((p) => ({ ...p, playerIndex: 0 })),
+      grenades: [{ ...fire, effectTick: 101, destroyTick: 103 }],
+      groundBombs: [{ ...point, startTick: 100, endTick: 102 }],
+      bomb: { ...point, plantTick: 104, defuseTick: null, explodeTick: 117 },
+      bombEvents: [
+        event(102, 'picked_up'),
+        event(105, 'defuse_begin'),
+        event(109, 'defuse_abort'),
+        event(112, 'defuse_begin'),
+      ],
+    };
+    const timeline = buildRadarReplayTimeline({ ...input, round: facts });
+    expect(timeline.samples).toHaveLength(3);
+    const sampler = createReplaySampler({ ...input, round: facts });
+    const at = (tick: number) => sampler.sample(((tick - 100) * 1000) / 32);
+    expect(at(100).grenades).toHaveLength(0);
+    expect(at(101).grenades).toHaveLength(1);
+    expect(at(103).grenades).toHaveLength(0);
+    expect(at(102).players[0]?.bombCarrier).toBe(true);
+    expect(at(108).bomb?.state).toBe('defusing');
+    expect(at(109).bomb?.state).toBe('planted');
+    expect(at(112).bomb?.state).toBe('defusing');
+    expect(at(113).bomb?.state).toBe('planted');
+    expect(at(117).bomb?.state).toBe('exploded');
+    expect(at(101).grenades).toHaveLength(1);
+    const unknown = createReplaySampler({
+      ...input,
+      round: { ...facts, bombEvents: [event(102, 'picked_up', null)] },
+    });
+    expect(unknown.sample(62.5).players[0]?.bombCarrier).toBe(false);
+  });
+
   it('distinguishes a controlled echo from a seek to the same rounded tick', () => {
     const clock = new ReplayPlaybackClock(100, 625, 32);
     const state = { tick: 100, playing: true, speed: 1 };
