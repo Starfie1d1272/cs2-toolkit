@@ -380,3 +380,7 @@ const picked = clientPointToNormalized(
 ## License
 
 Dual-licensed under [MIT](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-MIT) OR [Apache-2.0](https://github.com/Starfie1d1272/cs2-toolkit/blob/main/LICENSE-APACHE). Third-party MIT attributions are recorded in [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+
+### Sub-sample bomb events (1.1)
+
+A replay sample may include ordered `bombTransitions` with absolute timeline `atMs` and a new `bomb` payload (or null to clear it). Only transitions on the current real sample apply. They preserve exact detonation and defuse timing through the playback tail without changing the sampling grid, positions or projectile trails. Existing timelines keep their sample-based behavior.

@@ -42,6 +42,11 @@ export interface RadarReplaySample {
   readonly activeLayer: MapLayer | null;
   readonly sampleGapMs?: number;
   readonly payload: RadarFramePayload;
+  /** Ordered changes after this sample, valid until the next real sample or the end of playback. */
+  readonly bombTransitions?: readonly {
+    readonly atMs: number;
+    readonly bomb: RadarFramePayload['bomb'];
+  }[];
 }
 
 export interface RadarReplayTimeline {
@@ -278,7 +283,13 @@ export function sampleReplayState(
   }
 
   const nextPlayerMap = new Map(next ? next.payload.players.map((p) => [p.sourcePlayerId, p]) : []);
-  const bomb = prev.payload.bomb;
+  let bomb = prev.payload.bomb;
+  if (prev.bombTransitions) {
+    for (const change of prev.bombTransitions) {
+      if (change.atMs > presentationTimeMs) break;
+      bomb = change.bomb;
+    }
+  }
   const observedId = prev.payload.observedPlayerSourceId ?? null;
   const players: RadarRenderPlayer[] = [];
 

@@ -47,7 +47,7 @@
   ],
   "dependencies": {
     "@cs2-toolkit/game-data": "workspace:^1.0.0",
-    "@cs2-toolkit/radar": "workspace:^1.0.0"
+    "@cs2-toolkit/radar": "workspace:^1.1.0"
   },
   "engines": {
     "node": ">=22.0.0"

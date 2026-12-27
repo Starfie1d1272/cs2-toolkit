@@ -1,6 +1,6 @@
 {
   "name": "@cs2-toolkit/radar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Framework-agnostic WebGL 2 Counter-Strike 2 radar renderer, realtime presenter, deterministic replay sampler, and coordinate geometry.",
   "keywords": [
     "cs2",

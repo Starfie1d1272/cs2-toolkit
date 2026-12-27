@@ -1,5 +1,5 @@
 import type { TimelineInput } from './contract.js';
-import { tickToTimeMs } from './clock.js';
+import { replayFrameIndex, tickToTimeMs } from './clock.js';
 import {
   createRadarMapInfo,
   ReplaySampler,
@@ -165,6 +165,45 @@ export function buildRadarReplayTimeline({
   });
   events.sort((a, b) => a.atMs - b.atMs);
 
+  // Do not shift the player grid to accommodate C4 observations between frames.
+  const transitions = new Map<number, { atMs: number; bomb: RadarBomb | null }[]>();
+  const plant = round.bomb;
+  const bombAt = (tick: number, carrier: RadarBomb | null): RadarBomb | null => {
+    if (plant && tick >= plant.plantTick) {
+      const defused = plant.defuseTick != null && tick >= plant.defuseTick;
+      const exploded = plant.explodeTick != null && tick >= plant.explodeTick;
+      return {
+        state: defused ? 'defused' : exploded ? 'exploded' : 'planted',
+        stateSinceMs: atMs(
+          defused ? plant.defuseTick! : exploded ? plant.explodeTick! : plant.plantTick,
+        ),
+        position: point(plant.x, plant.y, plant.z),
+      };
+    }
+    if (carrier) return carrier;
+    const drop = round.groundBombs?.find((row) => tick >= row.startTick && tick < row.endTick);
+    return drop
+      ? {
+          state: 'dropped',
+          stateSinceMs: atMs(drop.startTick),
+          position: point(drop.x, drop.y, drop.z),
+        }
+      : null;
+  };
+  const changes = new Set((round.groundBombs ?? []).flatMap((row) => [row.startTick, row.endTick]));
+  if (plant) {
+    changes.add(plant.plantTick);
+    if (plant.defuseTick != null) changes.add(plant.defuseTick);
+    if (plant.explodeTick != null) changes.add(plant.explodeTick);
+  }
+  for (const tick of [...changes].sort((a, b) => a - b)) {
+    const index = replayFrameIndex(round, tick);
+    if (index == null || tick === round.startTick + index * round.tickStep) continue;
+    const rows = transitions.get(index) ?? [];
+    rows.push({ atMs: atMs(tick), bomb: bombAt(tick, null) });
+    transitions.set(index, rows);
+  }
+
   const samples: RadarReplaySample[] = Array.from({ length: round.frameCount }, (_, index) => {
     const tick = round.startTick + index * round.tickStep;
     let bomb: RadarBomb | null = null;
@@ -193,36 +232,7 @@ export function buildRadarReplayTimeline({
         },
       ];
     });
-    const plant = round.bomb;
-    if (plant && tick >= plant.plantTick) {
-      const state =
-        plant.defuseTick != null && tick >= plant.defuseTick
-          ? 'defused'
-          : plant.explodeTick != null && tick >= plant.explodeTick
-            ? 'exploded'
-            : 'planted';
-      const stateSinceTick =
-        state === 'defused'
-          ? plant.defuseTick!
-          : state === 'exploded'
-            ? plant.explodeTick!
-            : plant.plantTick;
-      bomb = {
-        state,
-        stateSinceMs: atMs(stateSinceTick),
-        position: point(plant.x, plant.y, plant.z),
-      };
-    } else if (!bomb) {
-      const drop = round.groundBombs?.find((row) => tick >= row.startTick && tick < row.endTick);
-      if (drop) {
-        bomb = {
-          state: 'dropped',
-          stateSinceMs: atMs(drop.startTick),
-          position: point(drop.x, drop.y, drop.z),
-        };
-      }
-    }
-
+    bomb = bombAt(tick, bomb);
     const grenades: RadarUtility[] = [];
     round.projectiles.forEach((projectile, projIndex) => {
       const frame = Math.floor((tick - projectile.startTick) / round.tickStep);
@@ -257,6 +267,7 @@ export function buildRadarReplayTimeline({
       sourceTimeMs: atMs(tick),
       activeLayer: mapInfo.layers[0] ?? null,
       sampleGapMs,
+      bombTransitions: transitions.get(index),
       payload: { players, bomb, grenades },
     };
   });

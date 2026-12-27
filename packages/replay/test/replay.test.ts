@@ -73,6 +73,23 @@ describe('single round playback', () => {
       }),
     ).toThrow(RangeError);
   });
+  it('applies C4 changes between observations and after the last frame without inserting samples', () => {
+    const facts = {
+      ...round,
+      bomb: { ...point, plantTick: 105, defuseTick: null, explodeTick: 115 },
+      groundBombs: [{ ...point, startTick: 101, endTick: 103 }],
+    };
+    const sampler = createReplaySampler({ ...input, round: facts });
+    const at = (tick: number) => sampler.sample(((tick - 100) * 1000) / 32);
+    expect(at(101).bomb?.state).toBe('dropped');
+    expect(at(103).bomb).toBeNull();
+    expect(at(105).bomb?.state).toBe('planted');
+    expect(at(115).bomb).toMatchObject({ state: 'exploded', exploding: true });
+    expect(at(115).sourceTimeMs).toBe(250);
+    expect(at(114).bomb?.state).toBe('planted');
+    expect(at(104).bomb).toBeNull();
+  });
+
   it('distinguishes a controlled echo from a seek to the same rounded tick', () => {
     const clock = new ReplayPlaybackClock(100, 625, 32);
     const state = { tick: 100, playing: true, speed: 1 };

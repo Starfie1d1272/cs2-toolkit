@@ -45,7 +45,7 @@ try {
   const replay = pack('replay');
   assert.deepEqual(replay.packedPackage.dependencies, {
     '@cs2-toolkit/game-data': '^1.0.0',
-    '@cs2-toolkit/radar': '^1.0.0',
+    '@cs2-toolkit/radar': '^1.1.0',
   });
   const consumer = path.join(tmp, 'consumer');
   fs.mkdirSync(consumer);
