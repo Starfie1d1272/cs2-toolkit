@@ -42,6 +42,13 @@ export interface RadarReplaySample {
   readonly activeLayer: MapLayer | null;
   readonly sampleGapMs?: number;
   readonly payload: RadarFramePayload;
+  /** Effects starting between grid samples (including the final playback tail). */
+  readonly effectStarts?: readonly { readonly atMs: number; readonly utility: RadarUtility }[];
+  /** Ordered changes after this sample, valid until the next real sample or the end of playback. */
+  readonly bombTransitions?: readonly {
+    readonly atMs: number;
+    readonly bomb: RadarFramePayload['bomb'];
+  }[];
 }
 
 export interface RadarReplayTimeline {
@@ -278,7 +285,13 @@ export function sampleReplayState(
   }
 
   const nextPlayerMap = new Map(next ? next.payload.players.map((p) => [p.sourcePlayerId, p]) : []);
-  const bomb = prev.payload.bomb;
+  let bomb = prev.payload.bomb;
+  if (prev.bombTransitions) {
+    for (const change of prev.bombTransitions) {
+      if (change.atMs > presentationTimeMs) break;
+      bomb = change.bomb;
+    }
+  }
   const observedId = prev.payload.observedPlayerSourceId ?? null;
   const players: RadarRenderPlayer[] = [];
 
@@ -358,7 +371,15 @@ export function sampleReplayState(
   const grenades: RadarRenderGrenade[] = [];
 
   if (showGrenades) {
-    for (const g of prev.payload.grenades.slice(0, RADAR_PRESENTATION.maxGrenades)) {
+    const started = prev.effectStarts?.filter((start) => start.atMs <= presentationTimeMs);
+    const visible = started?.length
+      ? [...prev.payload.grenades, ...started.map((s) => s.utility)]
+      : prev.payload.grenades;
+    for (const [i, g] of visible.slice(0, RADAR_PRESENTATION.maxGrenades).entries()) {
+      const start = started?.[i - prev.payload.grenades.length];
+      const ageSinceObservation = start
+        ? (presentationTimeMs - start.atMs) / 1000
+        : elapsedExtraSec;
       const basePos = infernoCentroid(g);
       if (!basePos || basePos.outOfBounds) continue;
       const phase = radarUtilityPhase(g);
@@ -454,7 +475,7 @@ export function sampleReplayState(
         const totalDuration =
           resolveEffectDurationSeconds(g) ?? SMOKE_PRESENTATION_DURATION_SECONDS;
         const baseEffectTime = g.effectTimeSeconds ?? 0;
-        const effectiveTimeSec = baseEffectTime + elapsedExtraSec;
+        const effectiveTimeSec = baseEffectTime + ageSinceObservation;
         if (effectiveTimeSec >= totalDuration) {
           continue;
         }
@@ -470,7 +491,7 @@ export function sampleReplayState(
       } else if (phase === 'effect' && g.kind === 'inferno') {
         const totalDuration = resolveEffectDurationSeconds(g);
         if (totalDuration !== null && g.effectTimeSeconds !== null) {
-          const effectiveTimeSec = g.effectTimeSeconds + elapsedExtraSec;
+          const effectiveTimeSec = g.effectTimeSeconds + ageSinceObservation;
           if (effectiveTimeSec >= totalDuration) {
             continue;
           }
@@ -479,7 +500,7 @@ export function sampleReplayState(
       } else if (phase === 'effect') {
         const totalDuration = resolveEffectDurationSeconds(g);
         if (totalDuration !== null && g.effectTimeSeconds !== null) {
-          const effectiveTimeSec = g.effectTimeSeconds + elapsedExtraSec;
+          const effectiveTimeSec = g.effectTimeSeconds + ageSinceObservation;
           if (effectiveTimeSec >= totalDuration) {
             continue;
           }

@@ -20,7 +20,7 @@ Shared developer infrastructure for Counter-Strike 2: versioned game data, offic
 
 ## Packages
 
-All five public packages are published on npm with independent boundaries and can be installed as needed:
+Five stable packages are available on npm. The replay candidate can be installed from its verified tarball.
 
 | Package                                          | Scope                                                                                                                                   | Version                                                                                                             | Docs                                     |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -29,6 +29,7 @@ All five public packages are published on npm with independent boundaries and ca
 | [`@cs2-toolkit/radar`](./packages/radar)         | Framework-agnostic WebGL 2 radar renderer, realtime presenter, replay sampler, presentation config, custom URL asset binding & geometry | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/radar)](https://www.npmjs.com/package/@cs2-toolkit/radar)         | [README](./packages/radar/README.md)     |
 | [`@cs2-toolkit/gsi`](./packages/gsi)             | Zero-dependency GSI parser, player-view filter, CFG generator, and Node.js HTTP receiver                                                | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/gsi)](https://www.npmjs.com/package/@cs2-toolkit/gsi)             | [README](./packages/gsi/README.md)       |
 | [`@cs2-toolkit/stats`](./packages/stats)         | Frozen round/economy analytics, player-performance aggregation, and v1 projections                                                      | [![npm](https://img.shields.io/npm/v/@cs2-toolkit/stats)](https://www.npmjs.com/package/@cs2-toolkit/stats)         | [README](./packages/stats/README.md)     |
+| [`@cs2-toolkit/replay`](./packages/replay)       | Framework-free playback clock, round-to-radar adapter and Canvas heatmaps. Depends on game-data and radar.                              | Candidate                                                                                                           | [README](./packages/replay/README.md)    |
 
 > `@cs2-toolkit/game-data`, `@cs2-toolkit/gsi`, and `@cs2-toolkit/stats` have zero runtime dependencies. `@cs2-toolkit/radar` and `@cs2-toolkit/assets` depend only on `@cs2-toolkit/game-data`; `radar` does not require `assets` if you supply custom artwork.
 

@@ -10,7 +10,7 @@ import {
   run,
 } from './lib/smoke-harness.mjs';
 
-const PACKAGES = ['game-data', 'assets', 'radar', 'gsi', 'stats'];
+const PACKAGES = ['game-data', 'assets', 'radar', 'gsi', 'stats', 'replay'];
 
 const { skipBuild, outDir } = parseSmokeArgs();
 const outDirAbs = resolveRepoPath(outDir ?? 'dist');

@@ -1,0 +1,60 @@
+{
+  "name": "@cs2-toolkit/replay",
+  "version": "0.1.0",
+  "description": "Framework-free CS2 replay clock, round-to-radar adapter and Canvas heatmaps.",
+  "keywords": [
+    "cs2",
+    "counter-strike",
+    "counter-strike-2",
+    "replay",
+    "esports"
+  ],
+  "homepage": "https://github.com/Starfie1d1272/cs2-toolkit/tree/main/packages/replay#readme",
+  "bugs": {
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit/issues"
+  },
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Starfie1d1272/cs2-toolkit.git",
+    "directory": "packages/replay"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./heatmap": {
+      "types": "./dist/heatmap.d.ts",
+      "import": "./dist/heatmap.js",
+      "default": "./dist/heatmap.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "dependencies": {
+    "@cs2-toolkit/game-data": "workspace:^1.0.0",
+    "@cs2-toolkit/radar": "workspace:^1.1.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

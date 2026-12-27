@@ -48,6 +48,12 @@
 | **L3 实现中立** | **Rust Crates**（证据驱动候选，粗粒度批量接口）      | BVH 碰撞与批量射线、Nav Mesh 查询、热力图/覆盖场栅格、回放流解码（注：Track 5 桌面层已取消）          | Tauri 2 宿主（Mizar / RoundSense）可直接 `Cargo.toml` 依赖；非 Tauri 宿主（如 DAK 为 `pywebview` + Web Worker + Node CLI）须实测跨边界与线性内存滞留成本，**仅在高净收益证实后立项** | 单次计算耗时须远大于跨边界与工具链分发成本，不为统一而强行 Rust 化 |
 | **L4 进程中立** | 独立可执行文件 / CLI / JSONL                         | `cs2df`、`cs2-headless-observer`、未来 `gsi-recorder`                                                 | 文件、stdin/stdout、JSONL 流                                                                                                                                                         | 最干净的跨语言隔离边界                                             |
 
+### v2 演进条款 · 分析 SDK 单向依赖
+
+游戏基础设施层（`game-data`、`assets`、`radar`、`gsi`）不得依赖分析 SDK。分析 SDK 按能力逐项独立交付。`stats` 保持零运行时依赖，`replay` 只依赖 `game-data` 与 `radar`。两层都不能依赖下游产品、研究素材或 Studio 视图模型。
+
+`cs2df` 负责 ZIP、列编码与版本语义，DAK core 从已验证的列按需生成单回合事实。[replay](./packages/replay/README.md) 以结构类型接收事实，负责播放、状态采样接线、雷达时间线与独立热图入口。雷达包继续负责插值、动效和 WebGL。宿主选择校准与可用素材、提供对局时长规则并管理 UI 和 Worker 生命周期。跨仓迁移遵循 §7.3，以真实 Demo 差分与打包后的独立消费者为准。
+
 ### 雷达渲染层边界
 
 2D 雷达保持 **TypeScript + WebGL 2**（优先继承已验证的 Mizar WebGL 2 实例化渲染核，不强行重写为全 Rust GPU 引擎或引入重型第三方 2D 引擎；WebGL 2 不可用或上下文不可恢复丢失时须向宿主发出显式降级信号）：
@@ -141,6 +147,7 @@ cs2-toolkit/
 │   ├── assets/              # @cs2-toolkit/assets
 │   ├── radar/               # @cs2-toolkit/radar
 │   ├── gsi/                 # @cs2-toolkit/gsi
+│   ├── replay/              # @cs2-toolkit/replay
 │   └── stats/               # @cs2-toolkit/stats
 ├── schemas/                 # JSON Schema 契约
 ├── scripts/                 # 确定性生成、校验与独立打包冒烟脚本
