@@ -4,7 +4,7 @@ on:
   push:
     tags: ['gsi-v*']
 
-permissions: { contents: write, id-token: write }
+permissions: { actions: read, contents: write, id-token: write }
 
 concurrency:
   group: release-gsi
