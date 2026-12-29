@@ -102,6 +102,8 @@
 - 安装依赖：`pnpm install`
 - 格式化与全量检查：`pnpm format`、`pnpm check`
 
+包发布与过期构件恢复见 [发布说明](./docs/release.md)。
+
 ## 架构与文档
 
 - [SPEC.md](./SPEC.md)：架构边界、版本模型、合规红线与里程碑状态

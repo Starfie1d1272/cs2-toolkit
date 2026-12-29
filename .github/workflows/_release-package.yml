@@ -16,13 +16,21 @@ on:
         type: string
         required: true
 
-permissions: { contents: write, id-token: write }
+permissions: { actions: read, contents: write, id-token: write }
 
 jobs:
-  release:
-    name: Release ${{ inputs.package_name }}
+  source:
+    name: Resolve and qualify exact package source
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions: { actions: read, contents: read }
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      tarball: ${{ steps.tag.outputs.tarball }}
+      sha: ${{ steps.qualify.outputs.sha }}
+      run_id: ${{ steps.qualify.outputs.run_id }}
+      artifact_id: ${{ steps.qualify.outputs.artifact_id }}
+      requalify: ${{ steps.qualify.outputs.requalify }}
     steps:
       - name: Determine release version and tarball path
         id: tag
@@ -30,11 +38,13 @@ jobs:
           TAG_PREFIX: ${{ inputs.tag_prefix }}
           TARBALL_PREFIX: ${{ inputs.tarball_prefix }}
         run: |
+          set -euo pipefail
           if [[ "$GITHUB_REF_NAME" != "$TAG_PREFIX"* ]]; then
             echo "Tag must start with '$TAG_PREFIX', got: $GITHUB_REF_NAME" >&2
             exit 1
           fi
           VERSION="${GITHUB_REF_NAME#"$TAG_PREFIX"}"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tarball=dist/$TARBALL_PREFIX-$VERSION.tgz" >> "$GITHUB_OUTPUT"
 
@@ -59,8 +69,90 @@ jobs:
             exit 1
           fi
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Select exact main CI and locate the checked package artifact
+        id: qualify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ inputs.tarball_prefix }}-tarball
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          endpoint="repos/$GITHUB_REPOSITORY/actions"
+          qualification="$(gh api "$endpoint/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha&per_page=1" \
+            --jq '.workflow_runs[0] | select(. != null)
+              | [.id, .run_attempt, .head_sha, .status, (.conclusion // "-")] | @tsv')"
+          if [[ -z "$qualification" ]]; then
+            age="$(( $(date +%s) - $(git show -s --format=%ct HEAD) ))"
+            if (( age < 30 * 24 * 60 * 60 )); then
+              echo "::error::No exact main CI yet for $sha"
+              exit 1
+            fi
+            echo "Original CI is not retained for an older source; rerun both package gates."
+            echo "requalify=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          read -r run_id attempt verified_sha status result <<< "$qualification"
+          if [[ ! "$run_id" =~ ^[0-9]+$ || ! "$attempt" =~ ^[0-9]+$ || "$verified_sha" != "$sha" ||
+                "$status" != completed || "$result" != success ]]; then
+            echo "::error::Latest exact main CI has not succeeded for $sha"
+            exit 1
+          fi
+          passed="$(gh api "$endpoint/runs/$run_id/attempts/$attempt/jobs?per_page=100" \
+            --jq '([.jobs[] | select(.conclusion == "success") | .name]) as $passed
+              | ($passed | index("Gatekeeper")) != null and ($passed | index("Node 22 Consumer Smoke")) != null')"
+          if [[ "$passed" != true ]]; then
+            echo "::error::Exact CI $run_id did not pass both package gates"
+            exit 1
+          fi
+
+          available="$(gh api --paginate "$endpoint/runs/$run_id/artifacts?name=$ARTIFACT_NAME&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .id')"
+          if [[ -z "$available" ]]; then
+            echo "The exact CI package artifact is missing or expired; rerun both package gates."
+            echo "requalify=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$available" =~ ^[0-9]+$ ]]; then
+            echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+            echo "artifact_id=$available" >> "$GITHUB_OUTPUT"
+            echo "requalify=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Expected one available exact CI artifact, got $available"
+            exit 1
+          fi
+
+  requalify:
+    needs: source
+    if: needs.source.outputs.requalify == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      exact_ref: ${{ needs.source.outputs.sha }}
+
+  release:
+    name: Release ${{ inputs.package_name }}
+    needs: [source, requalify]
+    if: >-
+      always() && needs.source.result == 'success' &&
+      ((needs.source.outputs.requalify == 'true' && needs.requalify.result == 'success') ||
+       (needs.source.outputs.requalify == 'false' && needs.requalify.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout qualified source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+
+      - name: Download the package tarball already tested in CI
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ !needs.source.outputs.artifact_id && format('{0}-tarball', inputs.tarball_prefix) || '' }}
+          artifact-ids: ${{ needs.source.outputs.artifact_id }}
+          path: dist
+          run-id: ${{ needs.source.outputs.run_id || github.run_id }}
+          github-token: ${{ needs.source.outputs.run_id && github.token || '' }}
+          digest-mismatch: error
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -69,19 +161,30 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
-      - name: Install dependencies and run repository checks
+      - name: Verify exact tarball package name and version
+        env:
+          PACKAGE_NAME: ${{ inputs.package_name }}
+          VERSION: ${{ needs.source.outputs.version }}
+          TARBALL: ${{ needs.source.outputs.tarball }}
         run: |
-          pnpm install --frozen-lockfile
-          pnpm check
+          set -euo pipefail
+          tar -xOzf "$TARBALL" package/package.json | node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync(0, "utf8"));
+            if (manifest.name !== process.env.PACKAGE_NAME || manifest.version !== process.env.VERSION) {
+              throw new Error("CI tarball does not match the requested package and release tag");
+            }
+          '
+          sha256sum "$TARBALL"
 
       - name: Publish to npm via OIDC Trusted Publishing
         env:
-          TARBALL: ${{ steps.tag.outputs.tarball }}
+          TARBALL: ${{ needs.source.outputs.tarball }}
         run: npm publish "./$TARBALL" --access public --provenance
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-          TARBALL: ${{ steps.tag.outputs.tarball }}
+          TARBALL: ${{ needs.source.outputs.tarball }}
         run: gh release create "$TAG" "$TARBALL" --title "$TAG" --generate-notes
