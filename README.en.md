@@ -102,6 +102,8 @@ Companion domain libraries and native runtimes: [**rival-rating**](https://githu
 - Install dependencies: `pnpm install`
 - Format and verify: `pnpm format`, `pnpm check`
 
+For package publication and expired artifacts, see [release instructions](./docs/release.md).
+
 ## Architecture & Documentation
 
 - [SPEC.md](./SPEC.md): Architecture boundaries, versioning model, compliance rules, and milestone status
