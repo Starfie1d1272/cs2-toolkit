@@ -54,7 +54,7 @@ if (resolved.status === 'exact') {
 
 - **Snapshot resolution**: `resolveSnapshot`, `getLatestSnapshot`, `getSnapshotIndex`, `SnapshotConflictError`, `SnapshotNotFoundError`.
 - **Maps & pure geometry**: `resolveMapId`, `getMap`, `getMapDisplayName`, `getMapPools`, `worldToNormalized`, `normalizedToReferencePixel`, `classifyMapLayer`, `isMapRadarCompatible`.
-- **Items & aliases**: `resolveItemId`, `getItem`, `getItemDisplayName` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, official localized display names for `'en' | 'zh-CN'`, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules).
+- **Items & aliases**: `resolveItemId`, `getItem`, `getItemDisplayName` (Valve native IDs, numeric `itemDefinitionId`, GSI/Demo/short aliases, official localized display names for `'en' | 'zh-CN'`, Competitive `buyable`, `price`, `killAward`, `carryLimit`, `buyTeams`, and mutual exclusion rules). SDK-level Demo aliases include the exact observed 5E spellings `5e_smlz_ak47`, `5e_smlz_awp`, `5e_smlz_deagle`, and `5e_smlz_p90`; other 5E names are not inferred.
 - **Competitive economy**: `getCompetitiveRules`, `getLossBonus`.
 
 All snapshots are inlined and deeply frozen at module initialization with zero filesystem (`node:fs`) or network access at runtime.
