@@ -60,7 +60,7 @@ export interface UrlRadarAssetBindingOptions {
    * Controls Image.crossOrigin for WebGL texture uploads.
    * Defaults to 'anonymous'; pass null to omit crossOrigin.
    */
-  readonly crossOrigin?: string | null;
+  readonly crossOrigin?: HTMLImageElement['crossOrigin'] | null;
 }
 
 export interface UrlRadarAssetBinding {
