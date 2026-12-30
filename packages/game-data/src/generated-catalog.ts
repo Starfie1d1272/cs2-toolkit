@@ -194,5 +194,9 @@ export const ITEM_DISPLAY_NAMES_BY_LOCALE: Readonly<
 });
 
 export const EXTRA_DEMO_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  '5e_smlz_ak47': 'weapon_ak47',
+  '5e_smlz_awp': 'weapon_awp',
+  '5e_smlz_deagle': 'weapon_deagle',
+  '5e_smlz_p90': 'weapon_p90',
   deserteagle: 'weapon_deagle',
 });

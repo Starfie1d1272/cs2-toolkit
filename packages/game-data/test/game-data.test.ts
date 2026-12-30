@@ -360,6 +360,13 @@ describe('@cs2-toolkit/game-data', () => {
       expect(resolveItemId(latest, 'ak')).toBe('weapon_ak47');
 
       expect(resolveItemId(latest, 'deserteagle', 'demo')).toBe('weapon_deagle');
+      // Exact observed 5E kill aliases: corroborated by same-tick damage rows.
+      expect(resolveItemId(latest, '5e_smlz_ak47', 'demo')).toBe('weapon_ak47');
+      expect(resolveItemId(latest, '5e_smlz_awp', 'demo')).toBe('weapon_awp');
+      expect(resolveItemId(latest, '5e_smlz_deagle', 'demo')).toBe('weapon_deagle');
+      expect(resolveItemId(latest, '5e_smlz_p90', 'demo')).toBe('weapon_p90');
+      expect(resolveItemId(latest, '5e_smlz_ak47', 'gsi')).toBeNull();
+      expect(resolveItemId(latest, '5e_smlz_m4a1', 'demo')).toBeNull();
 
       // Prototype keys & non-items never match
       expect(resolveItemId(latest, 'inferno')).toBeNull();
